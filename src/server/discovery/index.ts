@@ -11,6 +11,7 @@ import {
 import { DAY, pruneExpiredCache } from "~/server/cache";
 import { db } from "~/server/db";
 import type { ProgressHandler } from "~/server/opencode/client";
+import { extractPlanKeywords, matchesPlan, type PlanMatch } from "./brand-plan";
 import { DISCOVERY_CITIES, getCity, inferCityFromText, resolveCity, type DiscoveryCity } from "./cities";
 import { CATEGORY_PRIORITY, fetchOsmBusinesses, nameKeyOf } from "./osm";
 import { scrapeCreatorsKey } from "./scrapecreators";
@@ -366,6 +367,8 @@ export type LocalRecommendation = {
   ugcScore: number;
   note: string | null;
   nicheFit: boolean;
+  /** Matches the creator's Personal Brand Plan (even with no UGC history). */
+  planFit: boolean;
   creators: string[];
   /** Creator's mutuals who already made content for this business. */
   mutuals: string[];
@@ -456,6 +459,41 @@ async function cityOptions() {
   }));
 }
 
+/** How many plan-matched (no-UGC-history) spots the curated feed reserves. */
+const PLAN_FEED_SLOTS = 3;
+
+/**
+ * Curated default feed: evidence-backed businesses first, but reserve a few
+ * slots for plan-matched spots so a city full of evidence-backed businesses
+ * can't hide them entirely. `ranked` is already sorted (evidence first).
+ */
+function selectPlanAwareFeed(ranked: LocalRecommendation[], cap: number): LocalRecommendation[] {
+  const isEvidence = (r: LocalRecommendation) =>
+    r.ugcStatus === "CONFIRMED" || r.ugcStatus === "LIKELY" || r.platformVideos.length > 0;
+  const planOnly = ranked.filter((r) => r.planFit && !isEvidence(r));
+  if (!planOnly.length) return ranked.slice(0, cap);
+
+  const reserved = Math.min(PLAN_FEED_SLOTS, planOnly.length);
+  const out: LocalRecommendation[] = [];
+  // 1) strongest evidence, leaving room for the reserved plan slots
+  for (const item of ranked) {
+    if (item.planFit && !isEvidence(item)) continue;
+    if (out.length >= cap - reserved) break;
+    out.push(item);
+  }
+  // 2) the reserved plan-matched spots
+  for (const item of planOnly) {
+    if (out.length >= cap) break;
+    if (!out.includes(item)) out.push(item);
+  }
+  // 3) fill any remaining room in rank order
+  for (const item of ranked) {
+    if (out.length >= cap) break;
+    if (!out.includes(item)) out.push(item);
+  }
+  return out;
+}
+
 export async function recommendLocalBusinesses(creatorId: string, query: LocalBusinessQuery = {}) {
   const located = await creatorCity(creatorId);
   const picked = query.cityKey ? getCity(query.cityKey) : null;
@@ -503,8 +541,21 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
   // from an on-platform creator featuring it. Searching/filtering shows every
   // matching spot, recommended ones first.
   const platformVideos = await platformVideosByBusiness(rows);
-  const qualifies = (row: BusinessRow) =>
-    row.ugcStatus === "CONFIRMED" || row.ugcStatus === "LIKELY" || platformVideos.has(row.id);
+  // The creator's Personal Brand Plan adds keyword-matched businesses to the
+  // roster even when no creator has made a video for them yet.
+  const planKeywords = extractPlanKeywords(creator.brandPlan);
+  const planMatches = new Map<string, PlanMatch>();
+  for (const row of rows) planMatches.set(row.id, matchesPlan(row, planKeywords));
+  const qualifies = (row: BusinessRow) => {
+    const plan = planMatches.get(row.id);
+    if (plan?.excluded) return false;
+    return (
+      row.ugcStatus === "CONFIRMED" ||
+      row.ugcStatus === "LIKELY" ||
+      platformVideos.has(row.id) ||
+      plan?.fit === true
+    );
+  };
   const matchesSearch = (row: BusinessRow) =>
     !search ||
     row.name.toLowerCase().includes(search) ||
@@ -523,11 +574,12 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
   const fits = nicheCategories(parseStringArray(creator.niche));
   const mine = new Set(creator.connections.map((connection) => clean(connection.otherHandle)));
 
-  const recommendations: LocalRecommendation[] = businesses
+  const ranked: LocalRecommendation[] = businesses
     .map((business) => {
       const creators = parseStringArray(business.ugcCreators);
       const mutuals = creators.filter((handle) => mine.has(clean(handle)));
       const niche = parseStringArray(creator.niche).slice(0, 2).join(" and ") || "UGC";
+      const plan = planMatches.get(business.id);
       return {
         id: business.id,
         name: business.name,
@@ -541,6 +593,7 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
         ugcScore: business.ugcScore,
         note: business.ugcNote,
         nicheFit: business.category ? fits.has(business.category) : false,
+        planFit: plan?.fit === true && plan.excluded !== true,
         creators: creators.slice(0, 6),
         mutuals,
         introMessage: mutuals[0]
@@ -554,6 +607,7 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
       const score = (r: LocalRecommendation) =>
         r.ugcScore +
         (r.nicheFit ? 0.25 : 0) +
+        (r.planFit ? 0.2 : 0) +
         (r.mutuals.length ? 0.5 : 0) +
         (r.platformVideos.length ? 0.3 : 0) +
         (r.ugcStatus === "CONFIRMED" ? 0.1 : 0);
@@ -564,8 +618,11 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
         score(b) - score(a) ||
         a.name.localeCompare(b.name)
       );
-    })
-    .slice(0, take);
+    });
+  // Search/filter lists are paged as-is; the curated feed keeps evidence-backed
+  // spots first but reserves a few slots so plan-matched ones still surface.
+  const recommendations = searching ? ranked.slice(0, take) : selectPlanAwareFeed(ranked, take);
+
 
   return {
     city: { key: city.key, name: city.name, region: city.region },

@@ -24,6 +24,15 @@ export type PitchOffer = (typeof PITCH_OFFERS)[number];
 export const PITCH_CHANNELS = ["EMAIL", "PHONE", "TIKTOK"] as const;
 export type PitchChannel = (typeof PITCH_CHANNELS)[number];
 
+/** State of the tailored portfolio auto-built for a pitch. */
+export const PITCH_PORTFOLIO_STATUSES = [
+  "NONE",
+  "GENERATING",
+  "READY",
+  "FAILED",
+] as const;
+export type PitchPortfolioStatus = (typeof PITCH_PORTFOLIO_STATUSES)[number];
+
 export const STATUS_LABEL: Record<PitchStatus, string> = {
   DRAFT: "Draft",
   SENT: "Sent",
@@ -109,9 +118,19 @@ export function pitchNudge(
 }
 
 export function asPitchChannel(value: string): PitchChannel {
-  return (PITCH_CHANNELS as readonly string[]).includes(value) ? (value as PitchChannel) : "EMAIL";
+  return (PITCH_CHANNELS as readonly string[]).includes(value)
+    ? (value as PitchChannel)
+    : "EMAIL";
 }
 
 export function isPitchStatus(value: string): value is PitchStatus {
   return (PITCH_STATUSES as readonly string[]).includes(value);
+}
+
+export function asPitchPortfolioStatus(
+  value: string | null | undefined,
+): PitchPortfolioStatus {
+  return (PITCH_PORTFOLIO_STATUSES as readonly string[]).includes(value ?? "")
+    ? (value as PitchPortfolioStatus)
+    : "NONE";
 }

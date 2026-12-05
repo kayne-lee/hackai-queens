@@ -271,6 +271,11 @@ model Pitch {
   postedUrl       String? // optional link to the finished video (POSTED)
   token           String    @unique // tracked link /r/<token>
   linkUrl         String? // where the tracked link goes; null = creator's default
+  // Tailored portfolio auto-generated for this pitch. Plain columns (no FK) on
+  // purpose: deleting the portfolio or re-seeding never removes the pitch.
+  portfolioId     String? // DynamicPortfolio.id the tracked link lands on
+  portfolioJobId  String? // Job.id building it (for live progress)
+  portfolioStatus String    @default("NONE") // NONE | GENERATING | READY | FAILED
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

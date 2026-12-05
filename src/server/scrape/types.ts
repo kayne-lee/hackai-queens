@@ -13,6 +13,12 @@ export type ScrapeOptions = {
   onProgress?: ProgressHandler;
   /** Cap the number of profile videos to fetch (default/max 100). */
   maxPosts?: number;
+  /**
+   * Fetch only the first profile page (bio + account stats) and skip building
+   * posts / downloading covers. Used to seed the plan chat quickly during
+   * onboarding while the full 100-video import runs in the background.
+   */
+  bioOnly?: boolean;
 };
 
 /**

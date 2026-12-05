@@ -7,46 +7,15 @@ import {
   portfolioThemeSchema,
   stringifyJson,
   zPortfolioSections,
-  type PortfolioSection,
 } from "~/lib/json";
-import { paletteValues } from "~/lib/palettes";
 import {
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
 } from "~/server/api/trpc";
+import { createTailoredPortfolio } from "~/server/portfolio/generate";
 
 type Db = typeof import("~/server/db").db;
-
-const TEMPLATES = ["classic", "studio", "editorial"] as const;
-type TemplateId = (typeof TEMPLATES)[number];
-
-/** Accept the legacy "figma" id (maps to "studio"); fall back to classic. */
-function normalizeTemplate(value: string | undefined): TemplateId {
-  if (value === "figma") return "studio";
-  return TEMPLATES.includes(value as TemplateId)
-    ? (value as TemplateId)
-    : "classic";
-}
-
-function slugify(value: string): string {
-  return (
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "")
-      .slice(0, 40) || "creator"
-  );
-}
-
-function shortId(): string {
-  return Math.random().toString(36).slice(2, 7);
-}
-
-function compact(value: number | null | undefined): string {
-  if (value == null) return "—";
-  return Intl.NumberFormat("en", { notation: "compact" }).format(value);
-}
 
 async function requireCreator(db: Db, userId: string) {
   const creator = await db.creatorProfile.findUnique({
@@ -55,78 +24,6 @@ async function requireCreator(db: Db, userId: string) {
   });
   if (!creator) throw new TRPCError({ code: "NOT_FOUND" });
   return creator;
-}
-
-function buildSections(input: {
-  about: string;
-  itemIds: string[];
-  followers?: number | null;
-  avgViews?: number | null;
-  totalVideos?: number | null;
-  totalLikes?: number | null;
-  brands: string[];
-  handle: string;
-}): PortfolioSection[] {
-  const itemIds = input.itemIds.slice(0, 10);
-  const metrics = [
-    input.followers != null && {
-      label: "Followers",
-      value: compact(input.followers),
-    },
-    input.avgViews != null && {
-      label: "Avg views",
-      value: compact(input.avgViews),
-    },
-    input.totalVideos != null && {
-      label: "Videos",
-      value: compact(input.totalVideos),
-    },
-    input.totalLikes != null && {
-      label: "Total likes",
-      value: compact(input.totalLikes),
-    },
-  ].filter((metric): metric is { label: string; value: string } =>
-    Boolean(metric),
-  );
-
-  return [
-    { id: "about", type: "about", title: "About", body: input.about },
-    {
-      id: "work",
-      type: "videos",
-      title: "Selected work",
-      itemIds,
-    },
-    ...(metrics.length
-      ? [
-          {
-            id: "stats",
-            type: "stats" as const,
-            title: "Reach",
-            body: `${input.followers?.toLocaleString() ?? "—"} followers · ${
-              input.avgViews?.toLocaleString() ?? "—"
-            } avg views`,
-            metrics,
-          },
-        ]
-      : []),
-    ...(input.brands.length
-      ? [
-          {
-            id: "brands",
-            type: "brands" as const,
-            title: "Brands I've worked with",
-            body: input.brands.join(", "),
-          },
-        ]
-      : []),
-    {
-      id: "contact",
-      type: "contact",
-      title: "Work with me",
-      body: `DM ${input.handle} or reply to this link.`,
-    },
-  ];
 }
 
 export const portfolioRouter = createTRPCRouter({
@@ -284,85 +181,16 @@ export const portfolioRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const creator = await requireCreator(ctx.db, ctx.session.user.id);
-      const allItems = await ctx.db.portfolioItem.findMany({
-        where: { creatorId: creator.id },
-        orderBy: { createdAt: "desc" },
-        select: { id: true },
+      return createTailoredPortfolio({
+        creatorId: creator.id,
+        title: input.title,
+        brandName: input.brandName,
+        itemIds: input.itemIds,
+        include: input.include,
+        templateId: input.templateId,
+        palette: input.palette,
+        font: input.font,
       });
-      const known = new Set(allItems.map((item) => item.id));
-      const chosen = (input.itemIds ?? []).filter((id) => known.has(id));
-      const itemIds = (
-        chosen.length ? chosen : allItems.map((item) => item.id)
-      ).slice(0, 100);
-
-      const brandName = input.brandName?.trim();
-      const niche = parseStringArray(creator.niche).join(" & ");
-      const about = brandName
-        ? `Hi ${brandName}! I'm ${
-            creator.name ?? creator.user.username
-          }${niche ? `, a ${niche} creator` : ""}. Here's work that fits your brand.`
-        : (creator.bio ??
-          `Hi, I'm ${creator.name ?? creator.user.username}. I make short-form UGC for local brands.`);
-
-      let brands: string[] = [];
-      if (input.include?.brands) {
-        const handle = (
-          creator.handleTiktok ??
-          creator.handleIg ??
-          ""
-        ).replace(/^@/, "");
-        const deals = handle
-          ? await ctx.db.knownDeal.findMany({
-              where: { creatorHandle: { contains: handle } },
-              select: { businessHandle: true },
-            })
-          : [];
-        brands = [
-          ...new Set(deals.map((deal) => deal.businessHandle)),
-        ].slice(0, 8);
-      }
-
-      const base = buildSections({
-        about,
-        itemIds,
-        followers: creator.followerCount,
-        avgViews: creator.avgViews,
-        totalVideos: creator.totalVideos,
-        totalLikes: creator.totalLikes,
-        brands,
-        handle: creator.handleTiktok ?? creator.handleIg ?? creator.user.username,
-      });
-
-      const include = input.include;
-      const sections = include
-        ? base.filter((section) => {
-            const toggle = include[section.type as keyof typeof include];
-            return toggle ?? true;
-          })
-        : base;
-
-      const templateId = normalizeTemplate(input.templateId);
-      const theme = {
-        ...paletteValues(input.palette ?? "cool_sky"),
-        ...(input.font ? { font: input.font } : {}),
-      };
-
-      const portfolio = await ctx.db.dynamicPortfolio.create({
-        data: {
-          creatorId: creator.id,
-          title:
-            input.title ??
-            (brandName
-              ? `For ${brandName}`
-              : `${creator.name ?? "My"} portfolio`),
-          templateId,
-          slug: `${slugify(creator.user.username)}-${shortId()}`,
-          theme: stringifyJson(theme),
-          sections: stringifyJson(sections),
-        },
-      });
-
-      return { id: portfolio.id, slug: portfolio.slug };
     }),
 
   update: protectedProcedure

@@ -55,6 +55,7 @@ export function buildBrandPlanPrompt(input: {
   name: string | null;
   niche: string;
   bio: string | null;
+  city?: string | null;
   followerCount: number | null;
   avgViews: number | null;
   currentPlan?: string | null;
@@ -64,7 +65,7 @@ export function buildBrandPlanPrompt(input: {
   return `${BRAND_PLAN_AGENT.instructions}
 
 You are ${BRAND_PLAN_AGENT.name}. Speak in first person as ${BRAND_PLAN_AGENT.name}.
-Creator context: name=${input.name ?? "unknown"}; niche=${input.niche || "unknown"}; bio=${input.bio ?? "n/a"}; followers=${input.followerCount ?? "n/a"}; avg views=${input.avgViews ?? "n/a"}.
+Creator context: name=${input.name ?? "unknown"}; niche=${input.niche || "unknown"}; bio=${input.bio ?? "n/a"}; city=${input.city ?? "unknown"}; followers=${input.followerCount ?? "n/a"}; avg views=${input.avgViews ?? "n/a"}.
 ${
   currentPlan
     ? `The creator's saved plan is:\n"""${currentPlan}"""`

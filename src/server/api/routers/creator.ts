@@ -1,20 +1,31 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { parseStringArray, stringifyJson } from "~/lib/json";
+import {
+  parseJobProgress,
+  parseJson,
+  parseStringArray,
+  stringifyJson,
+} from "~/lib/json";
 import {
   buildBrandPlanPrompt,
   chatMessageSchema,
 } from "~/server/agents/brand-plan";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
+  DISCOVERY_CITIES,
   LOCAL_CATEGORIES,
   localBusinessDetail,
   maybeEnqueueCityDiscovery,
   recommendLocalBusinesses,
 } from "~/server/discovery";
+import { enqueueJob } from "~/server/jobs/queue";
 import { runAgentPrompt } from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
+import {
+  importResultSchema,
+  importTikTokVideos,
+} from "~/server/scrape/import-videos";
 
 const portfolioInput = z.object({
   type: z.enum(["VIDEO", "IMAGE", "PDF", "LINK"]),
@@ -26,13 +37,6 @@ const portfolioInput = z.object({
 });
 
 type Db = typeof import("~/server/db").db;
-
-/** Parse an ISO date string from a scrape; invalid/empty → undefined. */
-function toDate(value: string | undefined): Date | undefined {
-  if (!value) return undefined;
-  const time = Date.parse(value);
-  return Number.isNaN(time) ? undefined : new Date(time);
-}
 
 async function requireCreatorId(db: Db, userId: string): Promise<string> {
   const profile = await db.creatorProfile.findUnique({
@@ -142,7 +146,9 @@ export const creatorRouter = createTRPCRouter({
         where: { id: creatorId },
         select: { city: true },
       });
-      const jobId = await maybeEnqueueCityDiscovery(input?.cityKey ?? creator?.city);
+      const jobId = await maybeEnqueueCityDiscovery(
+        input?.cityKey ?? creator?.city,
+      );
       return { jobId };
     }),
 
@@ -216,92 +222,132 @@ export const creatorRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-      const existing = await ctx.db.portfolioItem.findMany({
-        where: { creatorId },
-        select: { id: true, url: true, thumbnailUrl: true },
-      });
-      const byUrl = new Map(existing.map((item) => [item.url, item]));
+      return importTikTokVideos(ctx.db, creatorId, input.items, input.account);
+    }),
 
-      const creates = [];
-      const updates = [];
-      const touched = new Set<string>();
-
-      for (const item of input.items.slice(0, 100)) {
-        if (!item.url || touched.has(item.url)) continue;
-        touched.add(item.url);
-
-        const localThumb = item.thumbnailUrl?.startsWith("/uploads/")
-          ? item.thumbnailUrl
-          : undefined;
-        const postedAt = toDate(item.postedAt);
-        const current = byUrl.get(item.url);
-
-        if (current) {
-          // Already imported: refresh stats + a stale CDN thumbnail.
-          const data: {
-            thumbnailUrl?: string;
-            views?: number;
-            likes?: number;
-            shares?: number;
-            postedAt?: Date;
-          } = {};
-          if (localThumb && localThumb !== current.thumbnailUrl) {
-            data.thumbnailUrl = localThumb;
-          }
-          if (item.views !== undefined) data.views = item.views;
-          if (item.likes !== undefined) data.likes = item.likes;
-          if (item.shares !== undefined) data.shares = item.shares;
-          if (postedAt) data.postedAt = postedAt;
-          if (Object.keys(data).length) {
-            updates.push(
-              ctx.db.portfolioItem.update({ where: { id: current.id }, data }),
-            );
-          }
-          continue;
-        }
-
-        const label = (item.title ?? item.caption ?? "").slice(0, 160);
-        creates.push(
-          ctx.db.portfolioItem.create({
-            data: {
-              creatorId,
-              type: "VIDEO",
-              url: item.url,
-              thumbnailUrl: item.thumbnailUrl,
-              title: label || undefined,
-              description: item.caption,
-              tags: stringifyJson(item.tags ?? []),
-              views: item.views,
-              likes: item.likes,
-              shares: item.shares,
-              postedAt,
-            },
-          }),
-        );
-      }
-
-      if (creates.length || updates.length) {
-        await ctx.db.$transaction([...creates, ...updates]);
-      }
-
-      // Cache the account-level statistics from the same scrape.
-      const account = input.account;
-      if (account && Object.values(account).some((value) => typeof value === "number")) {
-        await ctx.db.creatorProfile.update({
-          where: { id: creatorId },
-          data: {
-            followerCount: account.followerCount,
-            followingCount: account.followingCount,
-            avgViews: account.avgViews,
-            totalVideos: account.totalVideos,
-            totalLikes: account.totalLikes,
-            statsUpdatedAt: new Date(),
-          },
+  /**
+   * Queue a full TikTok import for an existing creator (the profile editor's
+   * "Import from TikTok" button). Saves the handle and runs the same
+   * `IMPORT_TIKTOK_VIDEOS` job onboarding uses; the client polls
+   * `tiktokImportStatus` for live per-video progress.
+   */
+  importTikTok: protectedProcedure
+    .input(z.object({ handle: z.string().min(1).max(120) }))
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const raw = input.handle.trim().replace(/^@/, "");
+      if (!raw) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Enter your TikTok handle.",
         });
       }
-
-      return { imported: creates.length, updated: updates.length };
+      const handle = `@${raw}`;
+      await ctx.db.creatorProfile.update({
+        where: { id: creatorId },
+        data: { handleTiktok: handle },
+      });
+      const job = await enqueueJob("IMPORT_TIKTOK_VIDEOS", {
+        creatorId,
+        handle,
+      });
+      return { jobId: job.id };
     }),
+
+  /**
+   * Start onboarding: save the handle, seed the profile from a fast bio-only
+   * scrape (so the plan chat has context), and queue the 100-video import as a
+   * background job. The job is polled via `tiktokImportStatus`.
+   */
+  startTikTokOnboarding: protectedProcedure
+    .input(z.object({ handle: z.string().min(1).max(120) }))
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const raw = input.handle.trim().replace(/^@/, "");
+      if (!raw) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Enter your TikTok handle.",
+        });
+      }
+      const handle = `@${raw}`;
+
+      await ctx.db.creatorProfile.update({
+        where: { id: creatorId },
+        data: { handleTiktok: handle },
+      });
+
+      // Kick off the 100-video import first so the background work starts
+      // immediately while the user reads the next step.
+      const job = await enqueueJob("IMPORT_TIKTOK_VIDEOS", {
+        creatorId,
+        handle,
+      });
+
+      // Best-effort profile seed; never block onboarding if the scrape fails.
+      // Only use the fast deterministic API path here — the browser-agent
+      // fallback is far too slow to await inside a step transition.
+      let displayName: string | undefined;
+      let bio: string | undefined;
+      let degraded = false;
+      let note: string | undefined;
+      if (process.env.SCRAPECREATORS_API_KEY) {
+        try {
+          const profile = await scraperService.tiktok(handle, {
+            bioOnly: true,
+          });
+          displayName = profile.displayName;
+          bio = profile.bio;
+          degraded = profile.degraded ?? false;
+          note = profile.note;
+          const seed: { bio?: string; followerCount?: number } = {};
+          if (profile.bio) seed.bio = profile.bio;
+          if (profile.followerCount !== undefined) {
+            seed.followerCount = profile.followerCount;
+          }
+          if (Object.keys(seed).length) {
+            await ctx.db.creatorProfile.update({
+              where: { id: creatorId },
+              data: seed,
+            });
+          }
+        } catch {
+          // Prefill is best-effort; the chat still works with what exists.
+        }
+      }
+
+      return { jobId: job.id, displayName, bio, degraded, note };
+    }),
+
+  /** Poll a background TikTok import for its live progress. */
+  tiktokImportStatus: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const job = await ctx.db.job.findUnique({ where: { id: input.jobId } });
+      if (!job) return null;
+      const payload = parseJson(
+        job.payload,
+        z.object({ creatorId: z.string().optional() }),
+        {},
+      );
+      if (payload.creatorId !== creatorId) return null;
+      return {
+        status: job.status,
+        error: job.error,
+        steps: parseJobProgress(job.progress).steps,
+        result: parseJson(job.result, importResultSchema.nullable(), null),
+      };
+    }),
+
+  /** The cities we support for local-business discovery (onboarding picker). */
+  discoveryCities: protectedProcedure.query(() =>
+    DISCOVERY_CITIES.map((city) => ({
+      key: city.key,
+      name: city.name,
+      region: city.region,
+    })),
+  ),
 
   /** Try to prefill the profile from a live TikTok scrape. */
   previewSocial: protectedProcedure
@@ -338,6 +384,7 @@ export const creatorRouter = createTRPCRouter({
           name: true,
           niche: true,
           bio: true,
+          city: true,
           followerCount: true,
           avgViews: true,
         },
@@ -346,6 +393,7 @@ export const creatorRouter = createTRPCRouter({
         name: profile?.name ?? null,
         niche: profile ? parseStringArray(profile.niche).join(", ") : "",
         bio: profile?.bio ?? null,
+        city: profile?.city ?? null,
         followerCount: profile?.followerCount ?? null,
         avgViews: profile?.avgViews ?? null,
         currentPlan: input.currentPlan,
@@ -360,7 +408,8 @@ export const creatorRouter = createTRPCRouter({
         };
       } catch {
         return {
-          reply: "I couldn't reach the assistant just now — try again in a moment.",
+          reply:
+            "I couldn't reach the assistant just now — try again in a moment.",
         };
       }
     }),

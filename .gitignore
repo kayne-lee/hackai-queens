@@ -16,6 +16,11 @@
 /public/uploads/*
 !/public/uploads/.gitkeep
 
+# seed cover images are shipped as prisma/data/seed-tiktok.zip and extracted by
+# `pnpm db:seed` (see prisma/creator-snapshot.ts); don't commit them one by one
+/public/seed/tiktok/*
+!/public/seed/tiktok/.gitkeep
+
 # next.js
 /.next/
 /out/

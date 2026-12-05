@@ -4,6 +4,7 @@ import { env } from "~/env";
 import { parseStringArray } from "~/lib/json";
 import {
   asPitchChannel,
+  asPitchPortfolioStatus,
   AWAITING_REPLY,
   isPitchStatus,
   pitchNudge,
@@ -27,24 +28,39 @@ export function trackedLink(token: string, channel: PitchChannel): string {
   return `${siteOrigin()}/r/${token}?via=${channel.toLowerCase()}`;
 }
 
-export function fillLink(text: string, token: string, channel: PitchChannel): string {
+export function fillLink(
+  text: string,
+  token: string,
+  channel: PitchChannel,
+): string {
   return text.split(LINK_PLACEHOLDER).join(trackedLink(token, channel));
 }
 
 /** When the clock for "waiting on the business" started. */
-export function waitingSince(pitch: { status: string; sentAt: Date | null; statusChangedAt: Date }): Date {
+export function waitingSince(pitch: {
+  status: string;
+  sentAt: Date | null;
+  statusChangedAt: Date;
+}): Date {
   return AWAITING_REPLY.includes(pitch.status as PitchStatus)
     ? (pitch.sentAt ?? pitch.statusChangedAt)
     : pitch.statusChangedAt;
 }
 
 /** Creator fields the drafting prompt needs. */
-export async function draftCreator(creatorId: string): Promise<DraftCreator | null> {
+export async function draftCreator(
+  creatorId: string,
+): Promise<DraftCreator | null> {
   const creator = await db.creatorProfile.findUnique({
     where: { id: creatorId },
     include: {
       user: { select: { username: true } },
-      portfolioItems: { where: { type: "VIDEO" }, orderBy: { createdAt: "desc" }, take: 8, select: { title: true } },
+      portfolioItems: {
+        where: { type: "VIDEO" },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: { title: true },
+      },
     },
   });
   if (!creator) return null;
@@ -57,15 +73,22 @@ export async function draftCreator(creatorId: string): Promise<DraftCreator | nu
     followerCount: creator.followerCount,
     avgViews: creator.avgViews,
     brandPlan: creator.brandPlan,
-    videoTitles: creator.portfolioItems.map((item) => item.title).filter((t): t is string => Boolean(t)),
+    videoTitles: creator.portfolioItems
+      .map((item) => item.title)
+      .filter((t): t is string => Boolean(t)),
   };
 }
 
 /** Creator's mutuals who already made content for this business. */
-export function mutualsFor(connections: { otherHandle: string }[], ugcCreators: string): string[] {
+export function mutualsFor(
+  connections: { otherHandle: string }[],
+  ugcCreators: string,
+): string[] {
   const clean = (value: string) => value.toLowerCase().replace(/^@/, "").trim();
   const mine = new Set(connections.map((c) => clean(c.otherHandle)));
-  return parseStringArray(ugcCreators).filter((handle) => mine.has(clean(handle)));
+  return parseStringArray(ugcCreators).filter((handle) =>
+    mine.has(clean(handle)),
+  );
 }
 
 /**
@@ -73,7 +96,10 @@ export function mutualsFor(connections: { otherHandle: string }[], ugcCreators: 
  * portfolios (not built yet); until then it's the creator's latest published
  * portfolio, else their TikTok profile.
  */
-export async function pitchDestination(pitch: { creatorId: string; linkUrl: string | null }): Promise<string> {
+export async function pitchDestination(pitch: {
+  creatorId: string;
+  linkUrl: string | null;
+}): Promise<string> {
   if (pitch.linkUrl) return pitch.linkUrl;
   const creator = await db.creatorProfile.findUnique({
     where: { id: pitch.creatorId },
@@ -89,7 +115,8 @@ export async function pitchDestination(pitch: { creatorId: string; linkUrl: stri
   });
   const slug = creator?.dynamicPortfolios[0]?.slug;
   if (slug) return `/p/${slug}`;
-  if (creator?.handleTiktok) return `https://www.tiktok.com/@${creator.handleTiktok.replace(/^@/, "")}`;
+  if (creator?.handleTiktok)
+    return `https://www.tiktok.com/@${creator.handleTiktok.replace(/^@/, "")}`;
   return "/";
 }
 
@@ -105,7 +132,9 @@ export async function recordPitchView(input: {
   userAgent: string | null;
   viewerCreatorId: string | null;
 }): Promise<string> {
-  const pitch = await db.pitch.findUnique({ where: { token: input.token } }).catch(() => null);
+  const pitch = await db.pitch
+    .findUnique({ where: { token: input.token } })
+    .catch(() => null);
   if (!pitch) return "/";
   const destination = await pitchDestination(pitch).catch(() => "/");
 
@@ -147,14 +176,25 @@ export function presentPitch(
     sentAt: Date | null;
     postedUrl: string | null;
     token: string;
+    linkUrl: string | null;
+    portfolioId: string | null;
+    portfolioStatus: string;
     createdAt: Date;
     views: { via: string | null; createdAt: Date }[];
   },
-  business?: { category: string | null; address: string | null; tiktokHandle: string | null } | null,
+  business?: {
+    category: string | null;
+    address: string | null;
+    tiktokHandle: string | null;
+  } | null,
 ) {
-  const status: PitchStatus = isPitchStatus(pitch.status) ? pitch.status : "DRAFT";
+  const status: PitchStatus = isPitchStatus(pitch.status)
+    ? pitch.status
+    : "DRAFT";
   const channel = asPitchChannel(pitch.channel);
-  const views = [...pitch.views].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const views = [...pitch.views].sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+  );
   const since = waitingSince(pitch);
   return {
     id: pitch.id,
@@ -178,7 +218,13 @@ export function presentPitch(
     link: trackedLink(pitch.token, channel),
     /** Message/subject with {link} swapped for this channel's tracked link. */
     filledMessage: fillLink(pitch.message, pitch.token, channel),
-    filledSubject: pitch.subject ? fillLink(pitch.subject, pitch.token, channel) : null,
+    filledSubject: pitch.subject
+      ? fillLink(pitch.subject, pitch.token, channel)
+      : null,
+    /** Where the tracked link actually lands (the tailored portfolio). */
+    portfolioId: pitch.portfolioId,
+    portfolioStatus: asPitchPortfolioStatus(pitch.portfolioStatus),
+    portfolioUrl: pitch.linkUrl,
     viewCount: views.length,
     lastViewedAt: views[0]?.createdAt ?? null,
     nudge: pitchNudge(status, since, views.length > 0),

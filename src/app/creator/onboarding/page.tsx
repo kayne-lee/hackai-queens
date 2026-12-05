@@ -7,27 +7,26 @@ import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 
-
 export const metadata: Metadata = { title: "Creator onboarding" };
 
 export default async function CreatorOnboardingPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
 
-  // Once a creator has a handle, they've started onboarding — send them to the
-  // profile/portfolio editor instead of replaying the wizard.
+  // Onboarding is "done" once they have a TikTok handle and a saved plan.
+  // (No schema flag: the plan is what the funnel produces.)
   const profile = await db.creatorProfile.findUnique({
     where: { userId: session.user.id },
-    select: { handleTiktok: true },
+    select: { handleTiktok: true, brandPlan: true },
   });
-  if (profile?.handleTiktok) redirect("/creator/profile");
+  if (profile?.handleTiktok && profile?.brandPlan) redirect("/creator");
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-12">
       <SectionHeading
         eyebrow="Creator onboarding"
-        title="Build your portfolio"
-        subtitle="Add your details and past work. We use this to find local brands for you and to build your pitch portfolios."
+        title="Let's build your circle"
+        subtitle="Drop your TikTok handle. We'll read your bio, import your videos, and help you pick the community you want to grow in."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
             Back to Dashboard
