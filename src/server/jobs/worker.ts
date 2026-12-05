@@ -1,20 +1,9 @@
 import { z } from "zod";
 
-import {
-  businessSummarySchema,
-  extractJson,
-  parseJson,
-  parseStringArray,
-  stringifyJson,
-  type BusinessSummary,
-  type JobProgressStep,
-} from "~/lib/json";
+import { parseJson, stringifyJson, type JobProgressStep } from "~/lib/json";
 import { db } from "~/server/db";
 import { discoverCity } from "~/server/discovery";
-import {
-  runAgentPromptStream,
-  type ProgressUpdate,
-} from "~/server/opencode/client";
+import type { ProgressUpdate } from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
 import type { JobType } from "./queue";
 
@@ -91,49 +80,6 @@ function createJobProgressWriter(jobId: string) {
   return { push, add, flush };
 }
 
-function summarizePrompt(business: {
-  name: string;
-  category: string | null;
-  city: string | null;
-  igHandle: string | null;
-  websiteUrl: string | null;
-  answers: { question: string; answer: string }[];
-}): string {
-  const qa = business.answers
-    .map((a) => `Q: ${a.question}\nA: ${a.answer}`)
-    .join("\n");
-  return `You are analysing a local business for a UGC creator marketplace.
-Business: ${business.name}
-Category: ${business.category ?? "unknown"}
-City: ${business.city ?? "unknown"}
-Instagram: ${business.igHandle ?? "n/a"}
-Website: ${business.websiteUrl ?? "n/a"}
-Questionnaire:
-${qa || "(none)"}
-
-Summarise: the business type, the kinds of content they likely post, any past creator
-partnerships you can infer, their tone, and the type of UGC creator they need.
-Respond with ONLY JSON: {"summary":string,"category":string,"contentTypes":string[],"pastPartnerships":string[],"tone":string,"targetCreator":string}`;
-}
-
-function distanceKm(
-  lat1?: number | null,
-  lng1?: number | null,
-  lat2?: number | null,
-  lng2?: number | null,
-): number | null {
-  if (lat1 == null || lng1 == null || lat2 == null || lng2 == null) return null;
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
 const handlers: Record<JobType, Handler> = {
   DISCOVER_LOCAL_BUSINESSES: (payload, ctx) =>
     discoverCity(typeof payload.cityKey === "string" ? payload.cityKey : "", {
@@ -165,134 +111,6 @@ const handlers: Record<JobType, Handler> = {
       },
       { onProgress: ctx.onProgress },
     ),
-
-  SUMMARIZE_BUSINESS: async (payload, ctx) => {
-    const businessId = String(payload.businessId ?? "");
-    const business = await db.businessProfile.findUnique({
-      where: { id: businessId },
-      include: { answers: true },
-    });
-    if (!business) throw new Error("Business not found");
-
-    const fallback: BusinessSummary = {
-      summary: `${business.name} is a ${business.category ?? "local"} business${
-        business.city ? ` in ${business.city}` : ""
-      }.`,
-      category: business.category ?? undefined,
-    };
-
-    let summary = fallback;
-    try {
-      const text = await runAgentPromptStream(summarizePrompt(business), {
-        onProgress: ctx.onProgress,
-      });
-      const parsed = extractJson(text, businessSummarySchema);
-      if (parsed) summary = { ...fallback, ...parsed };
-    } catch {
-      // keep the heuristic fallback
-    }
-
-    await db.businessProfile.update({
-      where: { id: businessId },
-      data: { summary: stringifyJson(summary) },
-    });
-    return summary;
-  },
-
-  GENERATE_MATCHES: async (payload, ctx) => {
-    const businessId = String(payload.businessId ?? "");
-    const business = await db.businessProfile.findUnique({
-      where: { id: businessId },
-    });
-    if (!business) throw new Error("Business not found");
-
-    ctx.onProgress({
-      steps: [
-        {
-          at: Date.now(),
-          label: "Ranking creators by niche and location",
-          kind: "info",
-        },
-      ],
-      updatedAt: Date.now(),
-    });
-
-    const answers = await db.businessAnswer.findMany({
-      where: { businessId },
-    });
-    const creatorProfiles = await db.creatorProfile.findMany({ take: 100 });
-
-    const haystack = [
-      business.category ?? "",
-      business.city ?? "",
-      ...answers.map((a) => a.answer),
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    const ranked = creatorProfiles.map((creator) => {
-      const niche = parseStringArray(creator.niche);
-      const nicheMatch = niche.some((tag) =>
-        haystack.includes(tag.toLowerCase()),
-      );
-      const sameCity =
-        Boolean(creator.city) &&
-        Boolean(business.city) &&
-        creator.city?.toLowerCase() === business.city?.toLowerCase();
-      const distance = distanceKm(
-        business.lat,
-        business.lng,
-        creator.lat,
-        creator.lng,
-      );
-
-      let score = 0.4;
-      if (nicheMatch) score += 0.3;
-      if (sameCity) score += 0.15;
-      if (distance != null) score += Math.max(0, 0.15 - distance / 200);
-
-      const reason = nicheMatch
-        ? `Their ${niche.join(", ")} content matches what you're looking for.`
-        : sameCity
-          ? "They create content in your city."
-          : "General local creator match.";
-
-      return { creatorId: creator.id, score: Math.min(0.99, score), reason };
-    });
-
-    ranked.sort((a, b) => b.score - a.score);
-
-    for (const match of ranked) {
-      await db.match.upsert({
-        where: {
-          businessId_creatorId: {
-            businessId,
-            creatorId: match.creatorId,
-          },
-        },
-        update: { score: match.score, reason: match.reason },
-        create: {
-          businessId,
-          creatorId: match.creatorId,
-          score: match.score,
-          reason: match.reason,
-        },
-      });
-    }
-
-    ctx.onProgress({
-      steps: [
-        {
-          at: Date.now(),
-          label: `Ranked ${ranked.length} creator${ranked.length === 1 ? "" : "s"}`,
-          kind: "result",
-        },
-      ],
-      updatedAt: Date.now(),
-    });
-
-    return { count: ranked.length };
-  },
 };
 
 let isProcessing = false;
