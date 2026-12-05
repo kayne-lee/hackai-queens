@@ -46,8 +46,8 @@ export function IntrosClient() {
       <GlassCard brutal className="p-6">
         <h2 className="text-lg font-black text-ink">Your mutual connections</h2>
         <p className="mt-1 text-sm text-cool-sky-200">
-          People you follow who follow you back. Import an Instagram data export
-          later; add a few manually now.
+          People you follow who follow you back. Add their handles and we&apos;ll
+          show you who has worked with brands you could pitch.
         </p>
         <form
           className="mt-4 flex flex-col gap-2 sm:flex-row"
