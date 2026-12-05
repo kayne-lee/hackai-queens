@@ -119,10 +119,11 @@ function report(
   options: ScrapeOptions | undefined,
   label: string,
   kind: JobProgressStep["kind"],
+  progress?: { done: number; total: number },
 ): void {
   try {
     options?.onProgress?.({
-      steps: [{ at: Date.now(), label, kind }],
+      steps: [{ at: Date.now(), label, kind, ...progress }],
       updatedAt: Date.now(),
     });
   } catch {
@@ -167,7 +168,8 @@ function videoUrl(aweme: Aweme, fallbackHandle: string): string | undefined {
 }
 
 function toIso(seconds: number | undefined): string | undefined {
-  if (typeof seconds !== "number" || !Number.isFinite(seconds)) return undefined;
+  if (typeof seconds !== "number" || !Number.isFinite(seconds))
+    return undefined;
   return new Date(seconds * 1000).toISOString();
 }
 
@@ -197,7 +199,10 @@ async function fetchPage(
     });
     if (!response.ok) {
       // Retry transient rate-limit / server errors with backoff.
-      if ((response.status === 429 || response.status >= 500) && attempt < MAX_RETRIES) {
+      if (
+        (response.status === 429 || response.status >= 500) &&
+        attempt < MAX_RETRIES
+      ) {
         clearTimeout(timer);
         await sleep(1000 * 2 ** attempt);
         return fetchPage(handle, apiKey, cursor, attempt + 1);
@@ -215,7 +220,8 @@ async function fetchPage(
     if (!parsed.success) {
       return {
         ok: false,
-        message: "Unexpected TikTok API response shape; enter details manually.",
+        message:
+          "Unexpected TikTok API response shape; enter details manually.",
       };
     }
     return { ok: true, data: parsed.data };
@@ -251,6 +257,39 @@ export async function fetchTikTokProfileVideos(
   if (!clean) return degraded(normalisedHandle, "No TikTok handle provided.");
 
   report(options, `Calling the TikTok API · @${clean}`, "info");
+
+  // Fast path for onboarding: one page, profile fields only, no covers. The
+  // full video import runs as a separate background job.
+  if (options?.bioOnly) {
+    const result = await fetchPage(clean, apiKey, undefined);
+    if (!result.ok) {
+      return degraded(
+        normalisedHandle,
+        `${result.message} Enter details manually.`,
+      );
+    }
+    const first = (result.data.aweme_list ?? [])[0];
+    const author = first?.author;
+    if (!author) {
+      return degraded(
+        normalisedHandle,
+        "TikTok returned no profile for this handle. Check the handle, or try a different region.",
+      );
+    }
+    report(options, `Read @${clean}'s profile`, "result");
+    return {
+      platform: "TIKTOK",
+      handle: normalisedHandle,
+      displayName: author.nickname,
+      bio: author.signature,
+      followerCount: author.follower_count,
+      followingCount: author.following_count,
+      totalVideos: author.aweme_count,
+      totalLikes: author.total_favorited,
+      posts: [],
+      degraded: false,
+    };
+  }
 
   const maxPosts = Math.max(
     1,
@@ -325,39 +364,52 @@ export async function fetchTikTokProfileVideos(
   // them into public/uploads so the portfolio thumbnails stay durable; fall
   // back to the remote URL only if a download fails. Bounded concurrency keeps
   // a 100-video import from flooding the CDN.
+  const total = withContent.length;
   report(
     options,
-    `Downloading ${withContent.length} cover image${
-      withContent.length === 1 ? "" : "s"
-    }`,
+    `Downloading ${total} cover image${total === 1 ? "" : "s"}`,
     "info",
+    { done: 0, total },
   );
   let stored = 0;
-  const posts = await mapLimit(withContent, COVER_CONCURRENCY, async (aweme) => {
-    const remote = thumbnailOf(aweme);
-    const basename = aweme.aweme_id ? `tiktok-${aweme.aweme_id}` : undefined;
-    const local =
-      remote && basename
-        ? await downloadCoverToUploads(remote, basename)
-        : null;
-    if (local) stored += 1;
-    return {
-      caption: aweme.desc,
-      url: videoUrl(aweme, clean),
-      thumbnail: local ?? remote,
-      likes: aweme.statistics?.digg_count,
-      views: aweme.statistics?.play_count,
-      shares: aweme.statistics?.share_count,
-      postedAt: toIso(aweme.create_time),
-      taggedHandles: taggedHandles(aweme.desc),
-    };
-  });
+  let processed = 0;
+  const posts = await mapLimit(
+    withContent,
+    COVER_CONCURRENCY,
+    async (aweme) => {
+      const remote = thumbnailOf(aweme);
+      const basename = aweme.aweme_id ? `tiktok-${aweme.aweme_id}` : undefined;
+      const local =
+        remote && basename
+          ? await downloadCoverToUploads(remote, basename)
+          : null;
+      if (local) stored += 1;
+      processed += 1;
+      report(
+        options,
+        "Downloading covers into your portfolio",
+        "info",
+        { done: processed, total },
+      );
+      return {
+        caption: aweme.desc,
+        url: videoUrl(aweme, clean),
+        thumbnail: local ?? remote,
+        likes: aweme.statistics?.digg_count,
+        views: aweme.statistics?.play_count,
+        shares: aweme.statistics?.share_count,
+        postedAt: toIso(aweme.create_time),
+        taggedHandles: taggedHandles(aweme.desc),
+      };
+    },
+  );
 
   if (stored) {
     report(
       options,
       `Saved ${stored} cover image${stored === 1 ? "" : "s"}`,
       "result",
+      { done: total, total },
     );
   }
 

@@ -6,88 +6,16 @@ import { UgcVideoTile } from "~/components/creator/ugc-video";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass, labelClass } from "~/components/ui/field";
+import {
+  sortNewestFirst,
+  type RecommendBusiness,
+  type RecommendItem,
+} from "~/lib/portfolio-recommend";
 import { cn } from "~/lib/utils";
 
-export type PickerItem = {
-  id: string;
-  type: string;
-  url: string;
-  thumbnailUrl: string | null;
-  title: string | null;
-  description: string | null;
-  tags: string[];
-  views?: number | null;
-  likes?: number | null;
-  shares?: number | null;
-  postedAt?: string | Date | null;
-  createdAt?: string | Date | null;
-};
-
-export type PickerBusiness = {
-  id: string;
-  name: string;
-  category?: string | null;
-  city?: string | null;
-  igHandle?: string | null;
-};
-
-function timeOf(item: PickerItem): number {
-  const value = item.postedAt ?? item.createdAt;
-  if (!value) return 0;
-  const time = typeof value === "number" ? value : Date.parse(String(value));
-  return Number.isNaN(time) ? 0 : time;
-}
-
-function popularity(item: PickerItem): number {
-  return (item.views ?? 0) + (item.likes ?? 0) * 2 + (item.shares ?? 0) * 3;
-}
-
-function words(text: string | null | undefined): string[] {
-  return (text ?? "")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((word) => word.length >= 3);
-}
-
-/** How strongly a video relates to a business (0 = no relation). */
-export function businessMatchScore(
-  item: PickerItem,
-  business: PickerBusiness,
-): number {
-  const haystack = `${item.title ?? ""} ${item.description ?? ""} ${item.tags.join(" ")}`.toLowerCase();
-  let score = 0;
-  const fullName = business.name.trim().toLowerCase();
-  if (fullName && haystack.includes(fullName)) score += 3;
-  for (const token of [...words(business.name), ...words(business.igHandle)]) {
-    if (haystack.includes(token)) score += 1;
-  }
-  return score;
-}
-
-/**
- * Recommended ids: business-matched videos first (strongest match wins), else
- * the most popular by views/likes/shares.
- */
-export function recommendIds(
-  items: PickerItem[],
-  businessId: string | null | undefined,
-  businesses: PickerBusiness[] | undefined,
-  limit = 4,
-): string[] {
-  const videos = items.filter((item) => item.type === "VIDEO");
-  const business = businesses?.find((candidate) => candidate.id === businessId);
-  if (business) {
-    const scored = videos
-      .map((item) => ({ id: item.id, score: businessMatchScore(item, business) }))
-      .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score);
-    if (scored.length) return scored.slice(0, limit).map((entry) => entry.id);
-  }
-  return [...videos]
-    .sort((a, b) => popularity(b) - popularity(a))
-    .slice(0, limit)
-    .map((item) => item.id);
-}
+export type PickerItem = RecommendItem;
+export type PickerBusiness = RecommendBusiness;
+export { businessMatchScore, recommendIds } from "~/lib/portfolio-recommend";
 
 export function VideoPicker({
   items,
@@ -122,10 +50,7 @@ export function VideoPicker({
     () => items.filter((item) => item.type === "VIDEO"),
     [items],
   );
-  const newestFirst = useMemo(
-    () => [...videos].sort((a, b) => timeOf(b) - timeOf(a)),
-    [videos],
-  );
+  const newestFirst = useMemo(() => sortNewestFirst(videos), [videos]);
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return newestFirst;
@@ -155,9 +80,7 @@ export function VideoPicker({
           <select
             className={fieldClass}
             value={businessId ?? ""}
-            onChange={(event) =>
-              onBusinessChange(event.target.value || null)
-            }
+            onChange={(event) => onBusinessChange(event.target.value || null)}
           >
             <option value="">No business (most popular videos)</option>
             {businesses.map((business) => (
@@ -178,7 +101,7 @@ export function VideoPicker({
           placeholder={searchPlaceholder}
           className={cn(fieldClass, "w-auto min-w-0 flex-1")}
         />
-        <span className="text-xs font-bold text-cool-sky-300">
+        <span className="text-cool-sky-300 text-xs font-bold">
           {selectedIds.length} picked
           {maxSelect ? ` / ${maxSelect}` : ""} · {filtered.length} shown
         </span>
@@ -235,7 +158,7 @@ export function VideoPicker({
           ) : null}
         </div>
       ) : (
-        <p className="text-sm font-medium text-cool-sky-300">
+        <p className="text-cool-sky-300 text-sm font-medium">
           {videos.length
             ? "No videos match that search."
             : "No videos yet. Import your TikTok videos from your profile."}

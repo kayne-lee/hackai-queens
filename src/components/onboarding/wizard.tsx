@@ -30,6 +30,11 @@ export type WizardStep = {
    */
   isValid?: () => boolean;
   /**
+   * Custom hint shown above the Next button when the step is not valid.
+   * Defaults to "Complete the required fields to continue."
+   */
+  hint?: string;
+  /**
    * Persist progress for this step. Runs on Next/Finish; return `false` (or
    * throw) to stay on the step.
    */
@@ -295,7 +300,7 @@ export function Wizard({
         <div className="flex flex-col items-stretch gap-2 sm:items-end">
           {!canAdvance ? (
             <p className={cn(hintClass, "sm:text-right")}>
-              Complete the required fields to continue.
+              {step.hint ?? "Complete the required fields to continue."}
             </p>
           ) : null}
           <BrutalButton

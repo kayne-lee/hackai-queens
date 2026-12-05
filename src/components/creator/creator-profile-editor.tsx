@@ -63,14 +63,6 @@ function nicheTags(value: string): string[] {
     .slice(0, 12);
 }
 
-/** First non-empty string (prefill: keep what the creator already typed). */
-function firstString(...values: Array<string | undefined>): string {
-  for (const value of values) {
-    if (value) return value;
-  }
-  return "";
-}
-
 export function CreatorProfileEditor() {
   const utils = api.useUtils();
   const { data, isLoading } = api.creator.getProfile.useQuery();
@@ -78,8 +70,7 @@ export function CreatorProfileEditor() {
   const updateProfile = api.creator.updateProfile.useMutation();
   const addItem = api.creator.addPortfolioItem.useMutation();
   const removeItem = api.creator.removePortfolioItem.useMutation();
-  const previewSocial = api.creator.previewSocial.useMutation();
-  const importItems = api.creator.importPortfolioItems.useMutation();
+  const importFromTikTok = api.creator.importTikTok.useMutation();
 
   const [tab, setTab] = useState<Tab>("details");
 
@@ -100,9 +91,55 @@ export function CreatorProfileEditor() {
   }, [data]);
 
   const [notice, setNotice] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [importJobId, setImportJobId] = useState<string | null>(null);
   const [newUrl, setNewUrl] = useState("");
   const [newTitle, setNewTitle] = useState("");
+
+  // Poll the background TikTok import for real per-video progress.
+  const importStatus = api.creator.tiktokImportStatus.useQuery(
+    { jobId: importJobId ?? "" },
+    {
+      enabled: Boolean(importJobId),
+      refetchInterval: (query) => {
+        const status = query.state.data?.status;
+        return status === "DONE" || status === "FAILED" ? false : 1500;
+      },
+    },
+  );
+  const importStatusData = importStatus.data;
+  const importState = importStatusData?.status;
+  const importing =
+    importFromTikTok.isPending ||
+    (Boolean(importJobId) && importState !== "DONE" && importState !== "FAILED");
+  const latestImportStep = importStatusData?.steps.slice(-1)[0];
+  const importDone = latestImportStep?.done;
+  const importTotal = latestImportStep?.total;
+  const importHasCount =
+    typeof importDone === "number" &&
+    typeof importTotal === "number" &&
+    importTotal > 0;
+  const importValue = importHasCount
+    ? Math.round((importDone / importTotal) * 100)
+    : undefined;
+  const importMeta = importHasCount
+    ? `${importDone} / ${importTotal} videos`
+    : "Downloading covers into your portfolio";
+
+  useEffect(() => {
+    if (!importStatusData) return;
+    if (importStatusData.status === "DONE") {
+      const result = importStatusData.result;
+      setNotice(
+        result
+          ? `Import complete — ${result.imported} new, ${result.updated} refreshed.`
+          : "Import complete.",
+      );
+      void utils.creator.getProfile.invalidate();
+      if (result && result.imported + result.updated > 0) setTab("videos");
+    } else if (importStatusData.status === "FAILED") {
+      setNotice(importStatusData.error ?? "Import failed — try again.");
+    }
+  }, [importStatusData]);
 
   const items = data?.portfolioItems ?? [];
   const { playing, play, close } = useVideoModal();
@@ -132,68 +169,18 @@ export function CreatorProfileEditor() {
       setNotice("Add your TikTok handle first.");
       return;
     }
-    setImporting(true);
     setNotice(null);
+    setImportJobId(null);
     try {
-      const res = await previewSocial.mutateAsync({ handle });
+      const res = await importFromTikTok.mutateAsync({ handle });
       setForm((prev) => ({
         ...prev,
-        name: firstString(prev.name, res.displayName),
-        bio: firstString(prev.bio, res.bio),
-        city: firstString(prev.city, res.city),
-        followerCount: firstString(
-          prev.followerCount,
-          res.followerCount?.toString(),
-        ),
-        avgViews: firstString(prev.avgViews, res.avgViews?.toString()),
+        handleTiktok: `@${handle.replace(/^@/, "")}`,
       }));
-
-      const posts = (res.posts ?? []).filter((post) => Boolean(post.url));
-      let imported = 0;
-      let updated = 0;
-      if (posts.length) {
-        const result = await importItems.mutateAsync({
-          items: posts.map((post) => ({
-            url: post.url!,
-            thumbnailUrl: post.thumbnail,
-            title: post.caption?.slice(0, 160),
-            caption: post.caption,
-            tags: post.taggedHandles?.map((tag) => tag.replace(/^@/, "")),
-            views: post.views,
-            likes: post.likes,
-            shares: post.shares,
-            postedAt: post.postedAt,
-          })),
-          account: {
-            followerCount: res.followerCount,
-            followingCount: res.followingCount,
-            avgViews: res.avgViews,
-            totalVideos: res.totalVideos,
-            totalLikes: res.totalLikes,
-          },
-        });
-        imported = result.imported;
-        updated = result.updated;
-      }
+      setImportJobId(res.jobId);
       await utils.creator.getProfile.invalidate();
-      const summary = [
-        imported ? `Imported ${imported} new video${imported === 1 ? "" : "s"}` : null,
-        updated ? `refreshed ${updated}` : null,
-      ]
-        .filter(Boolean)
-        .join(", ");
-      setNotice(
-        res.degraded
-          ? res.note ?? "TikTok only returned part of your profile. Try again later."
-          : summary
-            ? `${summary}.`
-            : "No new videos to import.",
-      );
-      if (imported) setTab("videos");
     } catch {
-      setNotice("Import failed. Try again.");
-    } finally {
-      setImporting(false);
+      setNotice("Couldn't start the import — try again.");
     }
   }
 
@@ -326,7 +313,7 @@ export function CreatorProfileEditor() {
               type="button"
               variant="accent"
               onClick={() => void importTiktok()}
-              disabled={importing || previewSocial.isPending}
+              disabled={importing}
             >
               {importing ? "Importing from TikTok" : "Import from TikTok"}
             </BrutalButton>
@@ -334,8 +321,12 @@ export function CreatorProfileEditor() {
           {importing ? (
             <ScrapeProgress
               className="mt-5"
-              step={`Reading ${form.handleTiktok.trim() || "your TikTok"}'s latest videos`}
-              meta="Downloading covers into your portfolio"
+              step={
+                latestImportStep?.label ??
+                `Reading ${form.handleTiktok.trim() || "your TikTok"}'s latest videos`
+              }
+              value={importValue}
+              meta={importMeta}
             />
           ) : null}
         </Card>
@@ -387,7 +378,7 @@ export function CreatorProfileEditor() {
                   variant="accent"
                   size="sm"
                   onClick={() => void importTiktok()}
-                  disabled={importing || previewSocial.isPending}
+                  disabled={importing}
                 >
                   {importing ? "Importing from TikTok" : "Import from TikTok"}
                 </BrutalButton>

@@ -42,7 +42,9 @@ export default async function CreatorDashboard({
       },
     },
   });
-  if (!profile) redirect("/creator/onboarding");
+  if (!profile?.handleTiktok || !profile.brandPlan) {
+    redirect("/creator/onboarding");
+  }
 
   const located = await creatorCity(profile.id);
   const videos = profile._count.portfolioItems;
@@ -54,7 +56,7 @@ export default async function CreatorDashboard({
   const setup = [
     videos === 0 && {
       label: "Import Your TikTok Videos",
-      href: "/creator/onboarding",
+      href: "/creator/profile",
     },
     !profile.city && {
       label: located

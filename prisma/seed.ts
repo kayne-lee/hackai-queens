@@ -3,100 +3,60 @@ import { hashPassword } from "../src/server/auth/password";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
 import { importFollowerSnapshots } from "../src/server/connections/tiktok-followers";
 import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
-import { seedSamplePitches } from "./sample-pitches";
-import { seedSamplePortfolio } from "./sample-portfolio";
-import { loadCreatorSnapshot } from "./creator-snapshot";
-import { scraperService } from "../src/server/scrape";
+import { ensureSeedCovers, loadCreatorSnapshot } from "./creator-snapshot";
+// Live scraping is disabled in the seed (the committed JSON snapshot is the only
+// source). Uncomment with the block in `scrapeProfiles` to restore the fallback.
+// import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
 
 const db = new PrismaClient();
 
-const DEMO_PASSWORD = "demo1234";
+const SEED_PASSWORD = "demo1234";
 
-type SeedCreator = {
-  username: string;
-  name: string;
+/**
+ * A short, credible starting plan. Onboarding is "done" when a creator has a
+ * handle *and* a saved plan, so the seeded creator needs one to skip the funnel.
+ */
+function seedBrandPlan(input: {
   city: string;
-  lat: number;
-  lng: number;
-  niche: string[];
-  tiktok: string;
-  followers: number;
-  views: number;
   bio: string;
-};
-
-const creators: SeedCreator[] = [
-  {
-    username: "demo",
-    name: "Maya Chen",
-    city: "Austin, TX",
-    lat: 30.2672,
-    lng: -97.7431,
-    niche: ["food", "lifestyle"],
-    tiktok: "@mayaeats",
-    followers: 48200,
-    views: 21000,
-    bio: "Austin food + lifestyle creator. I make approachable recipe and restaurant videos.",
-  },
-  {
-    // Kingston, ON creator: sees the pre-scraped local businesses
-    // (prisma/data/local-businesses.kingston-on.json) on their dashboard.
-    username: "ygk",
-    name: "Ava Moreau",
-    city: "Kingston, ON",
-    lat: 44.2312,
-    lng: -76.486,
-    niche: ["food", "coffee", "lifestyle"],
-    tiktok: "@avaeatsygk",
-    followers: 9400,
-    views: 6100,
-    bio: "Queen's student reviewing Kingston cafes, brunch spots and local shops.",
-  },
-  {
-    username: "jordan",
-    name: "Jordan Ellis",
-    city: "Austin, TX",
-    lat: 30.2849,
-    lng: -97.7341,
-    niche: ["fitness", "wellness"],
-    tiktok: "@jordanmoves",
-    followers: 128000,
-    views: 64000,
-    bio: "Strength coach turning local gyms into content gold.",
-  },
-  {
-    username: "priya",
-    name: "Priya Raman",
-    city: "Round Rock, TX",
-    lat: 30.5082,
-    lng: -97.6789,
-    niche: ["beauty", "skincare"],
-    tiktok: "@priyaglow",
-    followers: 76500,
-    views: 33000,
-    bio: "Skincare science, simplified. Local spa + derm partnerships.",
-  },
-  {
-    username: "leo",
-    name: "Leo Martinez",
-    city: "Cedar Park, TX",
-    lat: 30.5052,
-    lng: -97.8203,
-    niche: ["coffee", "food"],
-    tiktok: "@leobrews",
-    followers: 22000,
-    views: 9800,
-    bio: "Coffee shop hunter. Small-batch roasters are my favourite collabs.",
-  },
-];
-
-const knownDeals = [
-  { businessHandle: "@verdetacos", creatorHandle: "@mayaeats", platform: "INSTAGRAM", stage: "ACTIVE" },
-  { businessHandle: "@verdetacos", creatorHandle: "@leobrews", platform: "TIKTOK", stage: "PAST" },
-  { businessHandle: "@pulsefitatx", creatorHandle: "@jordanmoves", platform: "INSTAGRAM", stage: "ACTIVE" },
-  { businessHandle: "@glowspa", creatorHandle: "@priyaglow", platform: "INSTAGRAM", stage: "ACTIVE" },
-];
+  niche: string[];
+}): string {
+  const niche = input.niche[0] ?? "lifestyle";
+  const city = input.city.split(",")[0]?.trim() || input.city;
+  return [
+    "**My vertical and community**",
+    `- I'm building a ${niche} community around ${city}.`,
+    `- The community I'm part of: local ${niche} lovers who want real recommendations.`,
+    "",
+    "**Where I am now**",
+    `- ${input.bio}`,
+    "",
+    "**Audience**",
+    `- I'm talking to people in ${city} looking for honest local picks.`,
+    "",
+    "**Look and feel**",
+    "- Visuals: warm, natural light, real places.",
+    "- Voice and tone: friendly and specific.",
+    "- Signature format: quick first-person reviews.",
+    "",
+    "**How I grow**",
+    `- Show up consistently for ${niche} spots in ${city}.`,
+    "- Collab with local creators and businesses.",
+    "",
+    "**Community**",
+    "- Where it lives: comments and DMs plus a recurring series.",
+    '- What keeps people around: answering "where should I go" questions.',
+    "",
+    "**Local brands I'll say yes and no to**",
+    `- Yes: ${niche} spots in ${city} that treat creators well.`,
+    "- No: brands I wouldn't recommend to a friend.",
+    "",
+    "**Next 90 days**",
+    `- Goal: land three local ${niche} partnerships.`,
+    "- First actions: pitch two spots and post one collab.",
+  ].join("\n");
+}
 
 const NICHES = [
   "food",
@@ -128,63 +88,65 @@ function postTimestamp(postedAt: string | undefined): number {
 function hashtags(text: string | undefined): string[] {
   if (!text) return [];
   const matches = text.match(/#[\p{L}\p{N}_]+/gu) ?? [];
-  return [
-    ...new Set(matches.map((tag) => tag.slice(1).toLowerCase())),
-  ].slice(0, 8);
+  return [...new Set(matches.map((tag) => tag.slice(1).toLowerCase()))].slice(
+    0,
+    8,
+  );
 }
 
 async function scrapeProfiles() {
   // The committed snapshot (prisma/data/tiktok-creator.naveini.json) is the
-  // source of truth, so seeding never re-scrapes TikTok. Refresh it with
-  // `bun scripts/creator-snapshot.ts naveini`. Live scraping is only the
-  // fallback when the snapshot is missing.
+  // only source: seeding never hits the TikTok API. Refresh it with
+  // `bun scripts/creator-snapshot.ts naveini` (live scrape) or `--from-db`
+  // (export prisma/db.sqlite, no credits).
   const snapshot = await loadCreatorSnapshot("naveini");
-  if (snapshot) {
-    console.log(
-      `Loaded @naveini from snapshot — ${snapshot.followerCount ?? "?"} followers · ${
-        snapshot.posts?.length ?? 0
-      } posts (no scrape)`,
-    );
-    return snapshot;
-  }
-
-  console.log("No @naveini snapshot; scraping the live TikTok profile…");
-  console.log("  → TikTok @naveini");
-
-  // Creators are TikTok-first: TikTok is viewable without logging in, so this
-  // is the reliable scrape.
-  // Stream the agent's progress so a slow scrape isn't a silent black box.
-  const tiktok = await scraperService.tiktok("naveini", {
-    maxPosts: 10,
-    onProgress: (update) => {
-      for (const step of update.steps) {
-        console.log(`    · ${step.label}`);
-      }
-    },
-  });
-
-  if (tiktok.degraded) {
-    console.log(`  TikTok: degraded — ${tiktok.note ?? "no data"}`);
-  } else {
-    console.log(
-      `  TikTok: ok — ${tiktok.displayName ?? "?"} · ${
-        tiktok.followerCount ?? "?"
-      } followers · ${tiktok.posts?.length ?? 0} posts`,
+  if (!snapshot) {
+    throw new Error(
+      "No valid @naveini snapshot at prisma/data/tiktok-creator.naveini.json — " +
+        "refresh it with `bun scripts/creator-snapshot.ts naveini --from-db`.",
     );
   }
+  console.log(
+    `Loaded @naveini from snapshot — ${snapshot.followerCount ?? "?"} followers · ${
+      snapshot.posts?.length ?? 0
+    } posts (no scrape)`,
+  );
+  return snapshot;
 
-  return tiktok;
+  // Live TikTok scraping is intentionally disabled: the seed must be offline.
+  // Re-enable this block (and the `scraperService` import) if you ever need the
+  // old fallback when the snapshot is missing.
+  //
+  // console.log("No @naveini snapshot; scraping the live TikTok profile…");
+  // console.log("  → TikTok @naveini");
+  //
+  // const tiktok = await scraperService.tiktok("naveini", {
+  //   maxPosts: 10,
+  //   onProgress: (update) => {
+  //     for (const step of update.steps) {
+  //       console.log(`    · ${step.label}`);
+  //     }
+  //   },
+  // });
+  //
+  // if (tiktok.degraded) {
+  //   console.log(`  TikTok: degraded — ${tiktok.note ?? "no data"}`);
+  // } else {
+  //   console.log(
+  //     `  TikTok: ok — ${tiktok.displayName ?? "?"} · ${
+  //       tiktok.followerCount ?? "?"
+  //     } followers · ${tiktok.posts?.length ?? 0} posts`,
+  //   );
+  // }
+  //
+  // return tiktok;
 }
 
-async function seedScrapedCreator(
-  tiktok: ScrapeResult,
-  passwordHash: string,
-) {
+async function seedScrapedCreator(tiktok: ScrapeResult, passwordHash: string) {
   const posts = tiktok.posts ?? [];
   const name = tiktok.displayName ?? "Naveen";
   const bio =
-    tiktok.bio ??
-    "UGC creator making short-form content for local brands.";
+    tiktok.bio ?? "UGC creator making short-form content for local brands.";
   const followers = tiktok.followerCount ?? 0;
   const avgViews = tiktok.avgViews ?? 0;
   const city = tiktok.city ?? undefined;
@@ -192,7 +154,7 @@ async function seedScrapedCreator(
     `${bio} ${posts.map((post) => post.caption ?? "").join(" ")}`,
   );
 
-  // Latest 10 TikTok videos (newest first; preserve the model's order when
+  // Every video in the snapshot, newest first (preserve the model's order when
   // timestamps are missing).
   const latestVideos = posts
     .map((post, index) => ({ post, index }))
@@ -202,7 +164,6 @@ async function seedScrapedCreator(
         postTimestamp(b.post.postedAt) - postTimestamp(a.post.postedAt);
       return delta !== 0 ? delta : a.index - b.index;
     })
-    .slice(0, 10)
     .map(({ post }) => post);
 
   const user = await db.user.create({
@@ -218,6 +179,7 @@ async function seedScrapedCreator(
           bio,
           niche: JSON.stringify(niche),
           city,
+          brandPlan: seedBrandPlan({ city: city ?? "your city", bio, niche }),
           followerCount: followers || null,
           avgViews: avgViews || null,
           followingCount: tiktok.followingCount ?? null,
@@ -232,9 +194,7 @@ async function seedScrapedCreator(
               title: (post.caption ?? `Post ${index + 1}`).slice(0, 100),
               description: post.caption,
               tags: JSON.stringify(
-                hashtags(post.caption).length
-                  ? hashtags(post.caption)
-                  : niche,
+                hashtags(post.caption).length ? hashtags(post.caption) : niche,
               ),
               views: post.views,
               likes: post.likes,
@@ -281,16 +241,16 @@ async function seedScrapedCreator(
   }
 
   console.log(
-    `  Seeded scraped creator @naveini (${niche.join(", ")}) with ${
+    `  Seeded creator @naveini (${niche.join(", ")}) with ${
       latestVideos.length
-    } latest videos and ${deals} brand deals.`,
+    } videos and ${deals} brand deals.`,
   );
 
   return user;
 }
 
 /**
- * Stable ids for seeded demo users. Sessions are JWTs holding the user id, so
+ * Stable id for the seeded creator. Sessions are JWTs holding the user id, so
  * random ids would sign everyone out on every re-seed or shared-DB swap.
  */
 function seedUserId(username: string): string {
@@ -298,7 +258,12 @@ function seedUserId(username: string): string {
 }
 
 async function main() {
-  // Scrape first (before clearing) so a slow/failed scrape still lets us seed.
+  // Seed covers ship as prisma/data/seed-tiktok.zip (public/seed/tiktok is
+  // gitignored); extract them first so a fresh clone has working thumbnails.
+  await ensureSeedCovers();
+
+  // Load the snapshot first (before clearing) so a slow/failed load still lets
+  // us seed.
   const tiktok = await scrapeProfiles();
 
   console.log("Clearing existing data…");
@@ -314,125 +279,20 @@ async function main() {
   await db.account.deleteMany();
   await db.user.deleteMany();
 
-  const passwordHash = await hashPassword(DEMO_PASSWORD);
+  const passwordHash = await hashPassword(SEED_PASSWORD);
 
-  console.log("Seeding static creators…");
-  for (const [index, creator] of creators.entries()) {
-    // Plausible cached stats so the demo portfolio renders tiles + charts.
-    const mkStats = (views: number) => ({
-      views,
-      likes: Math.round(views * 0.09),
-      shares: Math.round(views * 0.012),
-    });
-    const v1 = Math.round(creator.views * 1.8);
-    const v2 = Math.round(creator.views * 1.2);
-    const portfolio = [
-      {
-        type: "VIDEO",
-        url: `https://videos.example.com/${creator.username}-1.mp4`,
-        title: `${creator.niche[0] ?? "lifestyle"} spotlight`,
-        description: "A 32-second vertical video made for a local brand.",
-        tags: JSON.stringify([creator.niche[0] ?? "lifestyle", "ugc"]),
-        ...mkStats(v1),
-        postedAt: new Date(Date.now() - 6 * 86_400_000),
-      },
-      {
-        type: "VIDEO",
-        url: `https://videos.example.com/${creator.username}-2.mp4`,
-        title: "Taste test / before & after",
-        description: "Hook-first short-form video with a strong CTA.",
-        tags: JSON.stringify([creator.niche[1] ?? "lifestyle", "tutorial"]),
-        ...mkStats(v2),
-        postedAt: new Date(Date.now() - 20 * 86_400_000),
-      },
-      {
-        type: "LINK",
-        url: `https://portfolio.example.com/${creator.username}`,
-        title: "Full portfolio",
-        description: "Website with past brand work and testimonials.",
-        tags: JSON.stringify(["portfolio"]),
-      },
-    ];
-
-    await db.user.create({
-      data: {
-        id: seedUserId(creator.username),
-        username: creator.username,
-        passwordHash,
-        name: creator.name,
-        creatorProfile: {
-          create: {
-            name: creator.name,
-            handleTiktok: creator.tiktok,
-            bio: creator.bio,
-            niche: JSON.stringify(creator.niche),
-            city: creator.city,
-            lat: creator.lat,
-            lng: creator.lng,
-            followerCount: creator.followers,
-            avgViews: creator.views,
-            followingCount: 180 + index * 40,
-            totalVideos: 60 + index * 25,
-            totalLikes: Math.round(creator.followers * 18),
-            statsUpdatedAt: new Date(),
-            portfolioItems: { create: portfolio },
-          },
-        },
-      },
-    });
-
-    console.log(`  creator ${index + 1}/${creators.length}: ${creator.username}`);
-  }
-
-  console.log("Seeding scraped creator @naveini…");
+  console.log("Seeding creator @naveini…");
   await seedScrapedCreator(tiktok, passwordHash);
-
-  console.log("Seeding known deals…");
-  for (const deal of knownDeals) {
-    await db.knownDeal.create({
-      data: {
-        businessHandle: deal.businessHandle,
-        creatorHandle: deal.creatorHandle,
-        platform: deal.platform,
-        stage: deal.stage,
-        postUrl: `https://instagram.com/p/${deal.creatorHandle.replace("@", "")}-${Date.now()}`,
-      },
-    });
-  }
-
-  console.log("Seeding mutual connections for demo creator…");
-  const demoCreator = await db.creatorProfile.findFirst({
-    where: { user: { username: "demo" } },
-  });
-  if (demoCreator) {
-    const mutuals = [
-      { otherHandle: "@jordanmoves", platform: "INSTAGRAM", displayName: "Jordan Ellis", isMutual: true },
-      { otherHandle: "@priyaglow", platform: "INSTAGRAM", displayName: "Priya Raman", isMutual: true },
-      { otherHandle: "@foodwithsam", platform: "INSTAGRAM", displayName: "Sam Rivera", isMutual: true },
-      { otherHandle: "@austinbites", platform: "TIKTOK", displayName: "Austin Bites", isMutual: false },
-    ];
-    for (const mutual of mutuals) {
-      await db.connection.create({
-        data: { creatorId: demoCreator.id, ...mutual },
-      });
-    }
-  }
-
-  console.log("Seeding sample portfolio…");
-  await seedSamplePortfolio(db);
 
   // Off-platform local businesses come from the committed snapshots
   // (prisma/data/local-businesses.<city>.json): each city's rows are replaced
   // by exactly what's in its file (ids included), then KnownDeals re-derived.
+  // These are real OSM businesses, not platform users.
   console.log("Loading local business snapshots…");
   for (const city of DISCOVERY_CITIES) {
     const count = await importCitySnapshot(city.key);
     if (count) console.log(`  ${city.key}: ${count} businesses`);
   }
-
-  // Needs the Kingston businesses above (pitches reference them by id).
-  console.log("Seeding sample pitches for ygk…");
-  console.log(`  ${await seedSamplePitches(db)} pitches`);
 
   // TikTok followers (warm intros) from prisma/data/tiktok-followers.<handle>.json,
   // written by `pnpm sync:followers`. No network, no credits.
@@ -442,9 +302,7 @@ async function main() {
   }
 
   console.log("\nSeed complete.");
-  console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);
-  console.log(`Scraped creator login: naveini / ${DEMO_PASSWORD}`);
-  console.log(`Kingston creator login: ygk / ${DEMO_PASSWORD}`);
+  console.log(`Creator login: naveini / ${SEED_PASSWORD}`);
 }
 
 main()

@@ -116,6 +116,9 @@ export const jobProgressStepSchema = z.object({
   at: z.number(),
   label: z.string(),
   kind: z.enum(["tool", "text", "info", "result"]).optional(),
+  /** Optional real item count (e.g. covers downloaded) for a determinate bar. */
+  done: z.number().int().min(0).optional(),
+  total: z.number().int().min(0).optional(),
 });
 export type JobProgressStep = z.infer<typeof jobProgressStepSchema>;
 

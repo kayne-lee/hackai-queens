@@ -11,10 +11,20 @@ import {
   type Pitch,
 } from "~/components/creator/pitch-ui";
 import { IntroDraft } from "~/components/creator/intro-draft";
+import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
-import { fieldClass, hintClass, labelClass, textareaClass } from "~/components/ui/field";
-import { SkeletonCard, ThinkingBlocks } from "~/components/ui/loaders";
+import {
+  fieldClass,
+  hintClass,
+  labelClass,
+  textareaClass,
+} from "~/components/ui/field";
+import {
+  SkeletonCard,
+  ThinkingBlocks,
+  MarkSpinner,
+} from "~/components/ui/loaders";
 import {
   CHANNEL_LABEL,
   OFFER_LABEL,
@@ -76,16 +86,26 @@ function Chips<T extends string>({
 }
 
 /** Warm path first: when a mutual already worked with them, ask for an intro. */
-function WarmIntro({ mutuals, businessId }: { mutuals: string[]; businessId: string }) {
+function WarmIntro({
+  mutuals,
+  businessId,
+}: {
+  mutuals: string[];
+  businessId: string;
+}) {
   return (
     <div className="rounded-chunky border-ink bg-rose-kiss-800 flex flex-col gap-3 border-2 p-4">
       <p className="text-ink text-sm font-black">
-        {mutuals.map((m) => `@${m}`).join(", ")} from your circle already made a video for them.
+        {mutuals.map((m) => `@${m}`).join(", ")} from your circle already made a
+        video for them.
       </p>
       <p className="text-ink text-sm">
         Ask them for an intro before pitching cold.
       </p>
-      <IntroDraft personHandle={mutuals[0] ?? ""} localBusinessId={businessId} />
+      <IntroDraft
+        personHandle={mutuals[0] ?? ""}
+        localBusinessId={businessId}
+      />
     </div>
   );
 }
@@ -130,7 +150,8 @@ function StartPitch({
   // Look the email up as soon as the form opens; it's cached server-side.
   const { mutate: lookUp, status: lookupStatus } = contact;
   useEffect(() => {
-    if (open && lookupStatus === "idle") lookUp({ localBusinessId: businessId });
+    if (open && lookupStatus === "idle")
+      lookUp({ localBusinessId: businessId });
   }, [open, lookupStatus, lookUp, businessId]);
 
   if (!open) {
@@ -156,8 +177,7 @@ function StartPitch({
   const emailValid = /^\S+@\S+\.\S+$/.test(email);
   const phoneValid = phone.replace(/\D/g, "").length >= 7;
   const canDraft =
-    channel === "TIKTOK" ||
-    (channel === "EMAIL" ? emailValid : phoneValid);
+    channel === "TIKTOK" || (channel === "EMAIL" ? emailValid : phoneValid);
   const found = contact.data?.emails ?? [];
   const phones = contact.data?.phones ?? [];
   const nothingFound = contact.isSuccess && !found.length && !phones.length;
@@ -178,16 +198,33 @@ function StartPitch({
       }}
     >
       <div className="flex flex-col gap-2">
-        <span className="text-ink text-sm font-bold">What are you offering?</span>
-        <Chips options={PITCH_OFFERS} labels={OFFER_LABEL} value={offer} onChange={setOffer} label="Offer" />
+        <span className="text-ink text-sm font-bold">
+          What are you offering?
+        </span>
+        <Chips
+          options={PITCH_OFFERS}
+          labels={OFFER_LABEL}
+          value={offer}
+          onChange={setOffer}
+          label="Offer"
+        />
         <span className={hintClass}>
-          Food spots often start with a gifted collab. Paid pitches leave the rate for when they reply.
+          Food spots often start with a gifted collab. Paid pitches leave the
+          rate for when they reply.
         </span>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-ink text-sm font-bold">How will you reach them?</span>
-        <Chips options={PITCH_CHANNELS} labels={CHANNEL_LABEL} value={channel} onChange={setChannel} label="Channel" />
+        <span className="text-ink text-sm font-bold">
+          How will you reach them?
+        </span>
+        <Chips
+          options={PITCH_CHANNELS}
+          labels={CHANNEL_LABEL}
+          value={channel}
+          onChange={setChannel}
+          label="Channel"
+        />
       </div>
 
       {channel === "EMAIL" && (
@@ -199,7 +236,11 @@ function StartPitch({
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder={contact.isPending ? "Looking for their email" : "hello@business.com"}
+            placeholder={
+              contact.isPending
+                ? "Looking for their email"
+                : "hello@business.com"
+            }
           />
           <span className={hintClass}>
             {contact.isPending
@@ -208,7 +249,7 @@ function StartPitch({
                 ? `Found on ${SOURCE_LABEL[found[0]!.source]}. Double-check it before sending.`
                 : contact.isSuccess
                   ? phones.length > 0
-                      ? "We couldn't find an email, but we have their phone number. Switch to Phone, or paste an email you found."
+                    ? "We couldn't find an email, but we have their phone number. Switch to Phone, or paste an email you found."
                     : "We couldn't find an email. Paste one you found, or switch to another channel."
                   : null}
           </span>
@@ -233,7 +274,9 @@ function StartPitch({
             type="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
-            placeholder={contact.isPending ? "Looking for their number" : "(613) 555-0134"}
+            placeholder={
+              contact.isPending ? "Looking for their number" : "(613) 555-0134"
+            }
           />
           <span className={hintClass}>
             {contact.isPending
@@ -250,7 +293,8 @@ function StartPitch({
       {nothingFound && contact.data && (
         <div className="rounded-chunky border-ink bg-bright-snow flex flex-wrap items-center gap-3 border-2 p-3">
           <span className="text-ink text-sm font-bold">
-            We couldn&apos;t find their contact details online. Google Maps almost always lists a phone number.
+            We couldn&apos;t find their contact details online. Google Maps
+            almost always lists a phone number.
           </span>
           <BrutalButton size="sm" variant="ghost" href={contact.data.mapsUrl}>
             Find Them on Google Maps
@@ -259,7 +303,9 @@ function StartPitch({
       )}
 
       {create.error && (
-        <p className="text-rose-kiss-300 text-sm font-bold">{create.error.message}</p>
+        <p className="text-rose-kiss-300 text-sm font-bold">
+          {create.error.message}
+        </p>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -267,12 +313,121 @@ function StartPitch({
           Draft My Pitch
         </BrutalButton>
         {secondary && (
-          <BrutalButton type="button" variant="ghost" onClick={() => setOpen(false)}>
+          <BrutalButton
+            type="button"
+            variant="ghost"
+            onClick={() => setOpen(false)}
+          >
             Cancel
           </BrutalButton>
         )}
       </div>
     </form>
+  );
+}
+
+/** The tailored portfolio the tracked {link} lands on, and its build state. */
+function PitchPortfolio({ pitch }: { pitch: Pitch }) {
+  const utils = api.useUtils();
+  const generate = api.pitch.generatePortfolio.useMutation({
+    onSuccess: async () => {
+      await utils.pitch.invalidate();
+    },
+  });
+  // Poll the job's progress while the agent is choosing clips + building.
+  const progress = api.pitch.portfolioProgress.useQuery(
+    { id: pitch.id },
+    {
+      enabled: pitch.portfolioStatus === "GENERATING",
+      refetchInterval: 1200,
+    },
+  );
+  const steps = (progress.data?.steps ?? []).map((step) => step.label);
+
+  if (pitch.portfolioStatus === "GENERATING") {
+    return (
+      <div
+        className="rounded-chunky border-ink bg-bright-snow flex flex-col gap-2 border-2 p-3"
+        aria-live="polite"
+      >
+        <div className="text-ink flex items-center gap-3 text-sm font-black">
+          <MarkSpinner size={22} label="Building your portfolio" />
+          <span>{steps.at(-1) ?? "Getting started"}</span>
+        </div>
+        {steps.length > 1 && (
+          <ol className="text-cool-sky-200 flex flex-col gap-1 pl-9 text-xs">
+            {steps.slice(0, -1).map((step, index) => (
+              <li key={index}>✓ {step}</li>
+            ))}
+          </ol>
+        )}
+        <span className={hintClass}>
+          Your link will open it once it&apos;s ready. You can edit it any time.
+        </span>
+      </div>
+    );
+  }
+
+  if (pitch.portfolioStatus === "READY" && pitch.portfolioId) {
+    return (
+      <div className="rounded-chunky border-ink bg-bright-snow flex flex-col gap-2 border-2 p-3">
+        <span className="text-ink text-sm font-black">
+          Your link opens a portfolio tailored to {pitch.businessName}
+        </span>
+        <span className={hintClass}>
+          Change the videos, text or style any time — the link stays the same.
+        </span>
+        <div className="flex flex-wrap gap-2">
+          <BrutalButton
+            size="sm"
+            href={`/creator/portfolios/${pitch.portfolioId}`}
+          >
+            Edit Portfolio
+          </BrutalButton>
+          {pitch.portfolioUrl && (
+            <BrutalButton
+              size="sm"
+              variant="ghost"
+              href={pitch.portfolioUrl}
+              target="_blank"
+            >
+              Preview
+            </BrutalButton>
+          )}
+          <BrutalButton
+            size="sm"
+            variant="ghost"
+            busy={generate.isPending}
+            onClick={() => generate.mutate({ id: pitch.id })}
+          >
+            Regenerate
+          </BrutalButton>
+        </div>
+      </div>
+    );
+  }
+
+  const failed = pitch.portfolioStatus === "FAILED";
+  return (
+    <div className="rounded-chunky border-ink bg-bright-snow flex flex-col gap-2 border-2 p-3">
+      <span className="text-ink text-sm font-bold">
+        {failed
+          ? "We couldn't build your tailored portfolio automatically."
+          : "Build a portfolio tailored to this brand."}
+      </span>
+      <span className={hintClass}>
+        Your <code>{LINK}</code> opens it, so they see work that fits them.
+      </span>
+      <div>
+        <BrutalButton
+          size="sm"
+          busy={generate.isPending}
+          onClick={() => generate.mutate({ id: pitch.id })}
+        >
+          {failed ? "Retry" : "Build It"}
+        </BrutalButton>
+      </div>
+    </div>
   );
 }
 
@@ -317,7 +472,13 @@ function DraftEditor({ pitch }: { pitch: Pitch }) {
     });
 
   if (redraft.isPending) {
-    return <ThinkingBlocks label="Re-drafting" caption="Writing a fresh draft" className="py-8" />;
+    return (
+      <ThinkingBlocks
+        label="Re-drafting"
+        caption="Writing a fresh draft"
+        className="py-8"
+      />
+    );
   }
 
   return (
@@ -342,41 +503,64 @@ function DraftEditor({ pitch }: { pitch: Pitch }) {
           label="Channel"
         />
       </div>
-      <p className={hintClass}>Changing the offer or channel re-drafts the message.</p>
+      <p className={hintClass}>
+        Changing the offer or channel re-drafts the message.
+      </p>
 
       {pitch.channel === "EMAIL" && (
         <>
           <label className={labelClass}>
             To
-            <input className={fieldClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input
+              className={fieldClass}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
           <label className={labelClass}>
             Subject
-            <input className={fieldClass} value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <input
+              className={fieldClass}
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+            />
           </label>
         </>
       )}
       {pitch.channel === "PHONE" && (
         <label className={labelClass}>
           Their phone number
-          <input className={fieldClass} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <span className={hintClass}>Below is your call script. After the call, text them your link.</span>
+          <input
+            className={fieldClass}
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <span className={hintClass}>
+            Below is your call script. After the call, text them your link.
+          </span>
         </label>
       )}
       <label className={labelClass}>
         {pitch.channel === "PHONE" ? "Call script" : "Message"}
         <textarea
           className={textareaClass}
-          rows={pitch.channel === "TIKTOK" || pitch.channel === "PHONE" ? 6 : 11}
+          rows={
+            pitch.channel === "TIKTOK" || pitch.channel === "PHONE" ? 6 : 11
+          }
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
         {pitch.channel !== "PHONE" && (
           <span className={hintClass}>
-            <code>{LINK}</code> becomes your tracked link, so you can see when they open it.
+            <code>{LINK}</code> becomes your tracked link, so you can see when
+            they open it.
           </span>
         )}
       </label>
+
+      <PitchPortfolio pitch={pitch} />
 
       <div className="flex flex-col gap-3">
         <SendButtons
@@ -401,10 +585,20 @@ function DraftEditor({ pitch }: { pitch: Pitch }) {
           >
             {pitch.channel === "PHONE" ? "I Called Them" : "I Sent It"}
           </BrutalButton>
-          <BrutalButton size="sm" variant="ghost" disabled={!dirty} busy={update.isPending} onClick={() => void save()}>
+          <BrutalButton
+            size="sm"
+            variant="ghost"
+            disabled={!dirty}
+            busy={update.isPending}
+            onClick={() => void save()}
+          >
             Save Draft
           </BrutalButton>
-          <BrutalButton size="sm" variant="ghost" onClick={() => redraft.mutate({ id: pitch.id })}>
+          <BrutalButton
+            size="sm"
+            variant="ghost"
+            onClick={() => redraft.mutate({ id: pitch.id })}
+          >
             Re-Draft
           </BrutalButton>
           <BrutalButton
@@ -412,7 +606,8 @@ function DraftEditor({ pitch }: { pitch: Pitch }) {
             variant="ghost"
             busy={remove.isPending}
             onClick={() => {
-              if (window.confirm("Delete this draft?")) remove.mutate({ id: pitch.id });
+              if (window.confirm("Delete this draft?"))
+                remove.mutate({ id: pitch.id });
             }}
           >
             Delete
@@ -428,7 +623,10 @@ function SentPitch({ pitch }: { pitch: Pitch }) {
   const [showMessage, setShowMessage] = useState(false);
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-cool-sky-200 text-sm font-bold">{pitchTimeline(pitch)}</p>
+      <p className="text-cool-sky-200 text-sm font-bold">
+        {pitchTimeline(pitch)}
+      </p>
+      <PitchPortfolio pitch={pitch} />
       <FollowUp pitch={pitch} />
       <StatusControl pitch={pitch} />
       {pitch.postedUrl && (
@@ -469,13 +667,22 @@ export function PitchComposer({
   businessName: string;
   tiktokHandle: string | null;
 }) {
-  const query = api.pitch.forBusiness.useQuery({ localBusinessId: businessId });
+  const query = api.pitch.forBusiness.useQuery(
+    { localBusinessId: businessId },
+    {
+      // Poll while the tailored portfolio is being built in the background.
+      refetchInterval: (q) =>
+        q.state.data?.pitch?.portfolioStatus === "GENERATING" ? 1500 : false,
+    },
+  );
 
   return (
     <Card className="flex flex-col gap-5 p-6" id="pitch">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-ink text-xl font-black">Pitch {businessName}</h2>
-        {query.data?.pitch && <PitchStatusBadge status={query.data.pitch.status} />}
+        {query.data?.pitch && (
+          <PitchStatusBadge status={query.data.pitch.status} />
+        )}
       </div>
 
       {query.isLoading || !query.data ? (
@@ -483,7 +690,13 @@ export function PitchComposer({
       ) : (
         <>
           {!query.data.hasUgcHistory && !query.data.pitch && (
-            <p className={hintClass}>No creator videos found for them yet.</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="snow">No UGC history found</Badge>
+              <span className={hintClass}>
+                We haven&apos;t seen them work with creators yet, so expect a
+                lower reply rate.
+              </span>
+            </div>
           )}
 
           {query.data.pitch ? (
@@ -495,7 +708,10 @@ export function PitchComposer({
           ) : (
             <>
               {query.data.introMessage && (
-                <WarmIntro mutuals={query.data.mutuals} businessId={businessId} />
+                <WarmIntro
+                  mutuals={query.data.mutuals}
+                  businessId={businessId}
+                />
               )}
               <StartPitch
                 businessId={businessId}

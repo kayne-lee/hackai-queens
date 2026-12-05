@@ -33,7 +33,17 @@ const ASSISTANT_BUBBLE =
 const USER_BUBBLE =
   "max-w-[85%] self-end whitespace-pre-line rounded-chunky rounded-br-md border-2 border-ink bg-cool-sky-500 px-3 py-2 text-sm font-medium text-ink";
 
-export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
+export function BrandPlanChat({
+  initialPlan,
+  onboarding = false,
+  onSaved,
+}: {
+  initialPlan: string;
+  /** Onboarding mode: shorter intro hint, and the parent gates "finish". */
+  onboarding?: boolean;
+  /** Called after a proposed plan is approved and saved. */
+  onSaved?: (plan: string) => void;
+}) {
   const utils = api.useUtils();
   const chat = api.creator.brandPlanChat.useMutation();
   const save = api.creator.updateBrandPlan.useMutation();
@@ -132,6 +142,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
     setPlan(proposed);
     setProposed(null);
     setSaved(true);
+    onSaved?.(proposed);
     await utils.creator.getProfile.invalidate();
   }
 
@@ -140,9 +151,9 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
   return (
     <div className="mt-4 flex flex-col gap-4">
       <p className={hintClass}>
-        Describe your content and goals. When there&apos;s enough to go on,
-        you&apos;ll get a plan to approve, and approved plans are saved to your
-        portfolio.
+        {onboarding
+          ? "We'll read your TikTok bio and help you pick the community and vertical you want to grow in. When you're ready, you'll get a plan to approve."
+          : "Describe your content and goals. When there's enough to go on, you'll get a plan to approve, and approved plans are saved to your portfolio."}
       </p>
 
       <div className="rounded-chunky border-ink bg-cool-sky-900 flex max-h-[26rem] flex-col gap-3 overflow-y-auto border-2 p-3">

@@ -14,6 +14,7 @@
     "sync:followers": "bun scripts/sync-tiktok-followers.ts",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
+    "ocr:captions": "bun scripts/ocr-captions.ts",
     "dev": "bun --bun next dev --turbo",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",
     "format:write": "prettier --write \"**/*.{ts,tsx,js,jsx,mdx}\" --cache",

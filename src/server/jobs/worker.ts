@@ -5,7 +5,9 @@ import { db } from "~/server/db";
 import { syncTikTokFollowers } from "~/server/connections/tiktok-followers";
 import { discoverCity } from "~/server/discovery";
 import type { ProgressUpdate } from "~/server/opencode/client";
+import { generatePitchPortfolio } from "~/server/pitches/portfolio";
 import { scraperService } from "~/server/scrape";
+import { importTikTokVideos } from "~/server/scrape/import-videos";
 import type { JobType } from "./queue";
 
 type Payload = Record<string, unknown>;
@@ -16,6 +18,11 @@ type HandlerContext = {
 type Handler = (payload: Payload, ctx: HandlerContext) => Promise<unknown>;
 
 const zPayload = z.record(z.string(), z.unknown());
+
+/** Read a string payload field without stringifying arbitrary objects. */
+function asString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
 
 const PROGRESS_FLUSH_MS = 1_500;
 const MAX_PROGRESS_STEPS = 80;
@@ -83,40 +90,99 @@ function createJobProgressWriter(jobId: string) {
 
 const handlers: Record<JobType, Handler> = {
   SYNC_TIKTOK_FOLLOWERS: (payload, ctx) =>
-    syncTikTokFollowers(typeof payload.creatorId === "string" ? payload.creatorId : "", {
+    syncTikTokFollowers(asString(payload.creatorId), {
       onProgress: ctx.onProgress,
     }),
 
   DISCOVER_LOCAL_BUSINESSES: (payload, ctx) =>
-    discoverCity(typeof payload.cityKey === "string" ? payload.cityKey : "", {
+    discoverCity(asString(payload.cityKey), {
       limit: typeof payload.limit === "number" ? payload.limit : undefined,
       force: payload.force === true,
       onProgress: ctx.onProgress,
     }),
 
   SCRAPE_INSTAGRAM: (payload, ctx) =>
-    scraperService.instagram(String(payload.handle ?? ""), {
+    scraperService.instagram(asString(payload.handle), {
       onProgress: ctx.onProgress,
     }),
 
   SCRAPE_TIKTOK: (payload, ctx) =>
-    scraperService.tiktok(String(payload.handle ?? ""), {
+    scraperService.tiktok(asString(payload.handle), {
       onProgress: ctx.onProgress,
     }),
 
   SCRAPE_WEBSITE: (payload, ctx) =>
-    scraperService.website(String(payload.url ?? ""), {
+    scraperService.website(asString(payload.url), {
       onProgress: ctx.onProgress,
     }),
 
   PARSE_FILE: (payload, ctx) =>
     scraperService.file(
       {
-        url: String(payload.url ?? ""),
+        url: asString(payload.url),
         kind: payload.kind === "IMAGE" ? "IMAGE" : "PDF",
       },
       { onProgress: ctx.onProgress },
     ),
+
+  IMPORT_TIKTOK_VIDEOS: async (payload, ctx) => {
+    const creatorId = asString(payload.creatorId);
+    const handle = asString(payload.handle);
+    if (!creatorId || !handle) {
+      throw new Error("IMPORT_TIKTOK_VIDEOS needs a creatorId and a handle.");
+    }
+
+    const result = await scraperService.tiktok(handle, {
+      maxPosts: 100,
+      onProgress: ctx.onProgress,
+    });
+
+    const posts = (result.posts ?? []).filter((post) => Boolean(post.url));
+    const counts = await importTikTokVideos(
+      db,
+      creatorId,
+      posts.map((post) => ({
+        url: post.url!,
+        thumbnailUrl: post.thumbnail,
+        title: (post.caption ?? "").slice(0, 160) || undefined,
+        caption: post.caption,
+        tags: post.taggedHandles?.map((tag) => tag.replace(/^@/, "")),
+        views: post.views,
+        likes: post.likes,
+        shares: post.shares,
+        postedAt: post.postedAt,
+      })),
+      {
+        followerCount: result.followerCount,
+        followingCount: result.followingCount,
+        avgViews: result.avgViews,
+        totalVideos: result.totalVideos,
+        totalLikes: result.totalLikes,
+      },
+    );
+
+    // Onboarding blocks on a successful import: treat "nothing came back" as a
+    // failure so the UI can offer a retry instead of silently finishing.
+    if (counts.imported + counts.updated === 0) {
+      throw new Error(result.note ?? "No videos were imported from TikTok.");
+    }
+
+    return {
+      ...counts,
+      degraded: result.degraded ?? false,
+      note: result.note,
+    };
+  },
+
+  GENERATE_PITCH_PORTFOLIO: async (payload, ctx) => {
+    const pitchId = asString(payload.pitchId);
+    if (!pitchId) {
+      throw new Error("GENERATE_PITCH_PORTFOLIO needs a pitchId.");
+    }
+    return generatePitchPortfolio(pitchId, (label) =>
+      ctx.onProgress({ steps: [{ at: Date.now(), label, kind: "info" }] }),
+    );
+  },
 };
 
 let isProcessing = false;

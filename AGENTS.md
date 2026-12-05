@@ -25,13 +25,14 @@ Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
 ```bash
 pnpm install
 pnpm prisma migrate dev
-pnpm db:seed        # seeds demo data; @naveini comes from a committed snapshot (no scraping)
+pnpm db:seed        # seeds only @naveini from a committed snapshot (no scraping)
 pnpm dev            # = `bun --bun next dev --turbo`
 pnpm typecheck      # the gate — do NOT run `next build` during development
 ```
 
-Demo logins (password `demo1234`), all creators: `demo`, `naveini` (scraped),
-`ygk` (Kingston, ON — sees local-brand recommendations).
+Seed login (password `demo1234`): `naveini`. It is the only seeded creator/user;
+no demo creators or fake brand deals are created. Real OSM local businesses
+still load from the committed `prisma/data/local-businesses.*.json` snapshots.
 
 ## 3. NON-NEGOTIABLE: the app must run under Bun
 
@@ -148,8 +149,10 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   `20261205161304_creator_brand_plan` and
   `20261205162606_drop_brand_plan_agent_fields`.
 - `Job.progress` is a nullable JSON string holding live progress steps
-  (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
-  updatedAt?: number }`). Parse only via `parseJobProgress()` from
+  (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result";
+  done?: number; total?: number }[], updatedAt?: number }`). `done`/`total` are
+  optional real item counts (e.g. covers downloaded) that make loaders show a
+  determinate bar + "X / Y". Parse only via `parseJobProgress()` from
   `src/lib/json.ts` (null/`{}`/malformed → `{ steps: [] }`). Migration:
   `20261205150231_job_progress`.
 
@@ -232,6 +235,11 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   from the caption) and profile fields from `aweme_list[].author`. On any error
   it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()` falls back to
   the browser agent (below).
+- **`options.bioOnly`** (`ScrapeOptions`): fetch only the first profile page
+  and return bio + account stats, skipping post building and cover downloads.
+  Onboarding uses it to seed the plan chat fast while the full 100-video import
+  runs as an `IMPORT_TIKTOK_VIDEOS` background job. (Callers must not use it on
+  the browser-agent fallback path — it ignores the flag and is far too slow.)
 - **Covers are downloaded, not hotlinked.** `src/server/scrape/media.ts` saves
   each video cover to `public/uploads/tiktok-<aweme_id>.<ext>` (idempotent) and
   returns the `/uploads/...` path. TikTok serves HEIC, which browsers (and this
@@ -329,6 +337,16 @@ Bloor; all of Toronto is several thousand spots).
   `NONE_FOUND`, badged as such) with recommended ones first, paged 40 at a
   time ("Show more"); the unfiltered feed stays the top 12 recommendations.
   A creator with no city can still pick one and browse.
+  - **Personal Brand Plan match** (`brand-plan.ts`): the default feed also
+    includes businesses that keyword-match the creator's `CreatorProfile.brandPlan`,
+    even with no UGC history (`NONE_FOUND` / `UNCHECKED`). Pure in-memory keyword
+    matching (no model/network): it parses the plan's vertical/"Yes:" bullets →
+    food keywords → the specific `cafe`/`dessert` categories plus name tokens;
+    the broad `food` bucket is never used for category matching (a stray "local
+    food" would otherwise match every restaurant), so food wording only counts
+    via business-name matches. "No:" bullets exclude the same way. `planFit`
+    adds `+0.2` to the sort score (below platform videos/mutuals), and no badge
+    is shown. Falls back to today's behavior when `brandPlan` is null.
 - **Creator videos per business**: evidence keeps the video URL + a durable
   thumbnail. Covers are downloaded at check time into **`public/ugc/`
   (committed)** as ≤480px JPEGs (`thumbnails.ts`), because CDN cover URLs
@@ -412,8 +430,26 @@ every food spot.
   published portfolio → their TikTok. The creator's own opens and bot/preview
   user agents (`BOT_UA`, includes `HeadlessChrome`, mail scanners, Slack…)
   are not counted. The first real open moves `SENT → VIEWED`.
-  **`Pitch.linkUrl` is the hook for tailored portfolios** (a coworker is
-  building those; nothing sets it yet).
+- **Tailored portfolio per pitch** (`src/server/pitches/portfolio.ts`):
+  `pitch.create` enqueues a **`GENERATE_PITCH_PORTFOLIO`** job that builds a
+  portfolio for that business and sets `Pitch.linkUrl = "/p/<slug>"` so the
+  tracked `{link}` lands on it. It also sets `Pitch.portfolioId`,
+  `Pitch.portfolioJobId` and `Pitch.portfolioStatus`
+  (`NONE|GENERATING|READY|FAILED`).
+  **Video selection is agentic** (`src/server/pitches/select-videos.ts`): the
+  model reads the creator's video captions/tags (business mentions first, up to
+  60 candidates) and returns 4-6 ids that fit the brand; if the model is
+  unavailable or returns nothing usable it falls back to `recommendIds`
+  (caption name match → most-popular). Studio template + Grape palette, titled
+  with the creator's TikTok handle (`@name`), else their display name. Steps ("Loading your videos", "Reading N captions",
+  "Picked N clips for X", "Building your portfolio page", "Your portfolio is
+  ready") go to `Job.progress`; the composer polls `pitch.portfolioProgress`
+  (reads `Job.progress` via `portfolioJobId`) for a live status list like the
+  warm-intro draft. **Edit Portfolio** opens `/creator/portfolios/<id>` (the
+  editor's autosave updates the live page). `pitch.generatePortfolio`
+  retries/refreshes and **updates the same portfolio row**
+  (`existingPortfolioId`), so the slug/link never changes. A failed/absent
+  build just falls back to the creator's default portfolio.
 - **Statuses** (`src/lib/pitch.ts`, shared with the UI): `DRAFT → SENT →
   VIEWED → REPLIED → AGREED ("Making content") → POSTED → DONE`, plus
   `DECLINED` / `NO_RESPONSE`. Manual except VIEWED. POSTED takes an optional
@@ -422,15 +458,17 @@ every food spot.
   measured from `sentAt`; at 5 days suggest a follow-up (AI-drafted, not
   saved; "I sent the follow-up" calls `markSent`, which resets `sentAt`), at
   14 days suggest "No response". `AGREED` for 10+ days nudges to post.
-- **Seed**: `prisma/sample-pitches.ts` (run by `db:seed` after the city
-  snapshots, or alone with `bun prisma/sample-pitches.ts`) gives `ygk` four
-  Kingston pitches: opened + follow-up due, making content, a phone-script
-  draft (Pilot House), and one done.
+- **Seed**: `prisma/sample-pitches.ts` still exists (runnable alone with
+  `bun prisma/sample-pitches.ts`) but is **no longer called by `db:seed`** and
+  targets the removed `ygk` creator, so it no-ops on the current seed (only
+  `naveini` exists).
 - **Schema**: `Pitch` (unique per creator + business; `contactEmail`,
   `contactPhone`) and `PitchView`; `LocalBusiness.phone` (also in the city
-  snapshots). Migrations: `local_brand_pitches`, `pitch_contact_url`,
-  `business_phone`, `drop_pitch_contact_url` (the form channel's column was
-  dropped with a new migration rather than editing the applied ones).
+  snapshots). `Pitch.portfolioId` (plain column, no FK) + `portfolioStatus`
+  track the auto-generated tailored portfolio. Migrations:
+  `local_brand_pitches`, `pitch_contact_url`, `business_phone`,
+  `drop_pitch_contact_url` (the form channel's column was dropped with a new
+  migration rather than editing the applied ones), `pitch_portfolio`.
   `Pitch.localBusinessId` is a **plain column, no FK**, because
   `importCitySnapshot` deletes and re-creates `LocalBusiness` rows (same ids)
   on every seed, and a cascade would wipe pitches. `businessName` is
@@ -469,13 +507,16 @@ every food spot.
   10 intros) is committed.
 - **@naveini's profile is a snapshot too** (`prisma/creator-snapshot.ts`):
   `prisma/data/tiktok-creator.naveini.json` (a `ScrapeResult`: name, bio,
-  follower/following/like totals, avg views, 10 latest videos with stats) +
-  covers in **`public/seed/tiktok/` (committed;** `public/uploads` is not, so
-  the seed must never point at `/uploads`). The seed loads it and only
-  live-scrapes when the file is missing, so a failed scrape can no longer
-  re-seed naveini as "Naveen" with no followers. Refresh with
+  follower/following/like totals, avg views, up to 100 latest videos with
+  stats). Covers live in `public/seed/tiktok/` but are **gitignored**: they
+  ship as `prisma/data/seed-tiktok.zip`, which `pnpm db:seed` extracts
+  (`ensureSeedCovers`, idempotent, via system `unzip`) and
+  `saveCreatorSnapshot` re-zips on refresh (system `zip`). The seed loads the
+  JSON **only** — the live TikTok scrape fallback is commented out in
+  `scrapeProfiles()` and a missing/invalid snapshot now fails the seed with a
+  pointer to the refresh command. Refresh with
   `bun scripts/creator-snapshot.ts naveini` (or `--from-db`); degraded or empty
-  results are never written. Commit the JSON and the covers.
+  results are never written. Commit the JSON and the zip (not the covers).
 
 ## 9e. Agent-written warm intro messages (`src/server/intros/draft.ts`)
 
@@ -583,8 +624,16 @@ brand, written by an agent that researches first. No templates in the UI.
 - DB-backed `Job` table + an **in-process poller** started by
   `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
-  DISCOVER_LOCAL_BUSINESSES|SYNC_TIKTOK_FOLLOWERS`. Nothing enqueues the four
-  scrape types right now (the business flow did); the handlers stay for reuse.
+  DISCOVER_LOCAL_BUSINESSES|SYNC_TIKTOK_FOLLOWERS|IMPORT_TIKTOK_VIDEOS|
+  GENERATE_PITCH_PORTFOLIO`.
+  `IMPORT_TIKTOK_VIDEOS` (`{ creatorId, handle }`) scrapes the latest 100
+  videos and imports them (`importTikTokVideos` in
+  `src/server/scrape/import-videos.ts`, shared with `importPortfolioItems`); it
+  throws (job FAILS) when nothing was imported so onboarding can offer a retry.
+  `GENERATE_PITCH_PORTFOLIO` (`{ creatorId, localBusinessId, pitchId }`) builds
+  the pitch's tailored portfolio and points its tracked link at it (see §9c);
+  it's DB-only and quick. Nothing enqueues the four generic scrape types right
+  now (the business flow did); the handlers stay for reuse.
   `DISCOVER_LOCAL_BUSINESSES` (`{ cityKey, limit?, force? }`) can run for
   minutes and blocks the single poller meanwhile.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
@@ -596,6 +645,11 @@ brand, written by an agent that researches first. No templates in the UI.
   steps), then always flushes a final `Job completed` / `Job failed` result step
   before writing `DONE`/`FAILED`. Progress-write errors are swallowed and never
   fail the job.
+- **TikTok import count**: `fetchTikTokProfileVideos` (`tiktok-api.ts`) reports
+  `done`/`total` as each cover finishes downloading, so `ScrapeProgress` shows a
+  determinate bar + "X / Y videos". Both the onboarding step and the profile
+  editor's "Import from TikTok" (`creator.importTikTok` enqueues
+  `IMPORT_TIKTOK_VIDEOS` and polls `tiktokImportStatus`) use it.
 - **Single sequential poller**: a slow LLM/scrape job blocks later jobs.
 - Handlers live in `src/server/jobs/worker.ts`. Unknown type → job FAILS with a
   clear error.
@@ -611,7 +665,9 @@ required). All inputs validated with Zod. Use `ctx.db`.
 Key mutations:
 - creator: `updateProfile` (TikTok-only handle; no `handleIg` input),
   `addPortfolioItem` (supports `thumbnailUrl`), `importPortfolioItems`
-  (bulk-import scraped TikTok videos, dedupes by URL), `removePortfolioItem`,
+  (bulk-import scraped TikTok videos, dedupes by URL), `importTikTok`
+  (profile editor: save handle + enqueue `IMPORT_TIKTOK_VIDEOS`, returns
+  `jobId`), `removePortfolioItem`,
   `previewSocial` (live **TikTok** scrape only), `addConnection`,
   `brandPlanChat` / `updateBrandPlan` (Personal Brand Plan: a single
   Claude-style coach conversation; the agent proposes the plan in
@@ -620,13 +676,18 @@ Key mutations:
   login) and auto-imports the latest videos as portfolio items.
   `CreatorProfile.handleIg` stays in the schema for backward-compat but creators
   no longer set it.
+- creator (onboarding, §13): `startTikTokOnboarding` (save handle, fast
+  `bioOnly` prefill, enqueue `IMPORT_TIKTOK_VIDEOS`, returns `jobId`),
+  `tiktokImportStatus` (poll a job's status + parsed `progress` steps +
+  `result`), `discoveryCities` (the `DISCOVERY_CITIES` picker).
 - portfolio: `list`, `getById`, `getBySlug`, `create`, `update`, `remove`.
 - connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros),
   `syncTikTokFollowers` / `followerStatus` (see §9d).
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
 - pitch (§9c): `list`, `statuses`, `forBusiness`, `findContact`, `create`,
-  `redraft`, `update`, `markSent`, `setStatus`, `followUp`, `remove`.
+  `generatePortfolio`, `redraft`, `update`, `markSent`, `setStatus`,
+  `followUp`, `remove`.
 
 ## 12. Frontend / theme quirks
 
@@ -781,8 +842,11 @@ Key mutations:
 ## 13. Routes
 
 - `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (→ `/creator`)
-- `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
-  TikTok handle exists) · `/creator/profile` (3 big tabs: Details · Videos ·
+- `/creator` · `/creator/onboarding` (3 steps: TikTok handle → preferred name
+  + optional city → plan chat with Nova; the 100-video import runs in the
+  background and finishing is gated on a saved plan *and* a successful import.
+  "Done" is inferred from `handleTiktok && brandPlan`, so it redirects to
+  `/creator` once complete) · `/creator/profile` (3 big tabs: Details · Videos ·
   Business Plan) · `/creator/intros` · `/creator/portfolios` ·
   `/creator/portfolios/new` (guided Build a portfolio) ·
   `/creator/portfolios/[id]` (Wix-style editor)
@@ -837,9 +901,10 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm sync:followers <username>` | import a creator's TikTok followers, report warm-intro matches, write the seed snapshot (`--pages N`, `--export`, `--import`) |
 | `pnpm db:reset` | migrate reset + seed |
 | `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
-| `bun prisma/sample-pitches.ts` | (re)create `ygk`'s demo pitches without re-seeding |
+| `pnpm ocr:captions` | backfill empty snapshot captions by having a vision model read the cover frames (`--dry-run`, `--frames N`, `--model`, `--only`) |
+| `bun prisma/sample-pitches.ts` | no-op on the current seed (targets the removed `ygk`); kept for re-adding demo pitches |
 | `bun scripts/compact-cache.ts` | shrink `prisma/db.sqlite` before committing it (stop `pnpm dev` first) |
-| `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
+| `bun prisma/sample-portfolio.ts` | no-op on the current seed (targets the removed `demo`); the `/p/demo-sample` link hides |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
 | `DEBUG_PRISMA=1 pnpm dev` | log SQL |
@@ -862,9 +927,10 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - **Thumbnail URLs from IG/TikTok CDNs can expire.** For durable thumbnails,
   upload the image or generate a poster frame.
 - The landing page links a **sample portfolio** at `/p/demo-sample`
-  (`SAMPLE_PORTFOLIO_SLUG` in `src/lib/sample.ts`, created by
-  `prisma/sample-portfolio.ts` during seed). The link hides itself when that
-  row doesn't exist, so an unseeded DB never shows a broken link.
+  (`SAMPLE_PORTFOLIO_SLUG` in `src/lib/sample.ts`). It used to be created by
+  `prisma/sample-portfolio.ts` during the seed; the seed no longer creates fake
+  creators, so it normally does not exist. The link hides itself when that row
+  is missing, so there is never a broken link.
 - The portfolio public URL is `/p/<username>-<short>`, not `/<name>/<slug>`
   (safer routing vs. catching auth routes).
 - **Ad-hoc Bun scripts that call `runAgentPrompt*` keep the process alive** —
@@ -1183,13 +1249,98 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `CreatorProfile.name`, links to `/creator/profile`, ghost `BrutalButton`)
   instead of the bare account name.
 
+- 2026-12-05 — **Simplified 3-step onboarding** (`/creator/onboarding`):
+  TikTok handle → preferred name (+ optional Kingston/Toronto city) → Nova plan
+  chat. Entering a handle saves it, seeds the profile from a fast `bioOnly`
+  TikTok fetch, and queues a new `IMPORT_TIKTOK_VIDEOS` job that imports the
+  latest 100 videos; the form polls `creator.tiktokImportStatus` for a live
+  strip. Finishing is gated on a saved plan *and* a successful import (a failed
+  job offers a retry; the handler throws when nothing imported). Onboarding
+  "done" is inferred from `handleTiktok && brandPlan` (no schema flag), and the
+  seed now gives demo creators a short `brandPlan` so they skip the funnel. The
+  old manual portfolio/questionnaire/city/niche steps are gone (bio/stats come
+  from TikTok; city stays optional/inferred). Nova's prompt was rewritten to
+  answer in 1-3 sentences, push for a plan by turn 5, and lead with one
+  vertical/community plus community- and growth-focused sections; the plan chat
+  now also gets `city` as context. Import logic extracted to
+  `src/server/scrape/import-videos.ts` (shared by the mutation and the worker).
+- 2026-12-05 — **Seed is now naveini-only.** Removed the fake demo creators
+  (`demo`, `ygk`, `jordan`, `priya`, `leo`), the hardcoded fake `KnownDeal`s
+  (`@verdetacos`, `@pulsefitatx`, `@glowspa`), the demo mutual connections, and
+  the `sample-pitches` / `sample-portfolio` seed calls. `db:seed` now creates
+  one user (`naveini`, snapshot-backed), then loads the real OSM local-business
+  snapshots and `naveini`'s follower snapshot. The sample scripts still exist but
+  no-op because their target users are gone; the `/p/demo-sample` link hides
+  itself.
+- 2026-12-05 — **Brand-plan recommendations.** The local-brands default feed
+  now also includes businesses that keyword-match the creator's Personal Brand
+  Plan, even with no UGC video history (`NONE_FOUND` / `UNCHECKED`). New
+  `src/server/discovery/brand-plan.ts` does pure in-memory keyword matching
+  (vertical + "Yes:" bullets → specific `cafe`/`dessert` categories + name
+  tokens; the broad `food` bucket is never category-matched, so food wording
+  only counts via names). "No:" bullets exclude the same way. No model or
+  network, so it stays fast; `planFit` adds `+0.2` to the sort score (below
+  platform videos/mutuals) and no UI badge is shown. No-op when `brandPlan` is
+  null.
+- 2026-12-05 — **Auto-generated brand portfolio per pitch.** `pitch.create`
+  now enqueues a `GENERATE_PITCH_PORTFOLIO` job (`src/server/pitches/portfolio.ts`)
+  that builds a portfolio tailored to the business (deterministic video
+  selection via the new shared `src/lib/portfolio-recommend.ts`, Studio
+  template + Grape palette) and sets `Pitch.linkUrl` to `/p/<slug>`, so the
+  tracked `{link}` opens it. Added `Pitch.portfolioId` + `portfolioStatus`
+  (migration `pitch_portfolio`), a `pitch.generatePortfolio` retry/refresh
+  mutation that updates the same row in place, and a build/preview/edit card
+  in the composer that polls while generating. Portfolio creation was extracted
+  from `portfolio.create` into `src/server/portfolio/generate.ts` so the job
+  and the guided builder share one code path. No model/network.
+- 2026-12-05 — **Auto pitch portfolios are titled with the creator's TikTok
+  handle** (`@naveini`, not "For <brand>" or the display name), so the public
+  hero shows their TikTok identity; the brand tailoring stays in the About
+  copy. `createTailoredPortfolio`'s default title is now
+  `handleTiktok → handleIg → name → user.name → username`, handles normalized
+  to `@name`.
+- 2026-12-05 — **Agentic video selection for pitch portfolios** (like the
+  warm-intro draft). `src/server/pitches/select-videos.ts` sends the creator's
+  video captions/tags (business mentions first, ≤60) to the model to pick the
+  4-6 clips that best fit the brand; falls back to `recommendIds` when the model
+  is unavailable, so it never fails. Steps go to `Job.progress`; added
+  `Pitch.portfolioJobId` (migration `pitch_portfolio_job`) and a
+  `pitch.portfolioProgress` query so the composer shows a live status list
+  while `GENERATING`.
+- 2026-12-05 — **Real TikTok import progress bar.** `JobProgressStep` gained
+  optional `done`/`total`; `fetchTikTokProfileVideos` reports the cover
+  download count as each finishes, so `ScrapeProgress` fills a determinate bar
+  and shows "X / Y videos" (actual count, not a fixed 100). The profile
+  editor's "Import from TikTok" no longer runs a blocking scrape in the
+  mutation: the new `creator.importTikTok` saves the handle + enqueues
+  `IMPORT_TIKTOK_VIDEOS`, and the editor polls `tiktokImportStatus` (same as
+  onboarding) to watch it live.
+- 2026-12-05 — **Seed covers ship as a zip.** `public/seed/tiktok/` is now
+  gitignored; the covers are committed as `prisma/data/seed-tiktok.zip`, which
+  `pnpm db:seed` extracts (`ensureSeedCovers`, idempotent, system `unzip`) and
+  `saveCreatorSnapshot` / `scripts/creator-snapshot.ts` re-zip on refresh
+  (system `zip`). Added `scripts/ocr-captions.ts` (`pnpm ocr:captions`) to
+  backfill empty snapshot captions: it extracts the dynamic-cover frames with
+  ImageMagick and has a vision model (`minimax-m4` by default) transcribe them
+  through the OpenCode Go endpoint the app already uses (`EXTRACTOR_BASE_URL` +
+  `EXTRACTOR_API_KEY`, with the host session id as `x-opencode-session`). Plain
+  OCR was not good enough on the ~248x330 covers. Runs under Bun. Merged
+  `origin/main` (de-template UI + curated intro ranking) into the local
+  pitch-portfolio work: kept the onboarding
+  wizard, pitch portfolios and brand-plan matching, adopted the shared
+  `SectionHeading` (no `eyebrow`)/`field`/`Badge` primitives, and regenerated
+  `db.sqlite`.
+- 2026-12-05 — **Seed never touches the TikTok API.** `scrapeProfiles()` in
+  `prisma/seed.ts` only loads `prisma/data/tiktok-creator.naveini.json` (the
+  `scraperService` import and the live-scrape fallback are commented out); a
+  missing/invalid snapshot throws with the refresh command instead of
+  re-seeding placeholder data. The seed now imports **every** video in the
+  snapshot (the old `slice(0, 10)` cap is gone), so a re-seed restores all 100.
+
 ## 20. Open TODOs / next steps
 
 - Durable thumbnails: download/generate poster frames for uploaded videos.
 - Instagram data-export importer for mutuals (real follower/following lists).
-- Brand-tailored portfolios: `generateForBusiness` targeted a business account
-  and was removed; re-add it against `LocalBusiness` and set `Pitch.linkUrl`
-  to the tailored portfolio (in progress by the portfolio work).
 - Pitches: optional email/TikTok sending connector; contact lookup could also
   read IG bios once Instagram is back.
 - Add error/loading/empty states and a mobile pass.
