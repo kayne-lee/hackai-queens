@@ -74,6 +74,7 @@ src/
     db.ts              # Prisma singleton
   instrumentation.ts   # starts the job worker once at boot
   styles/globals.css   # theme + exact 5-color palette (Tailwind v4 @theme)
+public/brand/           # Creator Circle logo SVGs, intro.html, loaders/ (CSS + guide)
 opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 ```
 
@@ -542,6 +543,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Documented macOS local setup (corepack pnpm, Bun installer,
   `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
   `.env.example`.
+- 2026-12-05 — Creator Circle brand kit in `public/brand/`: logo SVGs (mark,
+  lockups, wordmark, app icons, favicon, avatar), animated pitch intro
+  (`intro.html`), and CSS loaders (`public/brand/loaders/`: `loaders.css`,
+  demo `index.html`, `README.md` on wiring them into the app). Source designs
+  live in the Figma file's Creator Circle sections.
 
 - 2026-12-05 — Creator editing no longer replays onboarding: creators with a
   TikTok handle are redirected from `/creator/onboarding` to a new
