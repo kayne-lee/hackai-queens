@@ -1,5 +1,3 @@
-import "server-only";
-
 /**
  * OpenCode SDK host.
  *

@@ -1,5 +1,7 @@
 import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
+import { scraperService } from "../src/server/scrape";
+import type { ScrapeResult } from "../src/lib/json";
 
 const db = new PrismaClient();
 
@@ -102,7 +104,7 @@ const businesses: SeedBusiness[] = [
     budgetMax: 900,
     answers: [
       { question: "What kind of business are you?", answer: "Fast-casual taqueria with 2 locations." },
-      { question: "What creators are you looking for?", answer: "Local food creators who can film short recipe + review videos." },
+      { question: "What kind of creators are you looking for?", answer: "Local food creators who can film short recipe + review videos." },
     ],
   },
   {
@@ -146,7 +148,163 @@ const knownDeals = [
   { businessHandle: "@glowspa", creatorHandle: "@priyaglow", platform: "INSTAGRAM", stage: "ACTIVE" },
 ];
 
+const NICHES = [
+  "food",
+  "fitness",
+  "beauty",
+  "skincare",
+  "coffee",
+  "travel",
+  "fashion",
+  "tech",
+  "gaming",
+  "music",
+  "lifestyle",
+  "comedy",
+];
+
+function deriveNiche(text: string): string[] {
+  const lower = text.toLowerCase();
+  const found = NICHES.filter((niche) => lower.includes(niche));
+  return found.length ? [...new Set(found)].slice(0, 4) : ["lifestyle", "ugc"];
+}
+
+function hashtags(text: string | undefined): string[] {
+  if (!text) return [];
+  const matches = text.match(/#[\p{L}\p{N}_]+/gu) ?? [];
+  return [
+    ...new Set(matches.map((tag) => tag.slice(1).toLowerCase())),
+  ].slice(0, 8);
+}
+
+async function scrapeProfiles() {
+  console.log("Scraping live profiles with the app's scraper service…");
+  console.log("  → Instagram https://www.instagram.com/naveiniv/");
+  console.log("  → TikTok @naveini");
+
+  const [instagram, tiktok] = await Promise.all([
+    scraperService.instagram("naveiniv"),
+    scraperService.tiktok("naveini"),
+  ]);
+
+  const describe = (label: string, result: ScrapeResult) => {
+    if (result.degraded) {
+      console.log(`  ${label}: degraded — ${result.note ?? "no data"}`);
+    } else {
+      console.log(
+        `  ${label}: ok — ${result.displayName ?? "?"} · ${
+          result.followerCount ?? "?"
+        } followers · ${result.posts?.length ?? 0} posts`,
+      );
+    }
+  };
+  describe("Instagram", instagram);
+  describe("TikTok", tiktok);
+
+  return { instagram, tiktok };
+}
+
+async function seedScrapedCreator(
+  instagram: ScrapeResult,
+  tiktok: ScrapeResult,
+  passwordHash: string,
+) {
+  const posts = [...(instagram.posts ?? []), ...(tiktok.posts ?? [])];
+  const name =
+    instagram.displayName ?? tiktok.displayName ?? "Naveen";
+  const bio =
+    instagram.bio ??
+    tiktok.bio ??
+    "UGC creator making short-form content for local brands.";
+  const followers = instagram.followerCount ?? tiktok.followerCount ?? 0;
+  const avgViews = instagram.avgViews ?? tiktok.avgViews ?? 0;
+  const city = instagram.city ?? tiktok.city ?? undefined;
+  const niche = deriveNiche(
+    `${bio} ${posts.map((post) => post.caption ?? "").join(" ")}`,
+  );
+
+  const withUrl = posts.filter((post) => Boolean(post.url));
+
+  const user = await db.user.create({
+    data: {
+      username: "naveini",
+      passwordHash,
+      name,
+      role: "CREATOR",
+      creatorProfile: {
+        create: {
+          name,
+          handleIg: "@naveiniv",
+          handleTiktok: "@naveini",
+          bio,
+          niche: JSON.stringify(niche),
+          city,
+          followerCount: followers || null,
+          avgViews: avgViews || null,
+          portfolioItems: {
+            create: withUrl.slice(0, 10).map((post, index) => ({
+              type: "VIDEO",
+              url: post.url as string,
+              title: (post.caption ?? `Post ${index + 1}`).slice(0, 100),
+              description: post.caption,
+              tags: JSON.stringify(
+                hashtags(post.caption).length
+                  ? hashtags(post.caption)
+                  : niche,
+              ),
+            })),
+          },
+        },
+      },
+    },
+    include: { creatorProfile: true },
+  });
+
+  // Turn tagged handles on scraped posts into known brand deals.
+  let deals = 0;
+  for (const post of posts) {
+    for (const tag of post.taggedHandles ?? []) {
+      const isAd = /#ad|#partner|sponsored|collab/i.test(post.caption ?? "");
+      try {
+        await db.knownDeal.upsert({
+          where: {
+            businessHandle_creatorHandle_platform_postUrl: {
+              businessHandle: tag,
+              creatorHandle: "@naveini",
+              platform: "INSTAGRAM",
+              postUrl: post.url ?? "",
+            },
+          },
+          update: {},
+          create: {
+            businessHandle: tag,
+            creatorHandle: "@naveini",
+            platform: "INSTAGRAM",
+            postUrl: post.url ?? "",
+            caption: post.caption,
+            stage: isAd ? "ACTIVE" : "PAST",
+          },
+        });
+        deals += 1;
+      } catch {
+        // ignore duplicate / malformed deals
+      }
+    }
+  }
+
+  console.log(
+    `  Seeded scraped creator @naveini (${niche.join(", ")}) with ${
+      withUrl.length
+    } portfolio items and ${deals} brand deals.`,
+  );
+
+  return user;
+}
+
 async function main() {
+  // Scrape first (before clearing) so a slow/failed scrape still lets us seed.
+  const { instagram, tiktok } = await scrapeProfiles();
+
   console.log("Clearing existing data…");
   await db.match.deleteMany();
   await db.dynamicPortfolio.deleteMany();
@@ -163,7 +321,7 @@ async function main() {
 
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
-  console.log("Seeding creators…");
+  console.log("Seeding static creators…");
   for (const [index, creator] of creators.entries()) {
     const portfolio = [
       {
@@ -215,6 +373,9 @@ async function main() {
 
     console.log(`  creator ${index + 1}/${creators.length}: ${creator.username}`);
   }
+
+  console.log("Seeding scraped creator @naveini…");
+  await seedScrapedCreator(instagram, tiktok, passwordHash);
 
   console.log("Seeding businesses…");
   for (const business of businesses) {
@@ -283,24 +444,25 @@ async function main() {
   });
   if (verdetacos) {
     const candidates = await db.creatorProfile.findMany({
-      where: { user: { username: { in: ["demo", "leo"] } } },
+      where: { user: { username: { in: ["demo", "leo", "naveini"] } } },
     });
     for (const candidate of candidates) {
       await db.match.create({
         data: {
           businessId: verdetacos.id,
           creatorId: candidate.id,
-          score: candidate.userId === demoCreator?.userId ? 0.92 : 0.78,
+          score: candidate.userId === demoCreator?.userId ? 0.92 : 0.8,
           reason:
-            "Local food creator whose audience overlaps with your taqueria crowd.",
+            "Local creator whose audience overlaps with your taqueria crowd.",
         },
       });
     }
   }
 
   console.log("\nSeed complete.");
-  console.log(`Demo creator login:  demo / ${DEMO_PASSWORD}`);
-  console.log(`Demo business login: brand / ${DEMO_PASSWORD}`);
+  console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);
+  console.log(`Scraped creator login: naveini / ${DEMO_PASSWORD}`);
+  console.log(`Demo business login:  brand / ${DEMO_PASSWORD}`);
 }
 
 main()

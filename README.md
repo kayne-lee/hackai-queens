@@ -99,9 +99,25 @@ We believe there are still gaps in what we're trying to build; so please ask as 
 cp .env.example .env          # fill AUTH_SECRET; DATABASE_URL defaults to a local SQLite file
 pnpm install
 pnpm prisma migrate dev       # apply migrations
-pnpm db:seed                  # seed demo creators, businesses, deals, connections
+pnpm db:seed                  # seeds demo data AND live-scrapes @naveiniv / @naveini
 pnpm dev                      # runs `bun --bun next dev --turbo`
 ```
+
+### LLM provider (OpenCode SDK)
+Scraping and AI features call the embedded OpenCode SDK, which needs an
+OpenAI-compatible model provider. Put these in `.env`:
+
+```bash
+EXTRACTOR_BASE_URL="..."   # OpenAI-compatible base URL
+EXTRACTOR_API_KEY="..."    # an OpenCode API key
+EXTRACTOR_MODEL="..."      # model id, e.g. deepseek-v4.1-flash
+```
+
+The project `opencode.json` registers these as the `extractor` provider (using
+`@opencode/ai/providers/openai-compatible`) and sets it as the default model, so
+the SDK automatically uses it. The key must be valid — an expired key makes
+scraping/AI degrade to manual entry. Create/replace keys at
+<https://opencode.ai/console/account#api-keys>.
 
 ### Demo accounts
 | Role     | Username | Password  |
