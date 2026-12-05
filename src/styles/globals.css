@@ -140,3 +140,164 @@
   flex-direction: column;
   min-height: 0;
 }
+
+/* ── Brand hero intro ────────────────────────────────────────────────────────
+   A faster (~1.3s) take on public/brand/intro.html, used by
+   src/components/brand-hero.tsx and the landing-page blobs. Every element's
+   resting style is its final frame (`animation-fill-mode: both`), so reduced
+   motion just turns the animations off. */
+:root {
+  --cc-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Background blobs pop in, then bob a couple of times at their own pace
+   (--float-dur set inline) and settle, finishing well inside 5s so the page
+   has no endless motion (WCAG 2.2.2). */
+.cc-blob {
+  animation: cc-blob-pop 450ms var(--cc-out) both;
+}
+.cc-blob > * {
+  animation: cc-float var(--float-dur, 1.8s) ease-in-out 500ms 2 alternate both;
+}
+@keyframes cc-blob-pop {
+  from { transform: scale(0) rotate(-120deg); opacity: 0; }
+  70% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cc-float {
+  from { transform: none; }
+  to { transform: translateY(8px) rotate(4deg); }
+}
+
+/* The two arcs fly in from opposite corners and land. */
+.cc-arc-a { animation: cc-arc-a 400ms var(--cc-out) 60ms both; }
+.cc-arc-b { animation: cc-arc-b 400ms var(--cc-out) 130ms both; }
+@keyframes cc-arc-a {
+  from { transform: translate(-260px, -200px) rotate(-75deg) scale(0.55); opacity: 0; }
+  25% { opacity: 1; }
+  72% { transform: translate(5px, 4px) rotate(5deg) scale(1.04); }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cc-arc-b {
+  from { transform: translate(260px, 200px) rotate(75deg) scale(0.55); opacity: 0; }
+  25% { opacity: 1; }
+  72% { transform: translate(-5px, -4px) rotate(-5deg) scale(1.04); }
+  to { transform: none; opacity: 1; }
+}
+
+/* Hard ink shadows stamp out as each arc lands (B after A), then squash
+   with the mark press. The press is `forwards` only so it can't back-fill
+   over the stamp before it starts. */
+.cc-arc-shadow {
+  transform: translate(5px, 5px);
+  animation:
+    cc-stamp 180ms var(--cc-out) 440ms both,
+    cc-shadow-press 340ms ease-out 700ms forwards;
+}
+.cc-arc-b .cc-arc-shadow {
+  animation-delay: 520ms, 700ms;
+}
+@keyframes cc-stamp {
+  from { transform: translate(0, 0); }
+  55% { transform: translate(7px, 7px); }
+  to { transform: translate(5px, 5px); }
+}
+@keyframes cc-shadow-press {
+  from { transform: translate(5px, 5px); }
+  25% { transform: translate(0, 0); }
+  60% { transform: translate(6px, 6px); }
+  to { transform: translate(5px, 5px); }
+}
+
+/* The mark gets pressed like a BrutalButton and pops back. */
+/* The face travels exactly the shadow depth (5 of 145 viewBox units), so it
+   lands flat on its shadow at any mark size. */
+.cc-mark {
+  --ray-r: 32px;
+  animation: cc-press 340ms ease-out 700ms both;
+}
+@media (min-width: 40rem) { .cc-mark { --ray-r: 46px; } }
+@media (min-width: 48rem) { .cc-mark { --ray-r: 54px; } }
+@keyframes cc-press {
+  from { transform: none; }
+  25% { transform: translate(3.45%, 3.45%); }
+  60% { transform: translate(-1.4%, -1.4%) scale(1.04); }
+  to { transform: none; }
+}
+
+/* Gold burst rays around the mark on the press; radius scales with the
+   mark (--ray-r) so they start just outside it. */
+.cc-ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 6px;
+  margin: -3px 0 0 -10px;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-royal-gold-500);
+  opacity: 0;
+  animation: cc-ray 360ms var(--cc-out) 730ms both;
+}
+@keyframes cc-ray {
+  from { transform: rotate(var(--a)) translateX(var(--ray-r)) scaleX(0.2); opacity: 0; }
+  35% { transform: rotate(var(--a)) translateX(calc(var(--ray-r) * 1.35)) scaleX(1); opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(calc(var(--ray-r) * 1.75)) scaleX(0.4); opacity: 0; }
+}
+
+/* Wordmark letters drop in one by one (delay set inline). */
+.cc-letter { animation: cc-drop 420ms var(--cc-out) both; }
+@keyframes cc-drop {
+  from { transform: translateY(-80px) rotate(var(--tilt, 0deg)); opacity: 0; }
+  30% { opacity: 1; }
+  70% { transform: translateY(6px) rotate(0deg); }
+  to { transform: none; opacity: 1; }
+}
+
+/* Badge drops from above; copy rises from below (delays set inline). */
+.cc-pop-down { animation: cc-pop-down 400ms var(--cc-out) both; }
+@keyframes cc-pop-down {
+  from { transform: translateY(-24px) scale(0.85); opacity: 0; }
+  70% { transform: translateY(4px) scale(1.02); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.cc-rise { animation: cc-rise 380ms var(--cc-out) both; }
+@keyframes cc-rise {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* CTAs only move (never transparent), so they are visible and focusable
+   from the first frame. */
+.cc-nudge { animation: cc-nudge 380ms var(--cc-out) both; }
+@keyframes cc-nudge {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+
+/* Gold highlight sweeps in under "brand deals." */
+.cc-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0.12em 0 0;
+  z-index: -1;
+  background: var(--color-royal-gold-500);
+  transform-origin: left;
+  animation: cc-sweep 420ms cubic-bezier(0.33, 1, 0.68, 1) 1000ms both;
+}
+@keyframes cc-sweep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-hero *,
+  .cc-hero *::before,
+  .cc-blob,
+  .cc-blob > *,
+  .cc-rise,
+  .cc-nudge,
+  .cc-pop-down {
+    animation: none !important;
+  }
+}

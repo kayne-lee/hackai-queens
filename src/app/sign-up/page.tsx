@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { use, useState } from "react";
 
+import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
@@ -14,9 +15,19 @@ type Role = "CREATOR" | "BUSINESS";
 const inputClass =
   "w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
-export default function SignUpPage() {
+/** `?role=business` / `?role=creator` preselects the account type (landing CTAs). */
+function roleFromParam(value: string | string[] | undefined): Role {
+  return value === "business" ? "BUSINESS" : "CREATOR";
+}
+
+export default function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string | string[] }>;
+}) {
+  const { role: roleParam } = use(searchParams);
   const router = useRouter();
-  const [role, setRole] = useState<Role>("CREATOR");
+  const [role, setRole] = useState<Role>(() => roleFromParam(roleParam));
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -51,6 +62,13 @@ export default function SignUpPage() {
 
   return (
     <main className="mx-auto flex max-w-md flex-col px-4 py-16">
+      <Link
+        href="/"
+        aria-label={`${BRAND.name} home`}
+        className="mb-6 self-center"
+      >
+        <BrandLockup className="h-10" />
+      </Link>
       <GlassCard brutal className="p-8">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300">
           Get started
@@ -59,7 +77,7 @@ export default function SignUpPage() {
           Create your account
         </h1>
         <p className="mt-1 text-sm text-cool-sky-200">
-          Choose how you&apos;ll use UGC Connections.
+          Choose how you&apos;ll use Creator Circle.
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-1 rounded-chunky border-2 border-ink bg-bright-snow p-1 shadow-brutal-sm">

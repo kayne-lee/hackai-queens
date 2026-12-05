@@ -1,6 +1,7 @@
 import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
+import { seedSamplePortfolio } from "./sample-portfolio";
 import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
 
@@ -447,6 +448,9 @@ async function main() {
       });
     }
   }
+
+  console.log("Seeding sample portfolio…");
+  await seedSamplePortfolio(db);
 
   console.log("Seeding starter matches…");
   const verdetacos = await db.businessProfile.findFirst({
