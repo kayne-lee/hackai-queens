@@ -64,7 +64,7 @@ const audiences: Audience[] = [
 const steps = [
   {
     title: "Connect your socials",
-    body: "Add your Instagram or TikTok handle and we pull in your 10 latest videos to start your portfolio.",
+    body: "Add your TikTok handle and we import your 10 latest videos to start your portfolio.",
     accent: "bg-cool-sky-500",
   },
   {
@@ -94,11 +94,11 @@ const faqs = [
   },
   {
     q: "Which platforms do you support?",
-    a: "Instagram and TikTok. Brands can also add their website so we get the full picture of what they sell.",
+    a: "Creators connect with TikTok. Brands can add Instagram, TikTok and their website so we get the full picture of what they sell.",
   },
   {
     q: "What if you can't read my profile?",
-    a: "Instagram and TikTok sometimes block automated reads. When that happens you can add your details by hand and keep going.",
+    a: "Social profiles can't always be read automatically. When that happens you can add your details and videos by hand and keep going.",
   },
 ];
 
