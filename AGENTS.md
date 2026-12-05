@@ -118,7 +118,7 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   `prisma migrate dev --name <change>` and commit the migration folder.
 - Never edit an already-applied migration. If two branches add migrations, the
   later one rebases and regenerates.
-- Seed order matters (FKs): dynamicPortfolio → portfolioItem → connection →
+- Seed order matters (FKs): pitchView → pitch → dynamicPortfolio → portfolioItem → connection →
   knownDeal → job → creatorProfile → session/account → user.
 - Migration `20261205190000_creators_only` was a deliberate **destructive**
   exception: it deleted BUSINESS users and dropped `BusinessProfile`,
@@ -329,9 +329,10 @@ Bloor; all of Toronto is several thousand spots).
 - **City inference**: a creator with no city is placed by caption hashtags
   (`DiscoveryCity.hashtags`, e.g. `#kingstonontario`, `#queensuniversity`).
 - Detail page: `/creator/local-brands/[id]` (`creator.localBusiness`).
-- **Creator dashboard (`/creator`) = the two ways to land a brand**, as
-  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local`,
-  counts on each tab, opens the first non-empty one): warm intros
+- **Creator dashboard (`/creator`) = the ways to land a brand + your
+  pitches**, as tabs in `src/components/creator/opportunities.tsx`
+  (`?path=intros|local|pitches`, counts on each tab; opens Pitches when one
+  needs attention, else the first non-empty path): warm intros
   (`connection.suggestions`, named/linked to local businesses) and local
   brands (`LocalBrands embedded`). The old "On Creator Circle" tab
   (`creator.platformBrands`) was removed with business accounts. Profile/
@@ -339,6 +340,86 @@ Bloor; all of Toronto is several thousand spots).
   shows only missing steps. Don't go back to a grid of equal nav cards.
 - Without `SCRAPECREATORS_API_KEY`, discovery still saves OSM businesses but
   leaves them `UNCHECKED` (nothing is recommended).
+
+## 9c. Cold pitches to local brands (`src/server/pitches`, `pitch` router)
+
+The creator-side flow for reaching a local business with no warm intro.
+**The creator always sends the message themselves** (no sending connector):
+email opens a pre-filled `mailto:`, **phone** shows an AI call script with
+`tel:` Call and `sms:` "Text Them the Link" buttons, TikTok copies the text
+and opens the business profile (TikTok DMs can't be pre-filled). Instagram is
+not a channel, and a website contact-form channel was built and then removed
+on request. **Every business must have a way to reach it**: the composer picks
+email → phone → TikTok, and when the lookup finds nothing it shows a Google
+Maps search (`mapsUrl`, always returned), which lists a number for nearly
+every food spot.
+
+- **Flow** (`PitchComposer` on `/creator/local-brands/[id]#pitch`): if a
+  mutual already made content for them, a warm-intro request is the primary
+  action and the cold pitch is secondary. Businesses with no UGC history can
+  still be pitched, with a "No UGC history found" warning. Creator picks the
+  offer (`GIFTED|PAID|OPEN`, no rate field) and channel (`EMAIL|PHONE|TIKTOK`) →
+  contact lookup → AI draft → edit → send → "I sent it".
+- **Contact lookup** (`contact.ts`, `pitch.findContact`) returns `emails`,
+  `phones` and `mapsUrl`. `scanWebsite`: home page, and if it has no email,
+  up to 4 of the contact/about/catering links it actually links to (then
+  `/contact`, `/contact-us`); decodes Cloudflare `data-cfemail`; collects
+  `tel:` links. Phones also come from **`LocalBusiness.phone`** (OSM
+  `phone`/`contact:phone` tags; backfill with `pnpm discover:local <city>
+  --phones`, free from the cached Overpass response). Then TikTok bio
+  (`tiktokProfileBio`) → Google results, only when the website found no
+  email. **Google snippets are full of other businesses' emails** (about half
+  were wrong in testing: directories, recruiters, the city), so a Google email
+  only counts if its domain is the business website or the address contains a
+  4+ letter word from the business name (`emailBelongsTo`); Google phones only
+  come from results about the business. Cached (`site-contact:v3:<url>` 7d,
+  `pitch-contact:v7:<id>` 14d). Measured on the 68 recommended spots: 43
+  email, 17 phone-only, 8 Google Maps only.
+  **Instagram `business_email` is always null** for logged-out scrapers
+  (tested on 13 spots), so it isn't a source. The full (untrimmed) IG profile
+  does return `bio_links`, a possible future source for stale websites.
+  **Wix sites embed Sentry DSNs** (`<hex>@sentry-next.wixpress.com`) that look
+  like emails; `JUNK_RE` filters them and other asset/no-reply addresses.
+- **Phone** pitches are a spoken call script with no `{link}` (`sharedRules`
+  forbids URLs and asks to text the link after; `runDraft` strips any link),
+  and "I Called Them" marks it sent. The text button sends the tracked link
+  (`via=phone`).
+- **Drafting** (`draft.ts`, `runAgentPrompt`, 60s): pitch + follow-up prompts
+  from the creator's niche/bio/videos/brand plan and the business's UGC
+  evidence; plain-template fallback, so drafting never fails. Messages store a
+  literal **`{link}`** placeholder, swapped for the tracked link per channel
+  when shown/sent (`fillLink`), so switching channel never leaves a stale
+  link. The JSON schema's `subject` must be `nullish` (TikTok drafts return
+  `"subject": null`; `.optional()` rejected them and silently fell back).
+  Follow-ups must never hint that we know the link was opened.
+- **Tracked link** `/r/<token>?via=email|tiktok` (`src/app/r/[token]/route.ts`):
+  logs a `PitchView` and 302s to `Pitch.linkUrl` → the creator's latest
+  published portfolio → their TikTok. The creator's own opens and bot/preview
+  user agents (`BOT_UA`, includes `HeadlessChrome`, mail scanners, Slack…)
+  are not counted. The first real open moves `SENT → VIEWED`.
+  **`Pitch.linkUrl` is the hook for tailored portfolios** (a coworker is
+  building those; nothing sets it yet).
+- **Statuses** (`src/lib/pitch.ts`, shared with the UI): `DRAFT → SENT →
+  VIEWED → REPLIED → AGREED ("Making content") → POSTED → DONE`, plus
+  `DECLINED` / `NO_RESPONSE`. Manual except VIEWED. POSTED takes an optional
+  video URL, upserted into `KnownDeal` so it becomes a warm-intro path.
+- **Recommendations, not automation** (`pitchNudge`): waiting on a reply is
+  measured from `sentAt`; at 5 days suggest a follow-up (AI-drafted, not
+  saved; "I sent the follow-up" calls `markSent`, which resets `sentAt`), at
+  14 days suggest "No response". `AGREED` for 10+ days nudges to post.
+- **Seed**: `prisma/sample-pitches.ts` (run by `db:seed` after the city
+  snapshots, or alone with `bun prisma/sample-pitches.ts`) gives `ygk` four
+  Kingston pitches: opened + follow-up due, making content, a phone-script
+  draft (Pilot House), and one done.
+- **Schema**: `Pitch` (unique per creator + business; `contactEmail`,
+  `contactPhone`) and `PitchView`; `LocalBusiness.phone` (also in the city
+  snapshots). Migrations: `local_brand_pitches`, `pitch_contact_url`,
+  `business_phone`, `drop_pitch_contact_url` (the form channel's column was
+  dropped with a new migration rather than editing the applied ones).
+  `Pitch.localBusinessId` is a **plain column, no FK**, because
+  `importCitySnapshot` deletes and re-creates `LocalBusiness` rows (same ids)
+  on every seed, and a cascade would wipe pitches. `businessName` is
+  snapshotted for the same reason.
 
 ## 10. Job worker quirks
 
@@ -367,7 +448,7 @@ Bloor; all of Toronto is several thousand spots).
 ## 11. tRPC routers
 
 Wired in `src/server/api/root.ts`: `auth`, `creator`, `portfolio`,
-`connection`. Procedures are `publicProcedure` or `protectedProcedure` (session
+`connection`, `pitch`. Procedures are `publicProcedure` or `protectedProcedure` (session
 required). All inputs validated with Zod. Use `ctx.db`.
 
 Key mutations:
@@ -386,6 +467,8 @@ Key mutations:
 - connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
+- pitch (§9c): `list`, `statuses`, `forBusiness`, `findContact`, `create`,
+  `redraft`, `update`, `markSent`, `setStatus`, `followUp`, `remove`.
 
 ## 12. Frontend / theme quirks
 
@@ -539,6 +622,7 @@ Key mutations:
   `/creator/portfolios/[id]` (Wix-style editor)
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
+- `/r/[token]` tracked pitch link (logs a view, redirects; see §9c)
 - API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
   (NDJSON token stream for the brand-plan chat), `/api/upload` (saves to
   `public/uploads`, 25 MB limit, images/pdf/mp4)
@@ -581,9 +665,10 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm start` | `bun --bun next start` |
 | `pnpm typecheck` | the gate |
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
-| `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import`) |
+| `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import --phones --thumbs`) |
 | `pnpm db:reset` | migrate reset + seed |
 | `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
+| `bun prisma/sample-pitches.ts` | (re)create `ygk`'s demo pitches without re-seeding |
 | `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
@@ -823,6 +908,22 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   brands hide scan diagnostics and say "Café", editor labels are title case,
   new portfolios skip an unknown Reach section, auth pages drop the duplicate
   logo, and sign-up saves the display name so onboarding prefills it.
+- 2026-12-05 — **Cold pitches to local brands.** `Pitch` + `PitchView`
+  (migration `local_brand_pitches`), `pitch` router, contact-email lookup
+  (website → TikTok bio → Google), AI-drafted pitches/follow-ups with a
+  `{link}` placeholder, tracked `/r/<token>` link with view counting, status
+  pipeline with follow-up recommendations, posted videos → `KnownDeal`.
+  UI: `PitchComposer` on the brand page (warm intro first), a "Your pitches"
+  tab on `/creator`, pitch badges on local-brand cards. Tailored portfolios
+  are left to the portfolio work (`Pitch.linkUrl` hook).
+- 2026-12-05 — Pitches: website scan follows real contact links and decodes
+  Cloudflare emails; Instagram `business_email` tested and ruled out. Added a
+  contact-form channel, then removed it on request. **Phone channel**
+  (`LocalBusiness.phone` from OSM, backfilled into both snapshots via
+  `discover:local --phones`; `tel:` links; Google) with AI call scripts, plus
+  an always-present Google Maps fallback so every business is reachable.
+  Google emails are name-matched to drop other businesses' addresses. Seed
+  adds demo pitches for `ygk` (`prisma/sample-pitches.ts`).
 
 - 2026-12-05 — Merged the portfolio-builder branch into main (creators-only +
   flat theme). Three templates (`classic`/`studio`/`editorial`) with
@@ -839,6 +940,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - Durable thumbnails: download/generate poster frames for uploaded videos.
 - Instagram data-export importer for mutuals (real follower/following lists).
 - Brand-tailored portfolios: `generateForBusiness` targeted a business account
-  and was removed; re-add it against `LocalBusiness` if wanted.
+  and was removed; re-add it against `LocalBusiness` and set `Pitch.linkUrl`
+  to the tailored portfolio (in progress by the portfolio work).
+- Pitches: optional email/TikTok sending connector; contact lookup could also
+  read IG bios once Instagram is back.
 - Add error/loading/empty states and a mobile pass.
 - Optional: real PR flow via git worktrees + subagents for larger waves.

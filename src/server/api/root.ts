@@ -1,6 +1,7 @@
 import { authRouter } from "~/server/api/routers/auth";
 import { connectionRouter } from "~/server/api/routers/connection";
 import { creatorRouter } from "~/server/api/routers/creator";
+import { pitchRouter } from "~/server/api/routers/pitch";
 import { portfolioRouter } from "~/server/api/routers/portfolio";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
@@ -14,6 +15,7 @@ export const appRouter = createTRPCRouter({
   creator: creatorRouter,
   portfolio: portfolioRouter,
   connection: connectionRouter,
+  pitch: pitchRouter,
 });
 
 // export type definition of API

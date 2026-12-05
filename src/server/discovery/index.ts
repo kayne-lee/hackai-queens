@@ -139,6 +139,7 @@ export async function discoverCity(cityKey: string, options: DiscoverCityOptions
         lng: candidate.lng,
         sourceId: candidate.sourceId,
         ...(candidate.websiteUrl ? { websiteUrl: candidate.websiteUrl } : {}),
+        ...(candidate.phone ? { phone: candidate.phone } : {}),
         ...(candidate.igHandle ? { igHandle: candidate.igHandle } : {}),
         ...(candidate.tiktokHandle ? { tiktokHandle: candidate.tiktokHandle } : {}),
       },
@@ -152,6 +153,7 @@ export async function discoverCity(cityKey: string, options: DiscoverCityOptions
         lat: candidate.lat,
         lng: candidate.lng,
         websiteUrl: candidate.websiteUrl,
+        phone: candidate.phone,
         igHandle: candidate.igHandle,
         tiktokHandle: candidate.tiktokHandle,
         source: "OSM",
@@ -601,6 +603,26 @@ export async function localBusinessDetail(id: string) {
   };
 }
 
+/**
+ * Fill missing phone numbers from OSM tags (Overpass is cached 7 days, so
+ * this is usually free). Matches by name key, like discovery does.
+ */
+export async function refreshOsmPhones(cityKey: string): Promise<number> {
+  const city = getCity(cityKey);
+  if (!city) return 0;
+  const osm = await fetchOsmBusinesses(city);
+  const phones = new Map(osm.filter((b) => b.phone).map((b) => [b.nameKey, b.phone!]));
+  const rows = await db.localBusiness.findMany({ where: { cityKey, phone: null }, select: { id: true, nameKey: true } });
+  let count = 0;
+  for (const row of rows) {
+    const phone = phones.get(row.nameKey);
+    if (!phone) continue;
+    await db.localBusiness.update({ where: { id: row.id }, data: { phone } });
+    count += 1;
+  }
+  return count;
+}
+
 // ---------------------------------------------------------------------------
 // Snapshot (commit discovered data so every machine starts pre-loaded)
 // ---------------------------------------------------------------------------
@@ -612,7 +634,7 @@ const snapshotPath = (cityKey: string) => path.join(SNAPSHOT_DIR, `local-busines
 // on every machine that seeds from the snapshot.
 const SNAPSHOT_FIELDS = [
   "id", "cityKey", "nameKey", "name", "category", "rawCategory", "address", "lat", "lng",
-  "websiteUrl", "igHandle", "tiktokHandle", "igFollowers", "source", "sourceId",
+  "websiteUrl", "phone", "igHandle", "tiktokHandle", "igFollowers", "source", "sourceId",
   "ugcStatus", "ugcScore", "ugcEvidence", "ugcCreators", "ugcNote", "checkedAt",
 ] as const;
 

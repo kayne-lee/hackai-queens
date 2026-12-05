@@ -8,6 +8,7 @@
  *   pnpm discover:local kingston-on --import    # load snapshot only (no network)
  *   pnpm discover:local kingston-on --only "Musiikki" --only "Pan Chancho Bakery"
  *   pnpm discover:local kingston-on --thumbs    # download missing video thumbnails (free)
+ *   pnpm discover:local kingston-on --phones    # fill phone numbers from OSM (free)
  *
  * All third-party calls are cached in ScrapeCache, so re-runs are cheap.
  */
@@ -18,6 +19,7 @@ import {
   getCity,
   importCitySnapshot,
   refreshEvidenceThumbnails,
+  refreshOsmPhones,
 } from "../src/server/discovery";
 import { lastCreditsRemaining } from "../src/server/discovery/scrapecreators";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
@@ -37,6 +39,9 @@ if (!getCity(cityKey)) {
 try {
   if (flag("thumbs")) {
     console.log(await refreshEvidenceThumbnails(cityKey));
+    console.log(`Snapshot written to ${await exportCitySnapshot(cityKey)}`);
+  } else if (flag("phones")) {
+    console.log(`Filled ${await refreshOsmPhones(cityKey)} phone numbers from OSM.`);
     console.log(`Snapshot written to ${await exportCitySnapshot(cityKey)}`);
   } else if (flag("import")) {
     console.log(`Imported ${await importCitySnapshot(cityKey)} businesses from snapshot.`);
