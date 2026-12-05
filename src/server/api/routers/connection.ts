@@ -121,6 +121,18 @@ export const connectionRouter = createTRPCRouter({
 
     const deals = await ctx.db.knownDeal.findMany({ orderBy: { seenAt: "desc" } });
 
+    // Name + link deals that came from local business discovery.
+    const localBusinesses = await ctx.db.localBusiness.findMany({
+      where: { OR: [{ igHandle: { not: null } }, { tiktokHandle: { not: null } }] },
+      select: { id: true, name: true, igHandle: true, tiktokHandle: true },
+    });
+    const localByHandle = new Map<string, { id: string; name: string }>();
+    for (const business of localBusinesses) {
+      for (const handle of [business.igHandle, business.tiktokHandle]) {
+        if (handle) localByHandle.set(normalize(handle), { id: business.id, name: business.name });
+      }
+    }
+
     const suggestions = [];
     const seen = new Set<string>();
     for (const deal of deals) {
@@ -130,12 +142,20 @@ export const connectionRouter = createTRPCRouter({
       if (seen.has(key)) continue;
       seen.add(key);
 
-      const niche = parseStringArray(creator.niche).join(" & ") || "UGC";
-      const message = `Hey ${connection.displayName ?? connection.otherHandle}, I saw you've worked with ${deal.businessHandle}. I make ${niche} content and I'd love a quick intro if they're still working with creators — happy to share a portfolio!`;
+      const local = localByHandle.get(normalize(deal.businessHandle));
+      const brand = local?.name ?? deal.businessHandle;
+      const nicheList = parseStringArray(creator.niche).slice(0, 3);
+      const niche =
+        nicheList.length > 1
+          ? `${nicheList.slice(0, -1).join(", ")} and ${nicheList.at(-1)}`
+          : (nicheList[0] ?? "UGC");
+      const message = `Hey ${connection.displayName ?? connection.otherHandle}! I saw you've made content for ${brand}. I make ${niche} content and would love to work with them. Would you be open to introducing me? Happy to share my portfolio.`;
 
       suggestions.push({
         id: `${deal.id}`,
         businessHandle: deal.businessHandle,
+        businessName: local?.name ?? null,
+        localBusinessId: local?.id ?? null,
         creatorHandle: deal.creatorHandle,
         mutual: connection.displayName ?? connection.otherHandle,
         stage: deal.stage,

@@ -10,6 +10,7 @@ import {
   type JobProgressStep,
 } from "~/lib/json";
 import { db } from "~/server/db";
+import { discoverCity } from "~/server/discovery";
 import {
   runAgentPromptStream,
   type ProgressUpdate,
@@ -134,6 +135,13 @@ function distanceKm(
 }
 
 const handlers: Record<JobType, Handler> = {
+  DISCOVER_LOCAL_BUSINESSES: (payload, ctx) =>
+    discoverCity(typeof payload.cityKey === "string" ? payload.cityKey : "", {
+      limit: typeof payload.limit === "number" ? payload.limit : undefined,
+      force: payload.force === true,
+      onProgress: ctx.onProgress,
+    }),
+
   SCRAPE_INSTAGRAM: (payload, ctx) =>
     scraperService.instagram(String(payload.handle ?? ""), {
       onProgress: ctx.onProgress,

@@ -1,6 +1,7 @@
 import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
+import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
 import { seedSamplePortfolio } from "./sample-portfolio";
 import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
@@ -48,6 +49,20 @@ const creators: SeedCreator[] = [
     followers: 48200,
     views: 21000,
     bio: "Austin food + lifestyle creator. I make approachable recipe and restaurant videos.",
+  },
+  {
+    // Kingston, ON creator: sees the pre-scraped local businesses
+    // (prisma/data/local-businesses.kingston-on.json) on their dashboard.
+    username: "ygk",
+    name: "Ava Moreau",
+    city: "Kingston, ON",
+    lat: 44.2312,
+    lng: -76.486,
+    niche: ["food", "coffee", "lifestyle"],
+    tiktok: "@avaeatsygk",
+    followers: 9400,
+    views: 6100,
+    bio: "Queen's student reviewing Kingston cafes, brunch spots and local shops.",
   },
   {
     username: "jordan",
@@ -473,10 +488,19 @@ async function main() {
     }
   }
 
+  // Off-platform local businesses aren't wiped (they're expensive to scrape),
+  // but KnownDeal was, so reload committed snapshots and re-derive deals.
+  console.log("Loading local business snapshots…");
+  for (const city of DISCOVERY_CITIES) {
+    const count = await importCitySnapshot(city.key);
+    if (count) console.log(`  ${city.key}: ${count} businesses`);
+  }
+
   console.log("\nSeed complete.");
   console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);
   console.log(`Scraped creator login: naveini / ${DEMO_PASSWORD}`);
   console.log(`Demo business login:  brand / ${DEMO_PASSWORD}`);
+  console.log(`Kingston creator login: ygk / ${DEMO_PASSWORD}`);
 }
 
 main()

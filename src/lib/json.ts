@@ -71,6 +71,33 @@ export const scrapeResultSchema = z.object({
 export type ScrapeResult = z.infer<typeof scrapeResultSchema>;
 
 /**
+ * One piece of evidence that an off-platform `LocalBusiness` works with UGC
+ * creators. Stored as JSON on `LocalBusiness.ugcEvidence`.
+ * - COAUTHOR: the business posted an IG collab post with a creator
+ * - TAGGED_POST: another account posted and tagged the business on IG
+ * - BUSINESS_TAG: the business's own post tags a person/creator
+ * - TIKTOK_MENTION: a TikTok video by someone else names the business
+ */
+export const ugcEvidenceSchema = z.object({
+  kind: z.enum(["COAUTHOR", "TAGGED_POST", "BUSINESS_TAG", "TIKTOK_MENTION"]),
+  platform: z.enum(["INSTAGRAM", "TIKTOK"]),
+  creatorHandle: z.string(),
+  url: z.string().optional(),
+  caption: z.string().optional(),
+  thumbnail: z.string().optional(),
+  views: z.number().optional(),
+  postedAt: z.string().optional(),
+  sponsored: z.boolean(),
+  weight: z.number(),
+});
+export type UgcEvidence = z.infer<typeof ugcEvidenceSchema>;
+export const zUgcEvidenceList = z.array(ugcEvidenceSchema);
+
+export function parseUgcEvidence(value: string | null | undefined): UgcEvidence[] {
+  return parseJson(value, zUgcEvidenceList, []);
+}
+
+/**
  * Live job progress. Stored as a JSON string on `Job.progress` because SQLite
  * has no JSON column. `steps` is append-only and ordered oldest → newest.
  */

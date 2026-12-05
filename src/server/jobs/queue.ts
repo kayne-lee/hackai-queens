@@ -7,7 +7,8 @@ export type JobType =
   | "SCRAPE_WEBSITE"
   | "PARSE_FILE"
   | "SUMMARIZE_BUSINESS"
-  | "GENERATE_MATCHES";
+  | "GENERATE_MATCHES"
+  | "DISCOVER_LOCAL_BUSINESSES";
 
 export const JOB_TYPES: JobType[] = [
   "SCRAPE_INSTAGRAM",
@@ -16,6 +17,7 @@ export const JOB_TYPES: JobType[] = [
   "PARSE_FILE",
   "SUMMARIZE_BUSINESS",
   "GENERATE_MATCHES",
+  "DISCOVER_LOCAL_BUSINESSES",
 ];
 
 export function isJobType(value: string): value is JobType {
