@@ -85,6 +85,8 @@
   --radius-chunkier: 1.125rem; /* 18px */
 
   /* Hard offset shadows: the brutalist accent. */
+  /* The one non-palette colour: the #recommended sticker on warm intros. */
+  --color-go-green: #3ddc84;
   --shadow-brutal-sm: 2px 2px 0 var(--color-ink);
   --shadow-brutal: 3px 3px 0 var(--color-ink);
   --shadow-brutal-lg: 6px 6px 0 var(--color-ink);

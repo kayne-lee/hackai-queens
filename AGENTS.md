@@ -513,6 +513,59 @@ brand, written by an agent that researches first. No templates in the UI.
   the warm-intro box in `PitchComposer`. About 15–20s and about 1 credit per new
   person.
 
+- **Intro cards** (`src/components/creator/warm-intro-card.tsx`,
+  `WarmIntroCard`, used by `/creator/intros` and the dashboard feed) are
+  deliberately minimal (user feedback: the first version had too much text
+  and too many buttons): **brand name, "Known for" tags, the person's video
+  about the brand, the message**. One main action, "Copy & Open Their
+  TikTok" (copies the DM, opens their profile), plus a small "Rewrite" link.
+  **Every intro arrives pre-written**: `IntroDraft` (`auto`, default on)
+  starts drafting when the card is within 300px of the viewport, through a
+  page-wide client queue of **3 at a time** (`acquireSlot`/`releaseSlot`);
+  the rest show "next in line" until a slot frees up. Cached drafts render
+  instantly and never re-run. Measured: 4 uncached of 10 intros → all done in
+  about 20s, peak 3 concurrent.
+  The video comes from `LocalBusiness.ugcEvidence` (durable `/ugc/`
+  thumbnail) or the `KnownDeal` post URL and plays in `VideoModal`.
+  `connection.suggestions` still returns `video` + `brand` facts (address,
+  socials, creator count) for richer views; the card doesn't show them.
+- **Brand brief** (`src/server/intros/brand-brief.ts`): the agent reads the
+  brand's website (title/meta/visible text via `fetchPage` from
+  `pitches/contact.ts`), IG bio + captions, TikTok bio and creators'
+  captions → `{ summary, knownFor }`. Cached `brand-brief:v1:<id>` 30d (AI
+  results only), at most 2 at a time. It surfaces things that matter for a pitch
+  (The Tea Room "announced it is closing", The Shuroop "temporarily
+  closed"). The intro writer reads it too (step "Reading up on <brand>").
+- **Curated order** (`src/server/intros/rank.ts`, `ensureRanking`): an
+  agent ranks every intro for *this* creator. Research (cached): each
+  person's TikTok feed, each brand's brief, deal facts (recent? paid? still
+  open?), common ground. Then one `runAgentPrompt` (90s) scores 0–100 with a
+  reason under 10 words, weighing **content similarity > brand fit > deal
+  quality > brand still open (closing → bottom) > relationship**. It runs in
+  the background (one per creator, `globalThis` in-flight map); until then
+  `connection.suggestions` orders by `quickScore` (mutual, active, paid,
+  recency) and sets `rankingPending`, and the lists poll every 3s and show
+  "Ranking your intros…". Cached `intro-rank:v1:<creatorId>:<hash of
+  candidate ids + profile updatedAt>` for 7 days (fallback scores 10 min), so
+  new followers/brands or a profile edit re-rank. Max 30 candidates go to the
+  model (top by `quickScore`). The card shows `fit.reason` under the brand
+  name. Once ranked, intros scoring below `SKIP_BELOW` (25: closed/closing
+  brands, no fit) are **not returned at all** (counts drop too). The model
+  also returns `skip`, and a brand whose brief matches `CLOSING_RE`
+  ("temporarily closed", "announced it is closing", …) is **always** forced
+  below the cutoff: in testing the model scored closing brands 25–29, just
+  over the line. Scores vary a few points run to run, and the 7-day cache keeps
+  them stable. Those
+  at or above `RECOMMENDED_AT` (60) get `recommended: true` → a tilted green
+  **#recommended** sticker on the card.
+  First run for naveini: Atomica via @_hannah.madelinee "Queen's uni
+  lifestyle and GRWM like yours" first; The Shuroop / The Tea Room (closing)
+  last.
+- `creatorContext()` infers the creator's city from caption hashtags when
+  `CreatorProfile.city` is empty (the shared DB's naveini has no city).
+- TikTok's embed player shows "Watch on TikTok" instead of playing in
+  headless Chrome (Playwright screenshots); it plays in a real browser.
+
 ## 10. Job worker quirks
 
 - DB-backed `Job` table + an **in-process poller** started by
@@ -596,7 +649,10 @@ Key mutations:
   animation classes are `cc-hero-*` so they don't collide with the loaders'
   `cc-mark` / `cc-arc-a|b`.
 - **Tailwind v4 gradient syntax**: use `bg-linear-to-*`, not `bg-gradient-to-*`.
-- Exact palette (full 100–900 scales in `src/styles/globals.css`):
+- Exact palette (full 100–900 scales in `src/styles/globals.css`). One
+  deliberate exception: `--color-go-green` (#3ddc84), only for the warm-intro
+  #recommended sticker (user request).
+  Palette:
   `cool_sky #5aa9e6`, `sky_blue #7fc8f8`, `bright_snow #f9f9f9`,
   `royal_gold #ffe45e`, `rose_kiss #ff6392`. Light theme only.
 - **Brand = Creator Circle** ("Turn your circle into brand deals." /
@@ -1088,6 +1144,15 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   messages greet by first name. **Dev gotcha:** after big edits Turbopack
   can serve stale server HTML for some routes (hydration mismatch, "N
   Issues" badge); restart `pnpm dev`.
+- 2026-12-05 — Intro cards show the person's **video about the brand** and
+  the brand's "Known for" tags (agent-written brief via
+  `connection.brandBrief`, also fed to the intro writer). Trimmed to brand ·
+  known for · video · message after feedback; one "Copy & Open Their TikTok"
+  action. Intros are pre-written on view, queued 3 at a time.
+- 2026-12-05 — **Curated intro ranking** (§9e): background agent ranks intros
+  by content similarity, brand fit, deal quality and whether the brand is
+  open, with a one-line reason per card; cached per candidate set. Skipped
+  intros are hidden; top picks get a green #recommended sticker.
 
 ## 20. Open TODOs / next steps
 
