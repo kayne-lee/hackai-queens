@@ -4,7 +4,9 @@ import { closeOpenCodeHost } from "../src/server/opencode/client";
 import { importFollowerSnapshots } from "../src/server/connections/tiktok-followers";
 import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
 import { ensureSeedCovers, loadCreatorSnapshot } from "./creator-snapshot";
-import { scraperService } from "../src/server/scrape";
+// Live scraping is disabled in the seed (the committed JSON snapshot is the only
+// source). Uncomment with the block in `scrapeProfiles` to restore the fallback.
+// import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
 
 const db = new PrismaClient();
@@ -94,45 +96,50 @@ function hashtags(text: string | undefined): string[] {
 
 async function scrapeProfiles() {
   // The committed snapshot (prisma/data/tiktok-creator.naveini.json) is the
-  // source of truth, so seeding never re-scrapes TikTok. Refresh it with
-  // `bun scripts/creator-snapshot.ts naveini`. Live scraping is only the
-  // fallback when the snapshot is missing.
+  // only source: seeding never hits the TikTok API. Refresh it with
+  // `bun scripts/creator-snapshot.ts naveini` (live scrape) or `--from-db`
+  // (export prisma/db.sqlite, no credits).
   const snapshot = await loadCreatorSnapshot("naveini");
-  if (snapshot) {
-    console.log(
-      `Loaded @naveini from snapshot — ${snapshot.followerCount ?? "?"} followers · ${
-        snapshot.posts?.length ?? 0
-      } posts (no scrape)`,
-    );
-    return snapshot;
-  }
-
-  console.log("No @naveini snapshot; scraping the live TikTok profile…");
-  console.log("  → TikTok @naveini");
-
-  // Creators are TikTok-first: TikTok is viewable without logging in, so this
-  // is the reliable scrape.
-  // Stream the agent's progress so a slow scrape isn't a silent black box.
-  const tiktok = await scraperService.tiktok("naveini", {
-    maxPosts: 10,
-    onProgress: (update) => {
-      for (const step of update.steps) {
-        console.log(`    · ${step.label}`);
-      }
-    },
-  });
-
-  if (tiktok.degraded) {
-    console.log(`  TikTok: degraded — ${tiktok.note ?? "no data"}`);
-  } else {
-    console.log(
-      `  TikTok: ok — ${tiktok.displayName ?? "?"} · ${
-        tiktok.followerCount ?? "?"
-      } followers · ${tiktok.posts?.length ?? 0} posts`,
+  if (!snapshot) {
+    throw new Error(
+      "No valid @naveini snapshot at prisma/data/tiktok-creator.naveini.json — " +
+        "refresh it with `bun scripts/creator-snapshot.ts naveini --from-db`.",
     );
   }
+  console.log(
+    `Loaded @naveini from snapshot — ${snapshot.followerCount ?? "?"} followers · ${
+      snapshot.posts?.length ?? 0
+    } posts (no scrape)`,
+  );
+  return snapshot;
 
-  return tiktok;
+  // Live TikTok scraping is intentionally disabled: the seed must be offline.
+  // Re-enable this block (and the `scraperService` import) if you ever need the
+  // old fallback when the snapshot is missing.
+  //
+  // console.log("No @naveini snapshot; scraping the live TikTok profile…");
+  // console.log("  → TikTok @naveini");
+  //
+  // const tiktok = await scraperService.tiktok("naveini", {
+  //   maxPosts: 10,
+  //   onProgress: (update) => {
+  //     for (const step of update.steps) {
+  //       console.log(`    · ${step.label}`);
+  //     }
+  //   },
+  // });
+  //
+  // if (tiktok.degraded) {
+  //   console.log(`  TikTok: degraded — ${tiktok.note ?? "no data"}`);
+  // } else {
+  //   console.log(
+  //     `  TikTok: ok — ${tiktok.displayName ?? "?"} · ${
+  //       tiktok.followerCount ?? "?"
+  //     } followers · ${tiktok.posts?.length ?? 0} posts`,
+  //   );
+  // }
+  //
+  // return tiktok;
 }
 
 async function seedScrapedCreator(tiktok: ScrapeResult, passwordHash: string) {
@@ -147,7 +154,7 @@ async function seedScrapedCreator(tiktok: ScrapeResult, passwordHash: string) {
     `${bio} ${posts.map((post) => post.caption ?? "").join(" ")}`,
   );
 
-  // Latest 10 TikTok videos (newest first; preserve the model's order when
+  // Every video in the snapshot, newest first (preserve the model's order when
   // timestamps are missing).
   const latestVideos = posts
     .map((post, index) => ({ post, index }))
@@ -157,7 +164,6 @@ async function seedScrapedCreator(tiktok: ScrapeResult, passwordHash: string) {
         postTimestamp(b.post.postedAt) - postTimestamp(a.post.postedAt);
       return delta !== 0 ? delta : a.index - b.index;
     })
-    .slice(0, 10)
     .map(({ post }) => post);
 
   const user = await db.user.create({
@@ -237,7 +243,7 @@ async function seedScrapedCreator(tiktok: ScrapeResult, passwordHash: string) {
   console.log(
     `  Seeded creator @naveini (${niche.join(", ")}) with ${
       latestVideos.length
-    } latest videos and ${deals} brand deals.`,
+    } videos and ${deals} brand deals.`,
   );
 
   return user;

@@ -512,8 +512,9 @@ every food spot.
   ship as `prisma/data/seed-tiktok.zip`, which `pnpm db:seed` extracts
   (`ensureSeedCovers`, idempotent, via system `unzip`) and
   `saveCreatorSnapshot` re-zips on refresh (system `zip`). The seed loads the
-  JSON and only live-scrapes when it's missing, so a failed scrape can no
-  longer re-seed naveini as "Naveen" with no followers. Refresh with
+  JSON **only** — the live TikTok scrape fallback is commented out in
+  `scrapeProfiles()` and a missing/invalid snapshot now fails the seed with a
+  pointer to the refresh command. Refresh with
   `bun scripts/creator-snapshot.ts naveini` (or `--from-db`); degraded or empty
   results are never written. Commit the JSON and the zip (not the covers).
 
@@ -1329,6 +1330,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   wizard, pitch portfolios and brand-plan matching, adopted the shared
   `SectionHeading` (no `eyebrow`)/`field`/`Badge` primitives, and regenerated
   `db.sqlite`.
+- 2026-12-05 — **Seed never touches the TikTok API.** `scrapeProfiles()` in
+  `prisma/seed.ts` only loads `prisma/data/tiktok-creator.naveini.json` (the
+  `scraperService` import and the live-scrape fallback are commented out); a
+  missing/invalid snapshot throws with the refresh command instead of
+  re-seeding placeholder data. The seed now imports **every** video in the
+  snapshot (the old `slice(0, 10)` cap is gone), so a re-seed restores all 100.
 
 ## 20. Open TODOs / next steps
 
