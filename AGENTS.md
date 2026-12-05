@@ -196,6 +196,14 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   from the caption) and profile fields from `aweme_list[].author`. On any error
   it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()` falls back to
   the browser agent (below).
+- **Covers are downloaded, not hotlinked.** `src/server/scrape/media.ts` saves
+  each video cover to `public/uploads/tiktok-<aweme_id>.<ext>` (idempotent) and
+  returns the `/uploads/...` path. TikTok serves HEIC, which browsers (and this
+  ImageMagick build) can't decode, so non-web formats convert to JPEG via
+  `magick`, falling back to `ffmpeg` (magick lacks the HEIC delegate; ffmpeg
+  works). If a download/convert fails, the post keeps the remote CDN URL.
+  `creator.importPortfolioItems` refreshes an existing item's thumbnail with the
+  stored copy on re-import.
 - **Instagram / TikTok / file** use `runAgentPromptStream` and forward
   `onProgress`. Social/file results recover partial output from
   `AgentTimeoutError.partialText`: full JSON first, then truncated-object retry,
@@ -433,6 +441,11 @@ SCRAPECREATORS_API_KEY= # primary TikTok scraper (https://scrapecreators.com)
   `tiktok()` uses the API when the key is set, else falls back to the agent
   (`SOCIAL_TIMEOUT_MS` raised to 240s). Added the key to `.env.example`; the
   seed streams scrape steps and exits cleanly (closes the OpenCode host).
+- 2026-12-05 — TikTok cover images are **downloaded to `public/uploads`** during
+  scraping (`src/server/scrape/media.ts`, `tiktok-<aweme_id>.<ext>`, idempotent),
+  converted HEIC→JPEG via ImageMagick with an `ffmpeg` fallback, so portfolio
+  thumbnails no longer expire with the CDN URL. `importPortfolioItems` refreshes
+  stale thumbnails on re-import; failures fall back to the remote URL.
 
 ## 20. Open TODOs / next steps
 

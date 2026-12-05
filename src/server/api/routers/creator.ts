@@ -137,31 +137,57 @@ export const creatorRouter = createTRPCRouter({
       const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
       const existing = await ctx.db.portfolioItem.findMany({
         where: { creatorId },
-        select: { url: true },
+        select: { id: true, url: true, thumbnailUrl: true },
       });
-      const seen = new Set(existing.map((item) => item.url));
+      const byUrl = new Map(existing.map((item) => [item.url, item]));
 
-      const rows = [];
+      const creates = [];
+      const updates = [];
+      const touched = new Set<string>();
+
       for (const item of input.items.slice(0, 10)) {
-        if (!item.url || seen.has(item.url)) continue;
-        seen.add(item.url);
+        if (!item.url || touched.has(item.url)) continue;
+        touched.add(item.url);
+
+        const localThumb = item.thumbnailUrl?.startsWith("/uploads/")
+          ? item.thumbnailUrl
+          : undefined;
+        const current = byUrl.get(item.url);
+
+        if (current) {
+          // Already imported: refresh a stale CDN thumbnail with the stored copy.
+          if (localThumb && localThumb !== current.thumbnailUrl) {
+            updates.push(
+              ctx.db.portfolioItem.update({
+                where: { id: current.id },
+                data: { thumbnailUrl: localThumb },
+              }),
+            );
+          }
+          continue;
+        }
+
         const label = (item.title ?? item.caption ?? "").slice(0, 160);
-        rows.push({
-          creatorId,
-          type: "VIDEO" as const,
-          url: item.url,
-          thumbnailUrl: item.thumbnailUrl,
-          title: label || undefined,
-          description: item.caption,
-          tags: stringifyJson(item.tags ?? []),
-        });
+        creates.push(
+          ctx.db.portfolioItem.create({
+            data: {
+              creatorId,
+              type: "VIDEO",
+              url: item.url,
+              thumbnailUrl: item.thumbnailUrl,
+              title: label || undefined,
+              description: item.caption,
+              tags: stringifyJson(item.tags ?? []),
+            },
+          }),
+        );
       }
 
-      if (!rows.length) return { imported: 0 };
-      await ctx.db.$transaction(
-        rows.map((data) => ctx.db.portfolioItem.create({ data })),
-      );
-      return { imported: rows.length };
+      if (!creates.length && !updates.length) {
+        return { imported: 0, updated: 0 };
+      }
+      await ctx.db.$transaction([...creates, ...updates]);
+      return { imported: creates.length, updated: updates.length };
     }),
 
   /** Try to prefill the profile from a live TikTok scrape. */

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { JobProgressStep, ScrapeResult } from "~/lib/json";
+import { downloadCoverToUploads } from "./media";
 import type { ScrapeOptions } from "./types";
 
 /**
@@ -193,15 +194,47 @@ export async function fetchTikTokProfileVideos(
       .filter((aweme) => Boolean(aweme.aweme_id ?? aweme.url ?? aweme.share_url))
       .slice(0, MAX_POSTS);
 
-    const posts = withContent.map((aweme) => ({
-      caption: aweme.desc,
-      url: videoUrl(aweme, clean),
-      thumbnail: thumbnailOf(aweme),
-      likes: aweme.statistics?.digg_count,
-      views: aweme.statistics?.play_count,
-      postedAt: toIso(aweme.create_time),
-      taggedHandles: taggedHandles(aweme.desc),
-    }));
+    // Covers are served as HEIC from expiring CDN URLs. Download and convert
+    // them into public/uploads so the portfolio thumbnails stay durable; fall
+    // back to the remote URL only if a download fails.
+    if (withContent.length) {
+      report(
+        options,
+        `Downloading ${withContent.length} cover image${
+          withContent.length === 1 ? "" : "s"
+        }`,
+        "info",
+      );
+    }
+    let stored = 0;
+    const posts = await Promise.all(
+      withContent.map(async (aweme) => {
+        const remote = thumbnailOf(aweme);
+        const basename = aweme.aweme_id ? `tiktok-${aweme.aweme_id}` : undefined;
+        const local =
+          remote && basename
+            ? await downloadCoverToUploads(remote, basename)
+            : null;
+        if (local) stored += 1;
+        return {
+          caption: aweme.desc,
+          url: videoUrl(aweme, clean),
+          thumbnail: local ?? remote,
+          likes: aweme.statistics?.digg_count,
+          views: aweme.statistics?.play_count,
+          postedAt: toIso(aweme.create_time),
+          taggedHandles: taggedHandles(aweme.desc),
+        };
+      }),
+    );
+
+    if (stored) {
+      report(
+        options,
+        `Saved ${stored} cover image${stored === 1 ? "" : "s"}`,
+        "result",
+      );
+    }
 
     const first = withContent[0];
     const followerCount = first?.author?.follower_count;
