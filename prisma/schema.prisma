@@ -99,6 +99,7 @@ model CreatorProfile {
   portfolioItems    PortfolioItem[]
   connections       Connection[]
   dynamicPortfolios DynamicPortfolio[]
+  pitches           Pitch[]
 }
 
 model PortfolioItem {
@@ -213,6 +214,7 @@ model LocalBusiness {
   lat          Float?
   lng          Float?
   websiteUrl   String?
+  phone        String? // from OSM phone/contact:phone tags
   igHandle     String?
   tiktokHandle String?
   igFollowers  Int?
@@ -240,4 +242,51 @@ model ScrapeCache {
   expiresAt DateTime
 
   @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Cold outreach to local businesses (see AGENTS.md "Pitches")
+// ---------------------------------------------------------------------------
+
+// A creator's cold pitch to one LocalBusiness. `localBusinessId` is a plain
+// column (no FK) on purpose: importCitySnapshot replaces LocalBusiness rows
+// (same ids) on every re-seed, and a cascading FK would wipe pitches.
+model Pitch {
+  id              String    @id @default(cuid())
+  creatorId       String
+  localBusinessId String
+  businessName    String // snapshot, so the pipeline survives a missing row
+  offer           String    @default("OPEN") // GIFTED | PAID | OPEN
+  channel         String    @default("EMAIL") // EMAIL | PHONE | TIKTOK
+  contactEmail    String?
+  contactPhone    String? // PHONE channel
+  subject         String?
+  message         String    @default("")
+  // DRAFT | SENT | VIEWED | REPLIED | AGREED | POSTED | DONE | DECLINED | NO_RESPONSE
+  status          String    @default("DRAFT")
+  statusChangedAt DateTime  @default(now())
+  sentAt          DateTime?
+  postedUrl       String? // optional link to the finished video (POSTED)
+  token           String    @unique // tracked link /r/<token>
+  linkUrl         String? // where the tracked link goes; null = creator's default
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  views   PitchView[]
+
+  @@unique([creatorId, localBusinessId])
+  @@index([localBusinessId])
+}
+
+// One open of a pitch's tracked link (anonymous; creator's own opens skipped).
+model PitchView {
+  id        String   @id @default(cuid())
+  pitchId   String
+  via       String? // email | tiktok | ...
+  createdAt DateTime @default(now())
+
+  pitch Pitch @relation(fields: [pitchId], references: [id], onDelete: Cascade)
+
+  @@index([pitchId])
 }

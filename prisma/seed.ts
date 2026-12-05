@@ -2,6 +2,7 @@ import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
 import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
+import { seedSamplePitches } from "./sample-pitches";
 import { seedSamplePortfolio } from "./sample-portfolio";
 import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
@@ -276,6 +277,8 @@ async function main() {
   const tiktok = await scrapeProfiles();
 
   console.log("Clearing existing data…");
+  await db.pitchView.deleteMany();
+  await db.pitch.deleteMany();
   await db.dynamicPortfolio.deleteMany();
   await db.portfolioItem.deleteMany();
   await db.connection.deleteMany();
@@ -400,6 +403,10 @@ async function main() {
     const count = await importCitySnapshot(city.key);
     if (count) console.log(`  ${city.key}: ${count} businesses`);
   }
+
+  // Needs the Kingston businesses above (pitches reference them by id).
+  console.log("Seeding sample pitches for ygk…");
+  console.log(`  ${await seedSamplePitches(db)} pitches`);
 
   console.log("\nSeed complete.");
   console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);

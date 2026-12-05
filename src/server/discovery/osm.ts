@@ -65,6 +65,7 @@ export type OsmBusiness = {
   lat?: number;
   lng?: number;
   websiteUrl?: string;
+  phone?: string;
   igHandle?: string;
   tiktokHandle?: string;
   isChain: boolean;
@@ -148,6 +149,7 @@ function toBusiness(element: z.infer<typeof elementSchema>): OsmBusiness | null 
     lat: element.lat ?? element.center?.lat,
     lng: element.lon ?? element.center?.lon,
     websiteUrl: website && /^https?:\/\//i.test(website) ? website : website ? `https://${website}` : undefined,
+    phone: (tags.phone ?? tags["contact:phone"] ?? tags["contact:mobile"])?.split(";")[0]?.trim() || undefined,
     igHandle: socialHandle(tags["contact:instagram"] ?? tags.instagram, "instagram\\.com"),
     tiktokHandle: socialHandle(tags["contact:tiktok"] ?? tags.tiktok, "tiktok\\.com"),
     // Chains aren't "local businesses" for our purposes.
@@ -205,6 +207,7 @@ export async function fetchOsmBusinesses(city: DiscoveryCity): Promise<OsmBusine
     } else {
       // Merge: keep whichever details we have.
       existing.websiteUrl ??= business.websiteUrl;
+      existing.phone ??= business.phone;
       existing.igHandle ??= business.igHandle;
       existing.tiktokHandle ??= business.tiktokHandle;
       existing.address ??= business.address;
