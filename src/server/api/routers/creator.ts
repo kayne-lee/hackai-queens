@@ -3,6 +3,10 @@ import { z } from "zod";
 
 import { parseStringArray, stringifyJson } from "~/lib/json";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import {
+  maybeEnqueueCityDiscovery,
+  recommendLocalBusinesses,
+} from "~/server/discovery";
 import { scraperService } from "~/server/scrape";
 
 const portfolioInput = z.object({
@@ -78,8 +82,33 @@ export const creatorRouter = createTRPCRouter({
         },
         select: { id: true },
       });
+      // A creator in a supported city (Kingston, ON for now) gets local
+      // businesses discovered + UGC-checked in the background, if not fresh.
+      if (input.city) {
+        await maybeEnqueueCityDiscovery(input.city).catch(() => null);
+      }
       return profile;
     }),
+
+  /**
+   * Off-platform local businesses in the creator's city that already work
+   * with UGC creators (discovered from OSM + ScrapeCreators).
+   */
+  localBusinesses: protectedProcedure.query(async ({ ctx }) => {
+    const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+    return recommendLocalBusinesses(creatorId);
+  }),
+
+  /** Manually (re)start discovery for the creator's city. */
+  refreshLocalBusinesses: protectedProcedure.mutation(async ({ ctx }) => {
+    const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+    const creator = await ctx.db.creatorProfile.findUnique({
+      where: { id: creatorId },
+      select: { city: true },
+    });
+    const jobId = await maybeEnqueueCityDiscovery(creator?.city);
+    return { jobId };
+  }),
 
   addPortfolioItem: protectedProcedure
     .input(portfolioInput)

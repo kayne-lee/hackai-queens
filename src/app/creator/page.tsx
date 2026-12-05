@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { LocalBrands } from "~/components/creator/local-brands";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
 import { SectionHeading } from "~/components/ui/section-heading";
@@ -104,6 +105,10 @@ export default async function CreatorDashboard() {
           </BrutalButton>
         </GlassCard>
       </section>
+
+      <div className="mt-12">
+        <LocalBrands />
+      </div>
     </main>
   );
 }
