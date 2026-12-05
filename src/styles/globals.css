@@ -76,7 +76,7 @@
   --color-muted-foreground: #114770;
   --color-border: #bdddf5;
 
-  /* Neobrutalist accents — layered on top of the glass surfaces. */
+  /* Neobrutalist tokens: ink outlines, flat snow surfaces. */
   --color-ink: #082338; /* == cool-sky-100 */
   --color-cream: #f9f9f9;
 
@@ -90,11 +90,6 @@
   --shadow-brutal-lg: 6px 6px 0 var(--color-ink);
 }
 
-:root {
-  /* LiquiKit accent — use our cool_sky primary. */
-  --glass-accent: #5aa9e6;
-}
-
 @layer base {
   html {
     color-scheme: light;
@@ -105,7 +100,7 @@
     background-color: var(--color-bright-snow);
     color: var(--color-foreground);
     /* Flat cream base with a crisp blueprint grid — no soft gradient blobs.
-       The grid also gives the liquid-glass surfaces something to refract. */
+       Surfaces sit on it as flat snow panels with ink borders. */
     background-image:
       linear-gradient(
         to right,
@@ -120,25 +115,6 @@
     background-size: 32px 32px;
     background-position: -1px -1px;
   }
-}
-
-/* Reusable glass surface (pre-LiquiKit baseline; LiquiKit components layer on top). */
-@utility glass-surface {
-  border: 1px solid rgba(189, 221, 245, 0.8);
-  background-color: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 10px 30px -12px rgba(8, 35, 56, 0.25);
-}
-
-/* Our `GlassCard` primitive. LiquiKit nests caller children in
-   `.glass-pane__content`, so make that wrapper fill a stretched card and hand
-   its height down to the inner content div (which owns `flex-1` / padding).
-   Plain (unlayered) CSS so it wins over LiquiKit's base `.glass-pane` styles. */
-.glass-card > .glass-pane__content {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  min-height: 0;
 }
 
 /* ── Brand hero intro ────────────────────────────────────────────────────────
@@ -161,15 +137,15 @@
 }
 
 /* The two arcs fly in from opposite corners and land. */
-.cc-arc-a { animation: cc-arc-a 340ms var(--cc-out) both; }
-.cc-arc-b { animation: cc-arc-b 340ms var(--cc-out) 60ms both; }
-@keyframes cc-arc-a {
+.cc-hero-arc-a { animation: cc-hero-arc-a 340ms var(--cc-out) both; }
+.cc-hero-arc-b { animation: cc-hero-arc-b 340ms var(--cc-out) 60ms both; }
+@keyframes cc-hero-arc-a {
   from { transform: translate(-260px, -200px) rotate(-75deg) scale(0.55); opacity: 0; }
   25% { opacity: 1; }
   72% { transform: translate(5px, 4px) rotate(5deg) scale(1.04); }
   to { transform: none; opacity: 1; }
 }
-@keyframes cc-arc-b {
+@keyframes cc-hero-arc-b {
   from { transform: translate(260px, 200px) rotate(75deg) scale(0.55); opacity: 0; }
   25% { opacity: 1; }
   72% { transform: translate(-5px, -4px) rotate(-5deg) scale(1.04); }
@@ -179,13 +155,13 @@
 /* Hard ink shadows stamp out as each arc lands (B after A), then squash
    with the mark press. The press is `forwards` only so it can't back-fill
    over the stamp before it starts. */
-.cc-arc-shadow {
+.cc-hero-arc-shadow {
   transform: translate(5px, 5px);
   animation:
     cc-stamp 150ms var(--cc-out) 280ms both,
     cc-shadow-press 260ms ease-out 450ms forwards;
 }
-.cc-arc-b .cc-arc-shadow {
+.cc-hero-arc-b .cc-hero-arc-shadow {
   animation-delay: 340ms, 450ms;
 }
 @keyframes cc-stamp {
@@ -203,7 +179,7 @@
 /* The mark gets pressed like a BrutalButton and pops back. */
 /* The face travels exactly the shadow depth (5 of 145 viewBox units), so it
    lands flat on its shadow at any mark size. */
-.cc-mark {
+.cc-hero-mark {
   animation: cc-press 260ms ease-out 450ms both;
 }
 @keyframes cc-press {
@@ -497,4 +473,38 @@
   .cc-typing > span {
     animation: none !important;
   }
+}
+
+/* ── Loader tweaks ───────────────────────────────────────────────────────────
+   src/styles/loaders.css is a verbatim copy of public/brand/loaders/
+   loaders.css (unlayered, so it beats Tailwind utilities). App-specific size
+   variants live here instead, with doubled-up selectors so they win. */
+.cc-skeleton.cc-skeleton--fill {
+  width: 100%;
+}
+.cc-blocks.cc-blocks--sm {
+  gap: 8px;
+  padding-top: 18px;
+}
+.cc-blocks.cc-blocks--sm > span {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  border-radius: 5px;
+  box-shadow: 2px 2px 0 var(--cc-ink);
+  animation-name: cc-hop-sm;
+}
+@keyframes cc-hop-sm {
+  0% { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
+  25% { transform: translateY(-16px) rotate(var(--tilt)); animation-timing-function: ease-in; }
+  50%, 100% { transform: translateY(0) rotate(0); }
+}
+/* Busy dots scale with the button's text size. */
+.cc-busy-dots.cc-busy-dots--em {
+  gap: 0.3em;
+}
+.cc-busy-dots.cc-busy-dots--em > span {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 0.15em;
 }

@@ -6,6 +6,7 @@ import { fieldClass, hintClass } from "~/components/onboarding/wizard";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Markdown } from "~/components/ui/markdown";
 import { api } from "~/trpc/react";
+import { ThinkingBlocks } from "~/components/ui/loaders";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -28,9 +29,9 @@ function visibleWhileStreaming(text: string): string {
 }
 
 const ASSISTANT_BUBBLE =
-  "max-w-[85%] self-start whitespace-pre-line rounded-2xl border border-ink/20 bg-cool-sky-900 px-3 py-2 text-sm text-ink";
+  "max-w-[85%] self-start whitespace-pre-line rounded-chunky rounded-bl-md border-2 border-ink bg-bright-snow px-3 py-2 text-sm text-ink shadow-brutal-sm";
 const USER_BUBBLE =
-  "max-w-[85%] self-end whitespace-pre-line rounded-2xl bg-cool-sky-500 px-3 py-2 text-sm font-medium text-ink";
+  "max-w-[85%] self-end whitespace-pre-line rounded-chunky rounded-br-md border-2 border-ink bg-cool-sky-500 px-3 py-2 text-sm font-medium text-ink";
 
 export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
   const utils = api.useUtils();
@@ -143,13 +144,11 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
         propose a plan — approve it and it&apos;s saved to your portfolio.
       </p>
 
-      <div className="rounded-chunky flex max-h-[26rem] flex-col gap-3 overflow-y-auto border-2 border-ink bg-white p-3">
+      <div className="rounded-chunky border-ink bg-cool-sky-900 flex max-h-[26rem] flex-col gap-3 overflow-y-auto border-2 p-3">
         {messages.map((message, index) => (
           <div
             key={index}
-            className={
-              message.role === "user" ? USER_BUBBLE : ASSISTANT_BUBBLE
-            }
+            className={message.role === "user" ? USER_BUBBLE : ASSISTANT_BUBBLE}
           >
             {message.role === "assistant" ? (
               <Markdown>{message.content}</Markdown>
@@ -163,15 +162,19 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
             {streaming ? (
               <Markdown>{streaming}</Markdown>
             ) : (
-              <span className="animate-pulse">▍</span>
+              <ThinkingBlocks
+                small
+                label="Nova is thinking"
+                className="items-start"
+              />
             )}
           </div>
         ) : null}
       </div>
 
       {proposed ? (
-        <div className="rounded-chunky border-2 border-ink bg-royal-gold-900 p-4">
-          <p className="text-royal-gold-100 text-[0.7rem] font-black uppercase tracking-[0.16em]">
+        <div className="rounded-chunky border-ink bg-royal-gold-900 border-2 p-4">
+          <p className="text-royal-gold-100 text-[0.7rem] font-black tracking-[0.16em] uppercase">
             Nova&apos;s proposed plan
           </p>
           <div className="text-royal-gold-100 mt-2">
@@ -179,12 +182,13 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <BrutalButton
+              busy={save.isPending}
               type="button"
               variant="accent"
               onClick={() => void approve()}
               disabled={save.isPending}
             >
-              {save.isPending ? "Saving…" : "Approve & save plan"}
+              {save.isPending ? "Saving" : "Approve & save plan"}
             </BrutalButton>
             <BrutalButton
               type="button"
@@ -213,17 +217,18 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
           disabled={sending}
         />
         <BrutalButton
+          busy={sending}
           type="submit"
           variant="primary"
           disabled={!input.trim() || sending}
         >
-          {sending ? "…" : "Send"}
+          Send
         </BrutalButton>
       </form>
 
       {plan ? (
-        <div className="rounded-chunky border-2 border-ink bg-white p-4">
-          <p className="text-cool-sky-300 text-[0.7rem] font-black uppercase tracking-[0.16em]">
+        <div className="rounded-chunky border-ink bg-bright-snow border-2 p-4">
+          <p className="text-cool-sky-300 text-[0.7rem] font-black tracking-[0.16em] uppercase">
             Your saved plan
           </p>
           <div className="text-ink mt-2">

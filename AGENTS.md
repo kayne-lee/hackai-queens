@@ -54,15 +54,13 @@ prisma/
 src/
   app/                 # App Router routes (see §13)
   components/
-    liquikit/          # vendored LiquiKit (Base UI) components — do not hand-edit
-    ui/                # design-system primitives: GlassCard, BrutalButton, Badge,
-                       # SectionHeading (glass-first + neobrutalist accents)
+    ui/                # design-system primitives: Card, BrutalButton, Badge,
+                       # SectionHeading, field.ts, loaders.tsx (flat neobrutalist)
     onboarding/        # shared multi-step wizard shell (progress, nav, validation)
-    glass-provider.tsx # GlassThemeProvider + GlassScope wrapper (in root layout)
     creator/ business/ portfolio/  # feature client components
   lib/
     json.ts            # zod schemas + JSON string parse helpers (SQLite has no Json)
-    utils.ts           # cn() for LiquiKit
+    utils.ts           # cn() (clsx + tailwind-merge)
   server/
     api/routers/       # tRPC: auth, creator, business, portfolio, connection
     api/root.ts        # wire routers here
@@ -87,7 +85,7 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - NextAuth v5 (beta) with Credentials provider
 - Prisma 6 + local SQLite (`prisma/db.sqlite`)
 - Tailwind CSS v4 (`@theme` in globals.css, no tailwind.config.js)
-- LiquiKit liquid glass (shadcn-style copied source, Base UI)
+- Flat neobrutalist UI (own primitives in `src/components/ui/`) + CSS loaders
 - `@opencode/sdk` embedded host (Bun)
 - `playwright-core` website scraping (system Chromium)
 
@@ -390,38 +388,42 @@ Key mutations:
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
 
-## 12. Frontend / LiquiKit / theme quirks
+## 12. Frontend / theme quirks
 
-- LiquiKit is **copied source** under `src/components/liquikit/` (installed via
-  `npx shadcn@latest add https://liquikit.dev/r/all.json`, using
-  `components.json` with `~/` aliases). It is NOT an npm dependency.
-- Glass needs a scope/theme: `src/components/glass-provider.tsx` wraps the app in
-  `GlassThemeProvider theme="light"` + `GlassScope refraction="content"`.
-- `--glass-accent` is set to cool_sky (`#5aa9e6`) in globals.css.
-- LiquiKit components import their own CSS. Only the `Button` is currently used
-  (auth pages). Expand usage carefully.
+- **Design system = flat neobrutalist.** No glass: LiquiKit, `GlassCard`,
+  `GlassProvider` and the `glass-surface` utility were removed (2026-12-05).
+  Surfaces are `Card` (`src/components/ui/card.tsx`): one `div`, bright-snow
+  fill, 2px ink border, `rounded-chunky`, hard `shadow-brutal` (`compact` →
+  `shadow-brutal-sm`); layout + padding go straight on `className`.
+  `BrutalButton`, `Badge` (tones `sky|gold|rose|ink|snow`) and
+  `SectionHeading` share the language: 2px ink borders, hard offset shadows
+  (`shadow-brutal*`), chunky radii, bold type, saturated accents. Tokens
+  `--color-ink`, `--color-cream`, `--radius-chunky/-ier`, `--shadow-brutal*`
+  live in `@theme`. Body is flat snow with a faint 32px blueprint grid.
+- Don't reintroduce translucency (`bg-white/80`, `backdrop-blur`), soft drop
+  shadows (`shadow-lg`) or `rounded-xl/2xl` panels. Inner panels use
+  `bg-bright-snow` + `rounded-chunky`; small chips may use `rounded-lg`.
+  Inputs stay `bg-white` via `field.ts`.
+- **Loaders** (Figma "Creator Circle — Loaders"): `src/styles/loaders.css` is
+  a verbatim copy of `public/brand/loaders/loaders.css` (keep them in sync;
+  demo at `/brand/loaders/index.html`), imported in the root layout. Use the
+  React wrappers in `src/components/ui/loaders.tsx`:
+  `PageLoader` (route/page loads; `src/app/loading.tsx` uses it),
+  `MarkSpinner` / `InlineLoader` (small waits, tab counts), `ThinkingBlocks`
+  (portfolio generation, Nova "thinking"), `ScrapeProgress` (TikTok imports,
+  discovery jobs: latest `progress` step as the pill), `SkeletonCard` /
+  `SkeletonList` (lists while a query `isLoading`), and `BrutalButton busy`
+  (pending mutations: disables, `aria-busy`, hopping dots; drop the "…"
+  from the busy label). Don't write "Loading…" text states. `loaders.css` is
+  unlayered and beats Tailwind utilities, so size variants
+  (`cc-skeleton--fill`, `cc-blocks--sm`, `cc-busy-dots--em`) live under
+  "Loader tweaks" in globals.css with doubled selectors. The landing hero's
+  animation classes are `cc-hero-*` so they don't collide with the loaders'
+  `cc-mark` / `cc-arc-a|b`.
 - **Tailwind v4 gradient syntax**: use `bg-linear-to-*`, not `bg-gradient-to-*`.
 - Exact palette (full 100–900 scales in `src/styles/globals.css`):
   `cool_sky #5aa9e6`, `sky_blue #7fc8f8`, `bright_snow #f9f9f9`,
   `royal_gold #ffe45e`, `rose_kiss #ff6392`. Light theme only.
-- Keep the `glass-surface` utility for non-LiquiKit cards (onboarding forms still
-  use it); new surfaces should prefer the `src/components/ui/` primitives.
-- **Design system = glass-first + neobrutalist accents.** `GlassCard` wraps the
-  real `GlassPane`; `BrutalButton`, `Badge`, `SectionHeading` add 2px ink
-  borders, hard offset shadows (`shadow-brutal*`), chunky radii
-  (`rounded-chunky`), bold type, and saturated accent colors. Tokens
-  `--color-ink`, `--color-cream`, `--radius-chunky/-ier`, `--shadow-brutal*`
-  live in `@theme`. Body is flat cream with a faint 32px blueprint grid (no
-  soft radial blobs).
-- **LiquiKit CSS is unlayered**, so it beats Tailwind utilities in `@layer
-  utilities` for the same property. That's why `GlassCard` sets `display: flex`
-  inline on `.glass-pane` (LiquiKit hardcodes `inline-block`) and why text
-  colors are applied to children rather than the pane root (`.glass-pane` owns
-  `color`). `GlassPane` nests children in `.glass-pane__content`, so layout
-  classes go on `GlassCard`'s inner wrapper (`className`) and frame styles
-  (`mx-auto`, margins) go on `rootClassName`. A plain `.glass-card >
-  .glass-pane__content` rule in globals.css makes that wrapper fill stretched
-  cards.
 - **Brand = Creator Circle** ("Turn your circle into brand deals." /
   "Warm intros beat cold outreach"). Assets live in `public/brand/` (two-arc
   mark in sky + rose with ink hard shadow, wordmark, horizontal/stacked
@@ -480,8 +482,7 @@ Key mutations:
   `WizardSummary`, and the form field consts (`fieldClass`, `labelClass`, …).
   It is presentational — no tRPC — so both flows reuse it. Steps persist
   progressively via each step's `onNext`; the final step calls `onComplete`.
-  Onboarding pages use `SectionHeading` + `GlassCard`; do not regress to the
-  old single-page `glass-surface` forms.
+  Onboarding pages use `SectionHeading` + `Card`.
 
 - **Agent/chat responses render Markdown** via `src/components/ui/markdown.tsx`
   (`react-markdown` + `remark-gfm`; safe by default — no raw HTML). Used in the
@@ -528,9 +529,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 
 - `checkJs: false` — otherwise `tsc` descends into `@opencode` `.js` internals and
   errors (TS7016/TS2867 `Bun`). Project code is still TS.
-- `noUncheckedIndexedAccess: false` — the vendored LiquiKit code is not strict
-  compatible (tons of `possibly undefined`). Do not re-enable without fixing
-  LiquiKit or excluding it.
+- `noUncheckedIndexedAccess: false` — originally for the (now removed)
+  vendored LiquiKit code. Re-enabling it is possible but will surface
+  `possibly undefined` errors in app code; fix those first.
 - Gate is `pnpm typecheck` (`tsc --noEmit`). Avoid `next build` during dev.
 
 ## 16. Commands
@@ -599,7 +600,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
    and prefer thumbnails over loading media.
 8. Preserve the light theme + exact palette; use Tailwind v4 `bg-linear-*`.
 9. Prefer existing patterns (tRPC router per domain, Zod inputs, `ctx.db`,
-   glass components) over new abstractions.
+   `Card`/`BrutalButton`/loaders) over new abstractions.
 
 ## 19. Changelog (append here)
 
@@ -756,10 +757,18 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   portfolio hero, orbit of mutuals, split pinned steps, sliding portfolio
   deck, chat on the left) and switched screens to real TikTok media via
   `scripts/landing-media.ts` → `public/landing/tiktok/` + `tiktok-media.json`.
+- 2026-12-05 — **Glass theme removed.** Deleted LiquiKit (+ `@base-ui/react`,
+  `motion`, `components.json`), `GlassProvider`, `GlassCard`, `glass-surface`
+  and `--glass-accent`; added the flat `Card` primitive and swapped every
+  surface to it; cleaned leftover `bg-white/80` / `rounded-xl` panels;
+  Badge tone `glass` → `snow`. **Wired the brand loaders** everywhere:
+  `src/styles/loaders.css` + `ui/loaders.tsx`, root `loading.tsx`, busy
+  `BrutalButton`s, skeleton lists, scrape progress for TikTok imports and
+  discovery, thinking blocks for portfolio generation and Nova. Renamed the
+  hero's animation classes to `cc-hero-*`.
 
 ## 20. Open TODOs / next steps
 
-- Broaden LiquiKit usage beyond the auth `Button` (cards, dialogs, tabs).
 - Durable thumbnails: download/generate poster frames for uploaded videos.
 - Instagram data-export importer for mutuals (real follower/following lists).
 - Improve matching with the LLM path (currently heuristic fallback when no model).

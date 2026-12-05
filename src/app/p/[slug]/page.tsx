@@ -103,8 +103,11 @@ export default async function PublicPortfolioPage({ params }: Props) {
       >
         <header className="text-center">
           <p
-            className="inline-block border-2 px-3 py-1 text-xs font-black uppercase tracking-[0.2em]"
-            style={{ borderColor: foreground, boxShadow: `3px 3px 0 ${accent}` }}
+            className="inline-block border-2 px-3 py-1 text-xs font-black tracking-[0.2em] uppercase"
+            style={{
+              borderColor: foreground,
+              boxShadow: `3px 3px 0 ${accent}`,
+            }}
           >
             UGC Portfolio
           </p>
@@ -134,7 +137,9 @@ export default async function PublicPortfolioPage({ params }: Props) {
             if (section.type === "videos") {
               const sectionItems = (section.itemIds ?? [])
                 .map((id) => itemById.get(id))
-                .filter((item): item is (typeof items)[number] => Boolean(item));
+                .filter((item): item is (typeof items)[number] =>
+                  Boolean(item),
+                );
               return (
                 <section key={section.id}>
                   <div className="flex items-center gap-3">
@@ -152,7 +157,7 @@ export default async function PublicPortfolioPage({ params }: Props) {
                           href={item.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="block rounded-2xl border-2 bg-white/80 p-4 outline-offset-2 transition hover:-translate-y-0.5"
+                          className="rounded-chunky bg-bright-snow block border-2 p-4 outline-offset-2 transition hover:-translate-y-0.5"
                           style={{
                             borderColor: foreground,
                             boxShadow: `4px 4px 0 0 ${accent}`,
@@ -164,18 +169,18 @@ export default async function PublicPortfolioPage({ params }: Props) {
                               src={item.thumbnailUrl}
                               alt={item.title ?? "Video thumbnail"}
                               loading="lazy"
-                              className="mb-3 aspect-video w-full rounded-xl border-2 object-cover"
+                              className="mb-3 aspect-video w-full rounded-lg border-2 object-cover"
                               style={{ borderColor: foreground }}
                             />
                           ) : (
                             <div
-                              className="mb-3 flex aspect-video w-full items-center justify-center rounded-xl border-2 bg-black/10 text-xs font-bold uppercase tracking-wide opacity-60"
+                              className="bg-cool-sky-900 mb-3 flex aspect-video w-full items-center justify-center rounded-lg border-2 text-xs font-bold tracking-wide uppercase opacity-60"
                               style={{ borderColor: foreground }}
                             >
                               {item.type}
                             </div>
                           )}
-                          <p className="text-xs font-bold uppercase tracking-wide opacity-60">
+                          <p className="text-xs font-bold tracking-wide uppercase opacity-60">
                             {item.type}
                           </p>
                           <p className="mt-1 font-semibold">
@@ -208,7 +213,7 @@ export default async function PublicPortfolioPage({ params }: Props) {
                   />
                   <h2 className="text-xl font-bold">{section.title}</h2>
                 </div>
-                <p className="mt-2 whitespace-pre-line leading-relaxed opacity-80">
+                <p className="mt-2 leading-relaxed whitespace-pre-line opacity-80">
                   {section.body}
                 </p>
               </section>
@@ -238,7 +243,7 @@ export default async function PublicPortfolioPage({ params }: Props) {
           Let&apos;s work together · {creatorName}
           <Link
             href="/"
-            className="mt-4 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.15em] opacity-80 transition hover:opacity-100"
+            className="mt-4 flex items-center justify-center gap-2 text-xs font-bold tracking-[0.15em] uppercase opacity-80 transition hover:opacity-100"
           >
             <BrandMark variant="flat" className="h-4 w-4" />
             Made with {BRAND.name}

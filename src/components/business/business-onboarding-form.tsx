@@ -17,6 +17,7 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { api } from "~/trpc/react";
+import { PageLoader } from "~/components/ui/loaders";
 
 const QUESTIONS = [
   "What kind of business are you?",
@@ -278,13 +279,7 @@ export function BusinessOnboardingForm() {
   }
 
   if (isLoading) {
-    return (
-      <div className="rounded-chunky border-ink shadow-brutal-sm mx-auto w-full max-w-3xl border-2 bg-bright-snow p-8">
-        <p className="text-cool-sky-200 text-sm font-medium">
-          Loading your business…
-        </p>
-      </div>
-    );
+    return <PageLoader label="Loading your business…" />;
   }
 
   return (
@@ -391,7 +386,7 @@ export function BusinessOnboardingForm() {
             You can keep onboarding while it works.
           </p>
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="sky">Enrich</Badge>
               <h3 className="text-ink text-base font-black">
@@ -403,17 +398,18 @@ export function BusinessOnboardingForm() {
               Live scraping can degrade — nothing breaks if it does.
             </p>
             <BrutalButton
+              busy={enriching}
               type="button"
               variant="primary"
               onClick={() => void onEnrich()}
               disabled={enriching || analysing}
               className="mt-3"
             >
-              {enriching ? "Queueing analysis…" : "Analyse my socials"}
+              {enriching ? "Queueing analysis" : "Analyse my socials"}
             </BrutalButton>
           </div>
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="gold">Discover</Badge>
               <h3 className="text-ink text-base font-black">
@@ -425,13 +421,14 @@ export function BusinessOnboardingForm() {
               dashboard once onboarding is done.
             </p>
             <BrutalButton
+              busy={analysing}
               type="button"
               variant="accent"
               onClick={() => void onRunAnalysis()}
               disabled={enriching || analysing}
               className="mt-3"
             >
-              {analysing ? "Starting discovery…" : "Run analysis"}
+              {analysing ? "Starting discovery" : "Run analysis"}
             </BrutalButton>
           </div>
 
@@ -539,7 +536,7 @@ export function BusinessOnboardingForm() {
             ]}
           />
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
             <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
               What you need
             </p>

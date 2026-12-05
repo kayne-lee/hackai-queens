@@ -8,11 +8,10 @@ import { use, useState } from "react";
 import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
 
 type Role = "CREATOR" | "BUSINESS";
-
 
 /** `?role=business` / `?role=creator` preselects the account type (landing CTAs). */
 function roleFromParam(value: string | string[] | undefined): Role {
@@ -68,18 +67,18 @@ export default function SignUpPage({
       >
         <BrandLockup className="h-10" />
       </Link>
-      <GlassCard brutal className="p-8">
-        <p className="text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300">
+      <Card className="p-8">
+        <p className="text-rose-kiss-300 text-xs font-black tracking-[0.2em] uppercase">
           Get started
         </p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-ink">
+        <h1 className="text-ink mt-2 text-3xl font-black tracking-tight">
           Create your account
         </h1>
-        <p className="mt-1 text-sm text-cool-sky-200">
+        <p className="text-cool-sky-200 mt-1 text-sm">
           Choose how you&apos;ll use Creator Circle.
         </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-1 rounded-chunky border-2 border-ink bg-bright-snow p-1 shadow-brutal-sm">
+        <div className="rounded-chunky border-ink bg-bright-snow shadow-brutal-sm mt-6 grid grid-cols-2 gap-1 border-2 p-1">
           {(["CREATOR", "BUSINESS"] as const).map((option) => (
             <button
               key={option}
@@ -98,7 +97,7 @@ export default function SignUpPage({
         </div>
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5 text-sm font-bold text-ink">
+          <label className="text-ink flex flex-col gap-1.5 text-sm font-bold">
             {role === "BUSINESS" ? "Business name" : "Display name"}
             <input
               value={name}
@@ -108,7 +107,7 @@ export default function SignUpPage({
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm font-bold text-ink">
+          <label className="text-ink flex flex-col gap-1.5 text-sm font-bold">
             Username
             <input
               value={username}
@@ -120,7 +119,7 @@ export default function SignUpPage({
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm font-bold text-ink">
+          <label className="text-ink flex flex-col gap-1.5 text-sm font-bold">
             Password
             <input
               type="password"
@@ -134,12 +133,13 @@ export default function SignUpPage({
           </label>
 
           {error ? (
-            <p className="rounded-chunky border-2 border-ink bg-rose-kiss-900 px-3 py-2 text-sm font-medium text-rose-kiss-200 shadow-brutal-sm">
+            <p className="rounded-chunky border-ink bg-rose-kiss-900 text-rose-kiss-200 shadow-brutal-sm border-2 px-3 py-2 text-sm font-medium">
               {error}
             </p>
           ) : null}
 
           <BrutalButton
+            busy={register.isPending}
             type="submit"
             variant="primary"
             size="lg"
@@ -147,20 +147,20 @@ export default function SignUpPage({
             disabled={register.isPending}
             className="mt-1"
           >
-            {register.isPending ? "Creating account…" : "Create account"}
+            {register.isPending ? "Creating account" : "Create account"}
           </BrutalButton>
         </form>
 
-        <p className="mt-6 text-center text-sm text-cool-sky-200">
+        <p className="text-cool-sky-200 mt-6 text-center text-sm">
           Already have an account?{" "}
           <Link
             href="/sign-in"
-            className="font-bold text-cool-sky-300 underline decoration-2 underline-offset-2 hover:text-ink"
+            className="text-cool-sky-300 hover:text-ink font-bold underline decoration-2 underline-offset-2"
           >
             Sign in
           </Link>
         </p>
-      </GlassCard>
+      </Card>
     </main>
   );
 }

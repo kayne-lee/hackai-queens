@@ -16,6 +16,7 @@ import {
 } from "~/components/onboarding/wizard";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { BusyDots, PageLoader, ScrapeProgress } from "~/components/ui/loaders";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
 
@@ -139,10 +140,7 @@ export function CreatorOnboardingForm() {
     }
 
     setScraping(true);
-    setNotice({
-      tone: "info",
-      text: "Reading your TikTok profile and importing your latest videos…",
-    });
+    setNotice(null);
 
     try {
       const res = await previewSocial.mutateAsync({ handle });
@@ -316,13 +314,7 @@ export function CreatorOnboardingForm() {
   }
 
   if (isLoading) {
-    return (
-      <div className="rounded-chunky border-ink shadow-brutal-sm mx-auto w-full max-w-3xl border-2 bg-bright-snow p-8">
-        <p className="text-cool-sky-200 text-sm font-medium">
-          Loading your profile…
-        </p>
-      </div>
-    );
+    return <PageLoader label="Loading your profile…" />;
   }
 
   return (
@@ -396,14 +388,24 @@ export function CreatorOnboardingForm() {
             variant="primary"
             fullWidth
             onClick={() => void onPrefill()}
-            disabled={
-              scraping || previewSocial.isPending || importItems.isPending
-            }
+            busy={scraping || importItems.isPending}
+            disabled={previewSocial.isPending}
           >
             {scraping || importItems.isPending
-              ? "Importing from TikTok…"
+              ? "Importing from TikTok"
               : "Import from TikTok"}
           </BrutalButton>
+          {scraping || importItems.isPending ? (
+            <ScrapeProgress
+              step={
+                importItems.isPending
+                  ? "Adding videos to your portfolio"
+                  : `Reading ${form.handleTiktok.trim() || "your TikTok"}'s latest videos`
+              }
+              meta={importItems.isPending ? "Step 2 of 2" : "Step 1 of 2"}
+              value={importItems.isPending ? 80 : undefined}
+            />
+          ) : null}
           <WizardSummary
             items={[
               { label: "Display name", value: form.name },
@@ -420,7 +422,7 @@ export function CreatorOnboardingForm() {
 
       {step === 2 ? (
         <>
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelClass}>
                 Type
@@ -440,10 +442,16 @@ export function CreatorOnboardingForm() {
                 <label
                   className={cn(
                     "rounded-chunky border-ink bg-bright-snow text-ink shadow-brutal-sm focus-within:ring-cool-sky-400/40 inline-flex cursor-pointer items-center justify-center gap-2 border-2 px-4 py-2.5 text-sm font-bold transition focus-within:ring-2 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
-                    uploading && "pointer-events-none opacity-60",
+                    uploading && "pointer-events-none",
                   )}
                 >
-                  {uploading ? "Uploading…" : "Choose a file"}
+                  {uploading ? (
+                    <>
+                      Uploading <BusyDots />
+                    </>
+                  ) : (
+                    "Choose a file"
+                  )}
                   <input
                     type="file"
                     className="sr-only"
@@ -487,13 +495,14 @@ export function CreatorOnboardingForm() {
                 />
               </label>
               <BrutalButton
+                busy={addItem.isPending}
                 type="button"
                 variant="accent"
                 onClick={() => void onAddItem()}
                 disabled={!url.trim() || addItem.isPending}
                 className="self-start"
               >
-                {addItem.isPending ? "Adding…" : "Add portfolio item"}
+                {addItem.isPending ? "Adding" : "Add portfolio item"}
               </BrutalButton>
             </div>
           </div>
@@ -513,7 +522,7 @@ export function CreatorOnboardingForm() {
                 portfolioItems.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-chunky border-ink shadow-brutal-sm flex items-start justify-between gap-3 border-2 bg-bright-snow p-3"
+                    className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow flex items-start justify-between gap-3 border-2 p-3"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -625,7 +634,7 @@ export function CreatorOnboardingForm() {
             ]}
           />
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
             <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
               Introduction
             </p>
@@ -635,7 +644,7 @@ export function CreatorOnboardingForm() {
           </div>
 
           {portfolioItems.length ? (
-            <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
+            <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
               <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
                 Portfolio preview
               </p>

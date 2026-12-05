@@ -1,0 +1,150 @@
+/*
+ * Creator Circle loaders, CSS versions of the Figma "Creator Circle — Loaders" section.
+ * Plain CSS, no dependencies. Every class starts with `cc-` so nothing clashes with Tailwind.
+ * See README.md in this folder for how to use them in the Next.js app.
+ */
+
+:root {
+  --cc-ink: #082338;
+  --cc-sky: #5aa9e6;
+  --cc-gold: #ffe45e;
+  --cc-rose: #ff6392;
+  --cc-snow: #f9f9f9;
+  --cc-pale: #deeefa;
+  --cc-back: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot, like Figma's ease-out-back */
+}
+
+/* ---------- 01 Page loader: arcs breathe apart and snap back ---------- */
+.cc-page-loader {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  color: var(--cc-ink);
+  font-weight: 700;
+}
+.cc-mark { width: 120px; height: 120px; overflow: visible; }
+.cc-mark .cc-fill { stroke: var(--cc-ink); stroke-width: 2.4; stroke-linejoin: round; }
+.cc-mark .cc-shadow { fill: var(--cc-ink); stroke: var(--cc-ink); stroke-width: 2.4; stroke-linejoin: round; }
+.cc-page-loader .cc-arc-a { animation: cc-breathe-a 1.2s infinite; }
+.cc-page-loader .cc-arc-b { animation: cc-breathe-b 1.2s infinite; }
+@keyframes cc-breathe-a {
+  0%       { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  37%, 50% { transform: translate(-7px, -7px); animation-timing-function: var(--cc-back); }
+  87%, 100%{ transform: translate(0, 0); }
+}
+@keyframes cc-breathe-b {
+  0%       { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+  37%, 50% { transform: translate(7px, 7px); animation-timing-function: var(--cc-back); }
+  87%, 100%{ transform: translate(0, 0); }
+}
+
+/* ---------- 02 Mark spinner: quarter turns with overshoot ---------- */
+.cc-spinner { width: 40px; height: 40px; overflow: visible; animation: cc-quarter 2s infinite; }
+.cc-spinner .cc-fill { stroke: var(--cc-ink); stroke-width: 4; stroke-linejoin: round; }
+@keyframes cc-quarter {
+  0%        { transform: rotate(0deg);    animation-timing-function: var(--cc-back); }
+  17.5%, 25%{ transform: rotate(90deg);   animation-timing-function: var(--cc-back); }
+  42.5%, 50%{ transform: rotate(180deg);  animation-timing-function: var(--cc-back); }
+  67.5%, 75%{ transform: rotate(270deg);  animation-timing-function: var(--cc-back); }
+  92.5%,100%{ transform: rotate(360deg); }
+}
+
+/* ---------- 03 Bouncing blocks ---------- */
+.cc-blocks { display: inline-flex; gap: 20px; padding-top: 40px; }
+.cc-blocks > span {
+  width: 44px; height: 44px; border-radius: 10px;
+  border: 3px solid var(--cc-ink);
+  box-shadow: 5px 5px 0 var(--cc-ink);
+  animation: cc-hop 1s infinite;
+}
+.cc-blocks > span:nth-child(1) { background: var(--cc-sky); --tilt: 12deg; }
+.cc-blocks > span:nth-child(2) { background: var(--cc-gold); --tilt: 0deg; animation-delay: 0.15s; }
+.cc-blocks > span:nth-child(3) { background: var(--cc-rose); --tilt: -12deg; animation-delay: 0.3s; }
+@keyframes cc-hop {
+  0%        { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
+  25%       { transform: translateY(-40px) rotate(var(--tilt)); animation-timing-function: ease-in; }
+  50%, 100% { transform: translateY(0) rotate(0); }
+}
+
+/* ---------- 04 Scrape progress ---------- */
+/* Set progress with style="--value: 64" (0–100). Add .cc-progress--indeterminate when you don't know it. */
+.cc-progress { box-sizing: border-box; display: grid; gap: 12px; width: min(400px, 100%); color: var(--cc-ink); }
+.cc-progress__step {
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--cc-gold); border: 2px solid var(--cc-ink); box-shadow: 3px 3px 0 var(--cc-ink);
+  font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.2;
+}
+.cc-progress__step::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--cc-rose); border: 1.5px solid var(--cc-ink);
+  animation: cc-blink 0.8s ease-in-out infinite;
+}
+.cc-progress__track {
+  height: 40px; border-radius: 20px; overflow: hidden;
+  background: #fff; border: 3px solid var(--cc-ink); box-shadow: 5px 5px 0 var(--cc-ink);
+}
+.cc-progress__bar {
+  height: 100%;
+  width: calc(var(--value, 0) * 1%);
+  background: var(--cc-sky);
+  border-right: 3px solid var(--cc-ink);
+  transition: width 0.6s var(--cc-back);
+}
+.cc-progress--indeterminate .cc-progress__bar { animation: cc-fill 4.8s ease-out infinite; }
+.cc-progress__meta { font-family: inherit; font-size: 14px; font-weight: 700; opacity: 0.7; }
+@keyframes cc-blink { 50% { opacity: 0.2; } }
+@keyframes cc-fill {
+  0%   { width: 2%; }
+  25%  { width: 30%; }
+  37%  { width: 37%; }
+  66%  { width: 75%; }
+  80%  { width: 80%; }
+  100% { width: 100%; }
+}
+
+/* ---------- 05 Skeleton card ---------- */
+.cc-skeleton {
+  position: relative; overflow: hidden; box-sizing: border-box;
+  width: min(400px, 100%); padding: 22px; border-radius: 18px;
+  background: #fff; border: 3px solid var(--cc-ink); box-shadow: 6px 6px 0 var(--cc-ink);
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 16px 16px; align-items: start;
+}
+.cc-skeleton i { display: block; background: var(--cc-pale); border-radius: 999px; height: 14px; }
+.cc-skeleton .cc-sk-avatar { width: 64px; height: 64px; }
+.cc-skeleton .cc-sk-lines { display: grid; gap: 12px; padding-top: 8px; }
+.cc-skeleton .cc-sk-tag { width: 78px; height: 28px; background: #fff4be; }
+.cc-skeleton .cc-sk-body { grid-column: 1 / -1; display: grid; gap: 12px; }
+.cc-skeleton::after {
+  content: ""; position: absolute; inset: -40% auto -40% 0; width: 90px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: translateX(-160px) rotate(18deg);
+  animation: cc-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes cc-shimmer {
+  0%       { transform: translateX(-160px) rotate(18deg); }
+  73%, 100%{ transform: translateX(520px) rotate(18deg); }
+}
+
+/* ---------- 06 Busy button ---------- */
+.cc-busy-dots { display: inline-flex; gap: 6px; vertical-align: middle; }
+.cc-busy-dots > span {
+  width: 10px; height: 10px; border-radius: 3px; background: currentColor;
+  animation: cc-dot 0.9s infinite;
+}
+.cc-busy-dots > span:nth-child(2) { animation-delay: 0.12s; }
+.cc-busy-dots > span:nth-child(3) { animation-delay: 0.24s; }
+@keyframes cc-dot {
+  0%        { transform: translateY(0); animation-timing-function: ease-out; }
+  22%       { transform: translateY(-8px); animation-timing-function: ease-in; }
+  44%, 100% { transform: translateY(0); }
+}
+
+/* Respect people who turn off animations in their OS. */
+@media (prefers-reduced-motion: reduce) {
+  [class^="cc-"], [class^="cc-"] *, [class^="cc-"]::before, [class^="cc-"]::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

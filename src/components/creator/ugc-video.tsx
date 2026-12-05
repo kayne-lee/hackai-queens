@@ -24,7 +24,8 @@ export type UgcVideo = {
 export function embedUrl(url: string | undefined): string | null {
   if (!url) return null;
   const tiktok = /tiktok\.com\/@[^/]+\/video\/(\d+)/.exec(url)?.[1];
-  if (tiktok) return `https://www.tiktok.com/player/v1/${tiktok}?description=1&music_info=1`;
+  if (tiktok)
+    return `https://www.tiktok.com/player/v1/${tiktok}?description=1&music_info=1`;
   const ig = /instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)/.exec(url);
   if (ig) return `https://www.instagram.com/${ig[1]}/${ig[2]}/embed`;
   return null;
@@ -49,7 +50,7 @@ export function UgcVideoTile({
     <button
       type="button"
       onClick={() => onPlay(video)}
-      className="group flex w-full flex-col gap-2 rounded-xl border-2 border-ink bg-white p-2 text-left shadow-brutal-sm transition hover:-translate-y-0.5"
+      className="group rounded-chunky border-ink bg-bright-snow shadow-brutal-sm flex w-full flex-col gap-2 border-2 p-2 text-left transition hover:-translate-y-0.5"
     >
       <div className="relative w-full overflow-hidden rounded-lg">
         {video.thumbnail ? (
@@ -61,30 +62,48 @@ export function UgcVideoTile({
             className="aspect-[9/16] w-full object-cover"
           />
         ) : (
-          <div className="flex aspect-[9/16] w-full items-center justify-center bg-cool-sky-900 text-xs font-bold uppercase tracking-wide text-cool-sky-300">
+          <div className="bg-cool-sky-900 text-cool-sky-300 flex aspect-[9/16] w-full items-center justify-center text-xs font-bold tracking-wide uppercase">
             No preview
           </div>
         )}
-        <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-3xl text-white opacity-0 transition group-hover:bg-ink/30 group-hover:opacity-100">
+        <span className="bg-ink/0 group-hover:bg-ink/30 absolute inset-0 flex items-center justify-center text-3xl text-white opacity-0 transition group-hover:opacity-100">
           ▶
         </span>
         {views && (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[11px] font-bold text-white">
+          <span className="bg-ink/80 absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white">
             ▶ {views}
           </span>
         )}
       </div>
       <div className="flex flex-col gap-1 px-0.5">
-        {video.handle && <span className="text-xs font-black text-ink">@{video.handle.replace(/^@/, "")}</span>}
+        {video.handle && (
+          <span className="text-ink text-xs font-black">
+            @{video.handle.replace(/^@/, "")}
+          </span>
+        )}
         {size === "md" && (
           <div className="flex flex-wrap gap-1">
-            {video.onPlatform && <Badge tone="gold" className="px-1.5 py-0.5 text-[10px]">On platform</Badge>}
-            {video.sponsored && <Badge tone="rose" className="px-1.5 py-0.5 text-[10px]">Sponsored</Badge>}
-            {video.label && <Badge tone="glass" className="px-1.5 py-0.5 text-[10px]">{video.label}</Badge>}
+            {video.onPlatform && (
+              <Badge tone="gold" className="px-1.5 py-0.5 text-[10px]">
+                On platform
+              </Badge>
+            )}
+            {video.sponsored && (
+              <Badge tone="rose" className="px-1.5 py-0.5 text-[10px]">
+                Sponsored
+              </Badge>
+            )}
+            {video.label && (
+              <Badge tone="snow" className="px-1.5 py-0.5 text-[10px]">
+                {video.label}
+              </Badge>
+            )}
           </div>
         )}
         {size === "md" && video.caption && (
-          <p className="line-clamp-2 text-xs text-cool-sky-200">{video.caption}</p>
+          <p className="text-cool-sky-200 line-clamp-2 text-xs">
+            {video.caption}
+          </p>
         )}
       </div>
     </button>
@@ -92,7 +111,13 @@ export function UgcVideoTile({
 }
 
 /** Modal with the platform's embedded player (falls back to a link). */
-export function VideoModal({ video, onClose }: { video: UgcVideo | null; onClose: () => void }) {
+export function VideoModal({
+  video,
+  onClose,
+}: {
+  video: UgcVideo | null;
+  onClose: () => void;
+}) {
   useEffect(() => {
     if (!video) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -107,21 +132,23 @@ export function VideoModal({ video, onClose }: { video: UgcVideo | null; onClose
       role="dialog"
       aria-modal="true"
       aria-label="Creator video"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
+      className="bg-ink/70 fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-full w-full max-w-sm flex-col gap-3 rounded-chunky border-2 border-ink bg-bright-snow p-3 shadow-brutal"
+        className="rounded-chunky border-ink bg-bright-snow shadow-brutal flex max-h-full w-full max-w-sm flex-col gap-3 border-2 p-3"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-black text-ink">
-            {video.handle ? `@${video.handle.replace(/^@/, "")}` : "Creator video"}
+          <span className="text-ink text-sm font-black">
+            {video.handle
+              ? `@${video.handle.replace(/^@/, "")}`
+              : "Creator video"}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border-2 border-ink px-2 py-0.5 text-xs font-bold text-ink"
+            className="border-ink text-ink rounded-lg border-2 px-2 py-0.5 text-xs font-bold"
           >
             Close
           </button>
@@ -130,13 +157,18 @@ export function VideoModal({ video, onClose }: { video: UgcVideo | null; onClose
           <iframe
             src={src}
             title="Creator video"
-            className="aspect-[9/16] max-h-[75vh] w-full rounded-lg border-2 border-ink bg-ink"
+            className="border-ink bg-ink aspect-[9/16] max-h-[75vh] w-full rounded-lg border-2"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
           />
         ) : null}
         {video.url && (
-          <a href={video.url} target="_blank" rel="noreferrer" className="text-center text-xs font-bold text-ink underline">
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-ink text-center text-xs font-bold underline"
+          >
             Open on {video.url.includes("instagram") ? "Instagram" : "TikTok"}
           </a>
         )}

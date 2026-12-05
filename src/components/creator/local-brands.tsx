@@ -12,10 +12,11 @@ import {
 } from "~/components/creator/ugc-video";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import type { UgcEvidence } from "~/lib/json";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
+import { SkeletonList } from "~/components/ui/loaders";
 
 const KIND_LABEL: Record<string, string> = {
   COAUTHOR: "Collab post",
@@ -89,17 +90,24 @@ const CATEGORY_LABEL: Record<string, string> = {
 };
 
 function placeLine(category: string | null, address: string | null): string {
-  const label = category ? (CATEGORY_LABEL[category] ?? category) : "Local spot";
+  const label = category
+    ? (CATEGORY_LABEL[category] ?? category)
+    : "Local spot";
   return address ? `${label} on ${address}` : label;
 }
 
 export function statusBadge(status: string, platformVideos: number) {
-  if (status === "CONFIRMED") return { tone: "rose" as const, label: "Hires creators" };
-  if (status === "LIKELY") return { tone: "sky" as const, label: "Creators post here" };
-  if (platformVideos > 0) return { tone: "gold" as const, label: "Platform creator video" };
-  if (status === "NONE_FOUND") return { tone: "glass" as const, label: "No creator videos yet" };
-  if (status === "ERROR") return { tone: "glass" as const, label: "Couldn't check yet" };
-  return { tone: "glass" as const, label: "Not checked yet" };
+  if (status === "CONFIRMED")
+    return { tone: "rose" as const, label: "Hires creators" };
+  if (status === "LIKELY")
+    return { tone: "sky" as const, label: "Creators post here" };
+  if (platformVideos > 0)
+    return { tone: "gold" as const, label: "Platform creator video" };
+  if (status === "NONE_FOUND")
+    return { tone: "snow" as const, label: "No creator videos yet" };
+  if (status === "ERROR")
+    return { tone: "snow" as const, label: "Couldn't check yet" };
+  return { tone: "snow" as const, label: "Not checked yet" };
 }
 
 function compact(value: number | null | undefined): string | null {
@@ -169,7 +177,9 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
   const utils = api.useUtils();
   const { playing, play, close } = useVideoModal();
   const [cityKey, setCityKey] = useState<string | undefined>(() =>
-    typeof window === "undefined" ? undefined : (new URL(window.location.href).searchParams.get("city") ?? undefined),
+    typeof window === "undefined"
+      ? undefined
+      : (new URL(window.location.href).searchParams.get("city") ?? undefined),
   );
   const [searchText, setSearchText] = useState("");
   const [category, setCategory] = useState<LocalCategory | null>(null);
@@ -179,7 +189,12 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
   useEffect(() => setLimit(PAGE_SIZE), [search, category, cityKey]);
 
   const query = api.creator.localBusinesses.useQuery(
-    { cityKey, search: search || undefined, category: category ?? undefined, take: limit },
+    {
+      cityKey,
+      search: search || undefined,
+      category: category ?? undefined,
+      take: limit,
+    },
     {
       placeholderData: keepPreviousData,
       // Keep polling while a discovery job is running.
@@ -212,14 +227,23 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
 
   const data = query.data;
   if (query.isLoading) {
-    return <p className="text-sm font-bold text-cool-sky-300">Finding brands near you…</p>;
+    return (
+      <SkeletonList
+        label="Finding brands near you"
+        className="md:grid-cols-2"
+      />
+    );
   }
   if (!data) {
-    return <p className="text-sm font-bold text-ink">We couldn&apos;t load local brands. Try refreshing.</p>;
+    return (
+      <p className="text-ink text-sm font-bold">
+        We couldn&apos;t load local brands. Try refreshing.
+      </p>
+    );
   }
 
   const cityPicker = (
-    <label className="flex min-w-0 flex-col gap-1.5 text-xs font-black uppercase tracking-wide text-ink">
+    <label className="text-ink flex min-w-0 flex-col gap-1.5 text-xs font-black tracking-wide uppercase">
       Location
       <select
         aria-label="Pick a city"
@@ -241,40 +265,51 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
 
   if (!data.supported || !data.city) {
     return (
-      <GlassCard brutal className="flex flex-col gap-4 p-6">
+      <Card className="flex flex-col gap-4 p-6">
         <div>
-          <h2 className="text-2xl font-black text-ink">Brands to pitch</h2>
-          <p className="mt-2 max-w-prose text-sm text-cool-sky-200">
-            Pick a city to see local cafes and restaurants that already work with creators. We
-            cover {data.cities.map((city) => city.name).join(" and ")} so far.
+          <h2 className="text-ink text-2xl font-black">Brands to pitch</h2>
+          <p className="text-cool-sky-200 mt-2 max-w-prose text-sm">
+            Pick a city to see local cafes and restaurants that already work
+            with creators. We cover{" "}
+            {data.cities.map((city) => city.name).join(" and ")} so far.
           </p>
         </div>
         <div className="max-w-xs">{cityPicker}</div>
-        <BrutalButton href="/creator/profile" size="sm" variant="ghost" className="w-fit">
+        <BrutalButton
+          href="/creator/profile"
+          size="sm"
+          variant="ghost"
+          className="w-fit"
+        >
           Set your city on your profile
         </BrutalButton>
-      </GlassCard>
+      </Card>
     );
   }
 
   const city = data.city;
   const viewingOther = city.key !== data.homeCityKey;
   const searching = data.searching;
-  const running = data.discovery?.status === "PENDING" || data.discovery?.status === "RUNNING";
+  const running =
+    data.discovery?.status === "PENDING" ||
+    data.discovery?.status === "RUNNING";
   const { recommendations, stats } = data;
 
   return (
-    <section aria-labelledby={embedded ? undefined : "brands-heading"} className="flex min-w-0 flex-col gap-4">
+    <section
+      aria-labelledby={embedded ? undefined : "brands-heading"}
+      className="flex min-w-0 flex-col gap-4"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {!embedded && (
-            <h2 id="brands-heading" className="text-2xl font-black text-ink">
+            <h2 id="brands-heading" className="text-ink text-2xl font-black">
               Brands to pitch in {city.name}
             </h2>
           )}
-          <p className="mt-1 max-w-prose text-sm text-cool-sky-200">
-            Local spots creators already make videos for. None of them are on Creator Circle yet, so
-            you&apos;d be first.
+          <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
+            Local spots creators already make videos for. None of them are on
+            Creator Circle yet, so you&apos;d be first.
           </p>
         </div>
         {running ? (
@@ -291,24 +326,34 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         ) : null}
       </div>
 
-      <GlassCard brutal className="flex flex-col gap-4 p-4 sm:p-5">
+      <Card className="flex flex-col gap-4 p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
           {cityPicker}
-          <label className="flex min-w-0 flex-col gap-1.5 text-xs font-black uppercase tracking-wide text-ink">
+          <label className="text-ink flex min-w-0 flex-col gap-1.5 text-xs font-black tracking-wide uppercase">
             Search
             <input
               type="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder={`Search ${city.name} restaurants, cafes, streets…`}
-              className={cn(controlClass, "w-full font-medium placeholder:text-ink/40")}
+              className={cn(
+                controlClass,
+                "placeholder:text-ink/40 w-full font-medium",
+              )}
             />
           </label>
         </div>
-        <div role="group" aria-label="Filter by type" className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label="Filter by type"
+          className="flex flex-wrap items-center gap-2"
+        >
           {CATEGORY_FILTERS.map((filter) => {
             const selected = category === filter.id;
-            const count = filter.id && data.categoryCounts ? data.categoryCounts[filter.id] : null;
+            const count =
+              filter.id && data.categoryCounts
+                ? data.categoryCounts[filter.id]
+                : null;
             return (
               <button
                 key={filter.label}
@@ -316,12 +361,16 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                 aria-pressed={selected}
                 onClick={() => setCategory(filter.id)}
                 className={cn(
-                  "rounded-full border-2 border-ink px-3 py-1 text-sm font-black text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-kiss-500",
-                  selected ? "bg-royal-gold-500 shadow-brutal-sm" : "bg-white hover:bg-cool-sky-900",
+                  "border-ink text-ink focus-visible:outline-rose-kiss-500 rounded-full border-2 px-3 py-1 text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                  selected
+                    ? "bg-royal-gold-500 shadow-brutal-sm"
+                    : "bg-bright-snow hover:bg-cool-sky-900",
                 )}
               >
                 {filter.label}
-                {count != null ? <span className="ml-1 tabular-nums text-ink/60">{count}</span> : null}
+                {count != null ? (
+                  <span className="text-ink/60 ml-1 tabular-nums">{count}</span>
+                ) : null}
               </button>
             );
           })}
@@ -331,35 +380,40 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
               onClick={() => {
                 setSearchText("");
                 setCategory(null);
-                if (viewingOther && data.homeCityKey) pickCity(data.homeCityKey);
+                if (viewingOther && data.homeCityKey)
+                  pickCity(data.homeCityKey);
               }}
-              className="text-sm font-bold text-ink underline underline-offset-2"
+              className="text-ink text-sm font-bold underline underline-offset-2"
             >
               Clear
             </button>
           )}
         </div>
         {viewingOther && (
-          <div className="flex flex-wrap items-center gap-3 text-sm text-ink">
+          <div className="text-ink flex flex-wrap items-center gap-3 text-sm">
             <span className="font-bold">
               You&apos;re browsing {city.name}
               {data.homeCityKey ? ", not your profile city." : "."}
             </span>
             <BrutalButton
+              busy={saveCity.isPending}
               size="sm"
               variant="ghost"
               disabled={saveCity.isPending}
-              onClick={() => saveCity.mutate({ city: `${city.name}, ${city.region}` })}
+              onClick={() =>
+                saveCity.mutate({ city: `${city.name}, ${city.region}` })
+              }
             >
-              {saveCity.isPending ? "Saving…" : `Make ${city.name} my city`}
+              {saveCity.isPending ? "Saving" : `Make ${city.name} my city`}
             </BrutalButton>
           </div>
         )}
-      </GlassCard>
+      </Card>
 
       {searching && (
-        <p className="text-sm font-bold text-ink" aria-live="polite">
-          {data.stats?.matches ?? 0} {data.stats?.matches === 1 ? "spot" : "spots"}
+        <p className="text-ink text-sm font-bold" aria-live="polite">
+          {data.stats?.matches ?? 0}{" "}
+          {data.stats?.matches === 1 ? "spot" : "spots"}
           {search ? ` matching “${search}”` : ""}
           {data.stats && data.stats.matches > recommendations.length
             ? ` (showing ${recommendations.length})`
@@ -369,48 +423,65 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
       )}
 
       {recommendations.length === 0 ? (
-        <GlassCard brutal className="p-6">
-          <p className="text-sm font-bold text-ink">
+        <Card className="p-6">
+          <p className="text-ink text-sm font-bold">
             {searching
               ? `No ${city.name} spots match that. Try another name or street, or clear the filters.`
               : running
                 ? "We're finding local businesses and checking which creators post about them. This takes a few minutes."
                 : `We haven't found ${city.name} brands with creator videos yet. Start a scan to look.`}
           </p>
-        </GlassCard>
+        </Card>
       ) : (
         <ul className="flex flex-col gap-4">
           {recommendations.map((business) => {
             const followers = compact(business.igFollowers);
             const videos = businessVideos(business);
-            const badge = statusBadge(business.ugcStatus, business.platformVideos.length);
+            const badge = statusBadge(
+              business.ugcStatus,
+              business.platformVideos.length,
+            );
             const href = `/creator/local-brands/${business.id}`;
             return (
               <li key={business.id}>
-                <GlassCard brutal className="flex flex-col gap-4 p-5">
+                <Card className="flex flex-col gap-4 p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Link href={href} className="text-xl font-black text-ink hover:underline">
+                      <Link
+                        href={href}
+                        className="text-ink text-xl font-black hover:underline"
+                      >
                         {business.name}
                       </Link>
-                      <p className="text-sm text-cool-sky-200">{placeLine(business.category, business.address)}</p>
+                      <p className="text-cool-sky-200 text-sm">
+                        {placeLine(business.category, business.address)}
+                      </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Badge tone={badge.tone}>{badge.label}</Badge>
-                      {business.nicheFit && <Badge tone="glass">Fits your niche</Badge>}
+                      {business.nicheFit && (
+                        <Badge tone="snow">Fits your niche</Badge>
+                      )}
                     </div>
                   </div>
 
                   {business.mutuals.length > 0 && (
-                    <p className="text-sm font-bold text-ink">
-                      Your mutual {business.mutuals.map((m) => `@${m}`).join(", ")} made a video for them.
+                    <p className="text-ink text-sm font-bold">
+                      Your mutual{" "}
+                      {business.mutuals.map((m) => `@${m}`).join(", ")} made a
+                      video for them.
                     </p>
                   )}
 
                   {videos.length > 0 && (
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                       {videos.slice(0, 4).map((video, index) => (
-                        <div key={video.key} className={index === 3 ? "hidden sm:block" : undefined}>
+                        <div
+                          key={video.key}
+                          className={
+                            index === 3 ? "hidden sm:block" : undefined
+                          }
+                        >
                           <UgcVideoTile video={video} onPlay={play} size="sm" />
                         </div>
                       ))}
@@ -418,18 +489,30 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                   )}
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {business.introMessage && <CopyIntroButton message={business.introMessage} />}
-                    <BrutalButton href={href} size="sm" variant={business.introMessage ? "ghost" : "primary"}>
-                      {videos.length > 4 ? `See all ${videos.length} videos` : "View brand"}
+                    {business.introMessage && (
+                      <CopyIntroButton message={business.introMessage} />
+                    )}
+                    <BrutalButton
+                      href={href}
+                      size="sm"
+                      variant={business.introMessage ? "ghost" : "primary"}
+                    >
+                      {videos.length > 4
+                        ? `See all ${videos.length} videos`
+                        : "View brand"}
                     </BrutalButton>
                     {business.igHandle && (
-                      <BrutalButton href={`https://www.instagram.com/${business.igHandle}/`} size="sm" variant="ghost">
+                      <BrutalButton
+                        href={`https://www.instagram.com/${business.igHandle}/`}
+                        size="sm"
+                        variant="ghost"
+                      >
                         @{business.igHandle}
                         {followers ? ` (${followers})` : ""}
                       </BrutalButton>
                     )}
                   </div>
-                </GlassCard>
+                </Card>
               </li>
             );
           })}
@@ -438,20 +521,26 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
 
       {searching && stats && stats.matches > recommendations.length && (
         <BrutalButton
+          busy={query.isFetching}
           size="sm"
           variant="ghost"
           className="w-fit self-center"
           disabled={query.isFetching}
           onClick={() => setLimit((value) => value + PAGE_SIZE)}
         >
-          {query.isFetching ? "Loading…" : `Show more (${stats.matches - recommendations.length} left)`}
+          {query.isFetching
+            ? "Loading"
+            : `Show more (${stats.matches - recommendations.length} left)`}
         </BrutalButton>
       )}
 
       {stats && (
-        <p className="text-xs text-cool-sky-300">
-          {stats.checked} of {stats.total} {city.name} food spots checked so far.
-          {data.cityInferred ? ` We placed you in ${data.city.name} from your video hashtags.` : ""}
+        <p className="text-cool-sky-300 text-xs">
+          {stats.checked} of {stats.total} {city.name} food spots checked so
+          far.
+          {data.cityInferred
+            ? ` We placed you in ${data.city.name} from your video hashtags.`
+            : ""}
         </p>
       )}
 
