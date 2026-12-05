@@ -14,6 +14,7 @@ import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
 import type { UgcEvidence } from "~/lib/json";
+import { isPitchStatus, STATUS_LABEL } from "~/lib/pitch";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 import { SkeletonList } from "~/components/ui/loaders";
@@ -188,6 +189,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
   // A new search / filter / city starts from the first page again.
   useEffect(() => setLimit(PAGE_SIZE), [search, category, cityKey]);
 
+  const pitchStatuses = api.pitch.statuses.useQuery();
   const query = api.creator.localBusinesses.useQuery(
     {
       cityKey,
@@ -441,6 +443,9 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
               business.platformVideos.length,
             );
             const href = `/creator/local-brands/${business.id}`;
+            const rawPitch = pitchStatuses.data?.[business.id];
+            const pitchStatus =
+              rawPitch && isPitchStatus(rawPitch) ? rawPitch : null;
             return (
               <li key={business.id}>
                 <Card className="flex flex-col gap-4 p-5">
@@ -457,6 +462,11 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                      {pitchStatus && (
+                        <Badge tone="ink">
+                          Pitch: {STATUS_LABEL[pitchStatus]}
+                        </Badge>
+                      )}
                       <Badge tone={badge.tone}>{badge.label}</Badge>
                       {business.nicheFit && (
                         <Badge tone="snow">Fits your niche</Badge>
@@ -492,14 +502,23 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                       <CopyIntroButton message={business.introMessage} />
                     )}
                     <BrutalButton
-                      href={href}
+                      href={`${href}#pitch`}
                       size="sm"
                       variant={business.introMessage ? "ghost" : "primary"}
                     >
-                      {videos.length > 4
-                        ? `See All ${videos.length} videos`
-                        : "View Brand"}
+                      {pitchStatus
+                        ? pitchStatus === "DRAFT"
+                          ? "Finish Your Pitch"
+                          : "View Your Pitch"
+                        : business.introMessage
+                          ? "Pitch Them Directly"
+                          : "Pitch Them"}
                     </BrutalButton>
+                    {videos.length > 4 && (
+                      <BrutalButton href={href} size="sm" variant="ghost">
+                        See All {videos.length} Videos
+                      </BrutalButton>
+                    )}
                     {business.igHandle && (
                       <BrutalButton
                         href={`https://www.instagram.com/${business.igHandle}/`}

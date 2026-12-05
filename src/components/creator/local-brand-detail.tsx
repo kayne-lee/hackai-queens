@@ -1,6 +1,7 @@
 "use client";
 
 import { businessVideos, statusBadge } from "~/components/creator/local-brands";
+import { PitchComposer } from "~/components/creator/pitch-composer";
 import {
   UgcVideoTile,
   VideoModal,
@@ -68,10 +69,13 @@ export function LocalBrandDetail({ id }: { id: string }) {
             Website
           </BrutalButton>
         )}
-        <BrutalButton href="/creator/portfolios" size="sm" variant="primary">
-          Build a Pitch Portfolio
-        </BrutalButton>
       </div>
+
+      <PitchComposer
+        businessId={business.id}
+        businessName={business.name}
+        tiktokHandle={business.tiktokHandle}
+      />
 
       <Card className="p-6">
         <div className="flex items-baseline justify-between gap-3">

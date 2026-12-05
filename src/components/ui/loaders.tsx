@@ -126,7 +126,15 @@ export function ThinkingBlocks({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center gap-3", className)}>
+    // Blocks rest on the box's bottom edge with a hard shadow below it, so the
+    // caption needs more room than a normal gap to not crowd them.
+    <div
+      className={cn(
+        "flex flex-col items-center",
+        small ? "gap-3" : "gap-7",
+        className,
+      )}
+    >
       <div
         className={cn("cc-blocks", small && "cc-blocks--sm")}
         role="status"

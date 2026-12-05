@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 
 import { LocalBrands } from "~/components/creator/local-brands";
+import { PitchesFeed } from "~/components/creator/pitches-feed";
 import { WarmIntrosFeed } from "~/components/creator/warm-intros-feed";
 import { MarkSpinner, SkeletonList } from "~/components/ui/loaders";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 
-type Path = "intros" | "local";
+type Path = "intros" | "local" | "pitches";
 
 const PATHS: Array<{ id: Path; label: string; desc: string }> = [
   {
@@ -21,10 +22,15 @@ const PATHS: Array<{ id: Path; label: string; desc: string }> = [
     label: "Local brands",
     desc: "Spots creators already post about",
   },
+  {
+    id: "pitches",
+    label: "Your pitches",
+    desc: "Cold pitches you've sent and follow-ups",
+  },
 ];
 
 function isPath(value: string | null): value is Path {
-  return value === "intros" || value === "local";
+  return value === "intros" || value === "local" || value === "pitches";
 }
 
 /**
@@ -39,12 +45,15 @@ export function Opportunities({
 }) {
   const intros = api.connection.suggestions.useQuery();
   const local = api.creator.localBusinesses.useQuery();
+  const pitches = api.pitch.list.useQuery();
 
   const introCount = intros.data?.length;
   const localCount = local.data?.recommendations.length;
+  const pitchCount = pitches.data?.pitches.length;
+  const needsAction = pitches.data?.needsAction ?? 0;
   const counts: Record<Path, number | undefined> = useMemo(
-    () => ({ intros: introCount, local: localCount }),
-    [introCount, localCount],
+    () => ({ intros: introCount, local: localCount, pitches: pitchCount }),
+    [introCount, localCount, pitchCount],
   );
 
   const [path, setPath] = useState<Path | null>(() => {
@@ -53,11 +62,14 @@ export function Opportunities({
   });
 
   // Pick a sensible default once the counts are in.
-  const loaded = !intros.isLoading && !local.isLoading;
+  const loaded = !intros.isLoading && !local.isLoading && !pitches.isLoading;
   useEffect(() => {
     if (path || !loaded) return;
-    setPath(PATHS.find((item) => (counts[item.id] ?? 0) > 0)?.id ?? "local");
-  }, [path, loaded, counts]);
+    if (needsAction > 0) return setPath("pitches");
+    setPath(
+      PATHS.find((item) => item.id !== "pitches" && (counts[item.id] ?? 0) > 0)?.id ?? "local",
+    );
+  }, [path, loaded, counts, needsAction]);
 
   const select = (next: Path) => {
     setPath(next);
@@ -96,7 +108,7 @@ export function Opportunities({
       <div
         role="tablist"
         aria-label="Ways to land a brand"
-        className="grid grid-cols-2 gap-2 sm:gap-3"
+        className="grid grid-cols-3 gap-2 sm:gap-3"
       >
         {PATHS.map((item, index) => {
           const selected = active === item.id;
@@ -130,7 +142,9 @@ export function Opportunities({
                 </span>
               </span>
               <span className="text-ink/70 mt-1 hidden text-sm font-medium sm:block">
-                {item.desc}
+                {item.id === "pitches" && needsAction > 0
+                  ? `${needsAction} need${needsAction === 1 ? "s" : ""} your attention`
+                  : item.desc}
               </span>
             </button>
           );
@@ -151,6 +165,8 @@ export function Opportunities({
           />
         ) : active === "intros" ? (
           <WarmIntrosFeed />
+        ) : active === "pitches" ? (
+          <PitchesFeed onBrowse={() => select("local")} />
         ) : (
           <LocalBrands embedded />
         )}
