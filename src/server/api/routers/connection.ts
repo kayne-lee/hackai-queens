@@ -212,7 +212,8 @@ export const connectionRouter = createTRPCRouter({
           ? `${nicheList.slice(0, -1).join(", ")} and ${nicheList.at(-1)}`
           : (nicheList[0] ?? "UGC");
       const name = connection.displayName ?? connection.otherHandle;
-      const message = `Hey ${name}! I saw you've made content for ${brand}. I make ${niche} content and would love to work with them. Would you be open to introducing me? Happy to share my portfolio.`;
+      const greeting = connection.displayName?.trim().split(/\s+/)[0] ?? `@${connection.otherHandle.replace(/^@/, "")}`;
+      const message = `Hey ${greeting}! I saw you've made content for ${brand}. I make ${niche} content and would love to work with them. Would you be open to introducing me? Happy to share my portfolio.`;
 
       suggestions.push({
         id: `${deal.id}`,

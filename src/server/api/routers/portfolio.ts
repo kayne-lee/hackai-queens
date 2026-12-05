@@ -103,9 +103,16 @@ function buildSections(input: {
             id: "stats",
             type: "stats" as const,
             title: "Reach",
-            body: `${input.followers?.toLocaleString() ?? "—"} followers · ${
-              input.avgViews?.toLocaleString() ?? "—"
-            } avg views`,
+            body: [
+              input.followers != null
+                ? `${input.followers.toLocaleString()} followers`
+                : null,
+              input.avgViews != null
+                ? `${input.avgViews.toLocaleString()} avg views`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
             metrics,
           },
         ]

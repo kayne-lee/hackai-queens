@@ -54,6 +54,7 @@ export function PortfolioView(props: PortfolioViewProps) {
   }, [props.theme.font]);
 
   const Template = TEMPLATES[props.templateId] ?? ClassicTemplate;
+  const sections = props.sections.map(cleanStatsSection);
   const fontFamily = fontStack(props.theme.font);
 
   function playVideo(video: UgcVideo) {
@@ -62,8 +63,28 @@ export function PortfolioView(props: PortfolioViewProps) {
 
   return (
     <>
-      <Template {...props} onPlay={playVideo} fontFamily={fontFamily} />
+      <Template
+        {...props}
+        sections={sections}
+        onPlay={playVideo}
+        fontFamily={fontFamily}
+      />
       <VideoModal video={playing} onClose={close} />
     </>
   );
+}
+
+/**
+ * Older portfolios saved their Reach line as "— followers · — avg views" when
+ * the numbers were unknown. Drop the unknown parts so no "—" placeholder ever
+ * shows; a body with nothing left becomes empty and the template hides it.
+ */
+function cleanStatsSection(section: PortfolioSection): PortfolioSection {
+  if (section.type !== "stats" || !section.body) return section;
+  const body = section.body
+    .split("·")
+    .map((part) => part.trim())
+    .filter((part) => part && !part.startsWith("—"))
+    .join(" · ");
+  return { ...section, body: body || undefined };
 }

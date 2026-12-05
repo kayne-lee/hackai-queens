@@ -441,7 +441,11 @@ export function PortfolioEditor({ id }: { id: string }) {
                 "h-8 w-8 rounded-full border-2 border-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink",
                 theme.palette === palette.key && "ring-2 ring-ink ring-offset-1",
               )}
-              style={{ backgroundColor: palette.accent }}
+              // Background + accent split, so palettes that share an accent
+              // (Rose kiss vs. the dark Midnight) don't look identical.
+              style={{
+                background: `linear-gradient(135deg, ${palette.background} 50%, ${palette.accent} 50%)`,
+              }}
             />
           ))}
         </div>

@@ -33,6 +33,7 @@ export default function ClassicTemplate({
   items,
   onPlay,
   fontFamily,
+  preview,
 }: TemplateProps) {
   const background = theme.background ?? "#deeefa";
   const foreground = theme.foreground ?? "#082338";
@@ -115,6 +116,7 @@ export default function ClassicTemplate({
 
             if (section.type === "stats") {
               const metrics = metricsFor(section, creator);
+              if (!metrics.length && !section.body && !preview) return null;
               return (
                 <section key={section.id}>
                   <Heading title={section.title} accent={accent} />

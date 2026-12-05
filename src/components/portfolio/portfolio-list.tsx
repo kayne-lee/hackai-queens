@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
+import { SkeletonList } from "~/components/ui/loaders";
 import { api } from "~/trpc/react";
 
 const TEMPLATE_NAMES: Record<string, string> = {
@@ -111,11 +112,18 @@ export function PortfolioList() {
                 </div>
               </Card>
             ))
+          ) : portfolios.isLoading ? (
+            <SkeletonList count={2} className="md:col-span-2" />
           ) : (
             <Card className="flex flex-col items-start gap-3 p-6 md:col-span-2">
-              <p className="text-sm font-bold text-ink">
-                {portfolios.isLoading ? "Loading portfolios…" : "No portfolios yet."}
+              <p className="text-ink font-black">No portfolios yet</p>
+              <p className="text-cool-sky-200 max-w-prose text-sm">
+                Pick a brand you want to pitch and choose the videos that fit
+                it. You get a link to send with your pitch.
               </p>
+              <BrutalButton href="/creator/portfolios/new" size="sm">
+                Build a Portfolio
+              </BrutalButton>
             </Card>
           )}
         </div>
