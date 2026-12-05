@@ -301,6 +301,24 @@ Key mutations:
   (`mx-auto`, margins) go on `rootClassName`. A plain `.glass-card >
   .glass-pane__content` rule in globals.css makes that wrapper fill stretched
   cards.
+- **Brand = Creator Circle** ("Turn your circle into brand deals." /
+  "Warm intros beat cold outreach"). Assets live in `public/brand/` (two-arc
+  mark in sky + rose with ink hard shadow, wordmark, horizontal/stacked
+  lockups, app icons, `intro.mp4`, `intro.html` with the brand notes). Use
+  `src/components/brand.tsx` (`BRAND` constants, `BrandMark`, `BrandLockup`)
+  and never hand-type the name or redraw the mark. Favicon is
+  `/brand/favicon.svg` + `/favicon.ico`; apple icon `/brand/apple-icon.png`
+  (PNG/ICO rendered from the SVGs with macOS `qlmanage` + `sips`). The share card is
+  `src/app/opengraph-image.tsx` (next/og, built only from `horizontal.svg` +
+  brand blocks, so it needs no font file); `metadataBase` comes from
+  `SITE_URL`. The brand
+  wordmark font is Geist 900, which matches the app font.
+- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.3s
+  pure-CSS take on `intro.html` (keyframes under "Brand hero intro" in
+  globals.css, `cc-*` classes; per-element delays inline). Resting styles are
+  the final frame, so reduced motion just disables animations. Tailwind v4
+  `rotate-*` uses the `rotate` property, so it composes with keyframe
+  `transform`s; the blob's rotation lives on the inner div anyway.
 - **Onboarding is a shared 5-step wizard.** `src/components/onboarding/wizard.tsx`
   exports `Wizard` (controlled `current` + `steps` array, numbered indicator,
   progress bar, Back/Next, per-step `isValid`/`onNext`), plus `WizardNotice`,
@@ -331,6 +349,7 @@ EXTRACTOR_BASE_URL=     # OpenAI-compatible endpoint (OpenCode Go)
 EXTRACTOR_API_KEY=      # must be valid; expired => degraded scraping
 EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
 SCRAPECREATORS_API_KEY= # primary TikTok scraper (https://scrapecreators.com)
+SITE_URL=               # optional public origin for og:image URLs (default http://localhost:3000)
 CHROME_PATH=            # website scraper browser; macOS: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 ```
 
@@ -359,6 +378,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm typecheck` | the gate |
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
 | `pnpm db:reset` | migrate reset + seed |
+| `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
 | `DEBUG_PRISMA=1 pnpm dev` | log SQL |
@@ -377,6 +397,10 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   design.
 - **Thumbnail URLs from IG/TikTok CDNs can expire.** For durable thumbnails,
   upload the image or generate a poster frame.
+- The landing page links a **sample portfolio** at `/p/demo-sample`
+  (`SAMPLE_PORTFOLIO_SLUG` in `src/lib/sample.ts`, created by
+  `prisma/sample-portfolio.ts` during seed). The link hides itself when that
+  row doesn't exist, so an unseeded DB never shows a broken link.
 - The portfolio public URL is `/p/<username>-<short>`, not `/<name>/<slug>`
   (safer routing vs. catching auth routes).
 - **Ad-hoc Bun scripts that call `runAgentPrompt*` keep the process alive** —
@@ -463,6 +487,22 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Documented macOS local setup (corepack pnpm, Bun installer,
   `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
   `.env.example`.
+
+- 2026-12-05 — Rebranded to **Creator Circle** using `public/brand/`: new
+  `src/components/brand.tsx`, logo in header + auth pages, landing hero
+  lockup + tagline + intro video, "Made with Creator Circle" footer on public
+  portfolios, SVG favicon/apple icon/OG metadata, renamed remaining
+  "UGC Connections" strings.
+- 2026-12-05 — Replaced the landing intro video with an animated CSS hero
+  (`BrandHero`): arcs fly in + stamp, mark press + burst, letters drop,
+  highlight sweep, ~1.7s, reduced-motion safe.
+- 2026-12-05 — Landing UX review fixes: `/sign-up?role=business|creator`
+  preselects the role; wrapping/fluid hero wordmark; ink focus ring on
+  `BrutalButton`; copy/CTAs visible by ~0.5s (CTAs transform-only); kit logo
+  proportions + header lockup; blobs from `lg`; finite staggered float;
+  press/ray/stamp tuning; tagline inside the h1. New sections: For creators /
+  For brands, How it works, sample portfolio link (`/p/demo-sample`), FAQ.
+  Share card `opengraph-image.tsx` + `SITE_URL` metadataBase.
 
 ## 20. Open TODOs / next steps
 

@@ -1,17 +1,40 @@
 import "~/styles/globals.css";
 
-import { type Metadata } from "next";
+import { type Metadata, type Viewport } from "next";
 import { Geist } from "next/font/google";
 
+import { BRAND } from "~/components/brand";
+import { env } from "~/env";
 import { GlassProvider } from "~/components/glass-provider";
 import { SiteHeader } from "~/components/site-header";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "UGC Connections — warm intros for creators & local brands",
-  description:
-    "Find warm intros through mutuals, discover local brand deals, and build targeted UGC portfolios.",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  metadataBase: new URL(env.SITE_URL ?? "http://localhost:3000"),
+  title: {
+    default: `${BRAND.name} | ${BRAND.tagline}`,
+    template: `%s · ${BRAND.name}`,
+  },
+  description: BRAND.description,
+  applicationName: BRAND.name,
+  icons: {
+    icon: [
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: [{ url: "/brand/apple-icon.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    siteName: BRAND.name,
+    title: `${BRAND.name} | ${BRAND.tagline}`,
+    description: BRAND.description,
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f9f9f9",
 };
 
 const geist = Geist({

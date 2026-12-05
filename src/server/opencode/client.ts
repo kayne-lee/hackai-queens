@@ -92,7 +92,7 @@ export async function runAgentPrompt(
 ): Promise<string> {
   const host = await getOpenCodeHost();
   const session = await host.sessions.create({
-    title: "UGC Connections job",
+    title: "Creator Circle job",
     location: { directory: WORKSPACE },
   });
 
@@ -122,7 +122,7 @@ export async function runAgentPromptStream(
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const host = await getOpenCodeHost();
   const session = await host.sessions.create({
-    title: "UGC Connections job",
+    title: "Creator Circle job",
     location: { directory: WORKSPACE },
   });
 
