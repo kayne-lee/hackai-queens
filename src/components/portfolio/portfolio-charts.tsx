@@ -88,11 +88,8 @@ export function PortfolioCharts({
   const data = buildData(items);
 
   if (!data.length) {
-    return (
-      <p className="text-sm font-medium opacity-70">
-        Import your TikTok videos to show performance charts here.
-      </p>
-    );
+    // Never show a placeholder on a page a brand sees.
+    return null;
   }
 
   const axis = { fontSize: 11, fill: foreground } as const;

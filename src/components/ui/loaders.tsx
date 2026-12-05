@@ -27,7 +27,7 @@ const ARC_B =
 
 /** 01 · Arcs breathe apart and snap back, with a label. */
 export function PageLoader({
-  label = "Finding your circle…",
+  label = "Loading",
   className,
 }: {
   label?: string;
@@ -36,7 +36,7 @@ export function PageLoader({
   return (
     <div
       className={cn(
-        "flex min-h-[50vh] items-center justify-center px-4 py-16",
+        "flex min-h-[40vh] items-center justify-center px-4 py-16",
         className,
       )}
     >
@@ -151,7 +151,7 @@ export function ThinkingBlocks({
   );
 }
 
-/** 04 · Step pill + chunky bar. Omit `value` for an indeterminate fill. */
+/** 04 · Step label + chunky bar. Omit `value` for an indeterminate fill. */
 export function ScrapeProgress({
   step,
   value,
@@ -189,7 +189,7 @@ export function ScrapeProgress({
   );
 }
 
-/** 05 · A shimmering placeholder card. */
+/** 05 · A flat, pulsing placeholder card. */
 export function SkeletonCard({ className }: { className?: string }) {
   return (
     <div

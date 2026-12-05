@@ -128,18 +128,56 @@ export function splitItems(items: PortfolioItemView[]): {
   };
 }
 
-/** "Made with Creator Circle" attribution, shared by every template. */
+/** Where a brand can reach the creator: their TikTok, else Instagram. */
+export function profileLink(
+  creator: PortfolioCreatorView,
+): { href: string; label: string; handle: string } | undefined {
+  const tiktok = creator.handleTiktok?.replace(/^@/, "").trim();
+  if (tiktok) {
+    return {
+      href: `https://www.tiktok.com/@${tiktok}`,
+      label: "Message on TikTok",
+      handle: `@${tiktok}`,
+    };
+  }
+  const instagram = creator.handleIg?.replace(/^@/, "").trim();
+  if (instagram) {
+    return {
+      href: `https://www.instagram.com/${instagram}`,
+      label: "Message on Instagram",
+      handle: `@${instagram}`,
+    };
+  }
+  return undefined;
+}
+
+/** Pick ink or white text for a solid hex background. */
+export function readableOn(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return "#082338";
+  const value = parseInt(match[1]!, 16);
+  const [r, g, b] = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map(
+    (channel) => {
+      const c = channel / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    },
+  );
+  const luminance = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  return luminance > 0.3 ? "#082338" : "#ffffff";
+}
+
+/** Quiet Creator Circle attribution, shared by every template footer. */
 export function MadeWith({ className }: { className?: string }) {
   return (
     <Link
       href="/"
       className={cn(
-        "flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.15em] opacity-80 transition hover:opacity-100",
+        "flex items-center justify-center gap-2 text-xs font-medium opacity-70 transition hover:opacity-100",
         className,
       )}
     >
       <BrandMark variant="flat" className="h-4 w-4" />
-      Made with {BRAND.name}
+      Portfolio on {BRAND.name}
     </Link>
   );
 }

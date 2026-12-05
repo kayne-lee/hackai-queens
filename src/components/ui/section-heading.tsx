@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { cn } from "~/lib/utils";
 
 export type SectionHeadingProps = {
-  eyebrow?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   action?: ReactNode;
@@ -12,11 +11,11 @@ export type SectionHeadingProps = {
 };
 
 /**
- * Consistent page heading: short uppercase eyebrow, bold ink title, muted
- * subtitle, and an optional right-aligned action (server-component friendly).
+ * Consistent page heading: bold ink title, muted subtitle, and an optional
+ * right-aligned action (server-component friendly). No eyebrow/kicker line:
+ * the title stands on its own; put real metadata in the page body.
  */
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
   action,
@@ -42,12 +41,7 @@ export function SectionHeading({
         )}
       >
         <div>
-          {eyebrow ? (
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-ink sm:text-4xl">
+          <h1 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">
             {title}
           </h1>
         </div>

@@ -26,49 +26,58 @@ export function LocalBrandDetail({ id }: { id: string }) {
   const business = query.data;
   const videos = businessVideos(business);
   const badge = statusBadge(business.ugcStatus, business.platformVideos.length);
+  const links = [
+    business.address && {
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.name} ${business.address}`)}`,
+      label: business.address,
+    },
+    business.igHandle && {
+      href: `https://www.instagram.com/${business.igHandle}/`,
+      label: `@${business.igHandle} on Instagram`,
+    },
+    business.tiktokHandle && {
+      href: `https://www.tiktok.com/@${business.tiktokHandle}`,
+      label: `@${business.tiktokHandle} on TikTok`,
+    },
+    business.websiteUrl && { href: business.websiteUrl, label: "Website" },
+  ].filter((link): link is { href: string; label: string } => Boolean(link));
 
   return (
     <div className="flex flex-col gap-8">
-      <SectionHeading
-        eyebrow={business.address ?? undefined}
-        title={business.name}
-        subtitle={
-          // The stored note ends with scan diagnostics ("· 4 non-creator
-          // accounts ignored (llm)"); creators only see the summary.
-          business.note?.split(" · ")[0] ?? undefined
-        }
-        action={
-          <BrutalButton href="/creator" variant="ghost" size="sm">
-            Back to Dashboard
-          </BrutalButton>
-        }
-      />
-
-      <div className="flex flex-wrap gap-2">
-        <Badge tone={badge.tone}>{badge.label}</Badge>
-        {business.igHandle && (
-          <BrutalButton
-            href={`https://www.instagram.com/${business.igHandle}/`}
-            size="sm"
-            variant="ghost"
-          >
-            Instagram @{business.igHandle}
-          </BrutalButton>
-        )}
-        {business.tiktokHandle && (
-          <BrutalButton
-            href={`https://www.tiktok.com/@${business.tiktokHandle}`}
-            size="sm"
-            variant="ghost"
-          >
-            TikTok @{business.tiktokHandle}
-          </BrutalButton>
-        )}
-        {business.websiteUrl && (
-          <BrutalButton href={business.websiteUrl} size="sm" variant="ghost">
-            Website
-          </BrutalButton>
-        )}
+      <div className="flex flex-col gap-4">
+        <SectionHeading
+          title={business.name}
+          subtitle={
+            // The stored note ends with scan diagnostics ("· 4 non-creator
+            // accounts ignored (llm)"); creators only see the summary.
+            business.note?.split(" · ")[0] ?? undefined
+          }
+          action={
+            <BrutalButton href="/creator" variant="ghost" size="sm">
+              Back to Dashboard
+            </BrutalButton>
+          }
+        />
+        <div className="text-ink flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-bold">
+          <Badge tone={badge.tone}>{badge.label}</Badge>
+          {links.map((link, index) => (
+            <span key={link.href} className="flex items-center gap-3">
+              {index > 0 ? (
+                <span aria-hidden="true" className="text-cool-sky-300">
+                  ·
+                </span>
+              ) : null}
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="underline-offset-2 hover:underline"
+              >
+                {link.label}
+              </a>
+            </span>
+          ))}
+        </div>
       </div>
 
       <PitchComposer
@@ -80,7 +89,7 @@ export function LocalBrandDetail({ id }: { id: string }) {
       <Card className="p-6">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-ink text-xl font-black">
-            Videos creators made for them
+            Videos Creators Made for Them
           </h2>
           <span className="text-cool-sky-300 text-sm font-bold">
             {videos.length} video{videos.length === 1 ? "" : "s"}

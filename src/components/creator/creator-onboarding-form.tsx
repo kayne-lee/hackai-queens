@@ -56,8 +56,8 @@ function ImportProgress({
 
 /**
  * Three-step onboarding: TikTok handle → preferred name (+ optional city) →
- * plan chat with Nova. The 100-video import runs in the background the whole
- * time; finishing is gated on a saved plan and a successful import.
+ * plan chat. The 100-video import runs in the background the whole time;
+ * finishing is gated on a saved plan and a successful import.
  */
 export function CreatorOnboardingForm() {
   const router = useRouter();
@@ -179,7 +179,6 @@ export function CreatorOnboardingForm() {
       onStepChange={setStep}
       steps={steps}
       onComplete={onComplete}
-      eyebrow="Creator onboarding"
       completeLabel="Finish & Go to Dashboard"
     >
       {step === 0 ? (

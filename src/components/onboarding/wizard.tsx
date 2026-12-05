@@ -50,7 +50,6 @@ export type WizardProps = {
   onComplete: () => void | Promise<void>;
   /** Step body for the current index. */
   children: ReactNode;
-  eyebrow?: string;
   /** Inline banner rendered above the nav (usually a `<WizardNotice>`). */
   notice?: ReactNode;
   nextLabel?: string;
@@ -109,7 +108,7 @@ export function WizardSummary({
           key={item.label}
           className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow min-w-0 border-2 px-3 py-2"
         >
-          <dt className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
+          <dt className="text-cool-sky-200 text-xs font-bold">
             {item.label}
           </dt>
           <dd className="text-ink mt-0.5 text-sm font-semibold break-words">
@@ -127,7 +126,6 @@ export function Wizard({
   steps,
   onComplete,
   children,
-  eyebrow,
   notice,
   nextLabel = "Next",
   completeLabel = "Finish",
@@ -197,21 +195,6 @@ export function Wizard({
       )}
     >
       <header className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="sky">
-              Step {index + 1} of {total}
-            </Badge>
-            {step.optional ? <Badge tone="snow">Optional</Badge> : null}
-          </div>
-          <span
-            aria-live="polite"
-            className="text-cool-sky-300 text-xs font-black tracking-[0.16em] uppercase"
-          >
-            {percent}% done
-          </span>
-        </div>
-
         <div
           role="progressbar"
           aria-label="Onboarding progress"
@@ -219,10 +202,13 @@ export function Wizard({
           aria-valuemax={total}
           aria-valuenow={index + 1}
           aria-valuetext={`Step ${index + 1} of ${total}`}
-          className="border-ink bg-bright-snow shadow-brutal-sm h-3 w-full overflow-hidden rounded-full border-2"
+          className="border-ink h-3 w-full overflow-hidden rounded-md border-2 bg-white"
         >
           <div
-            className="from-cool-sky-500 to-royal-gold-500 h-full rounded-full bg-linear-to-r transition-[width] duration-300"
+            className={cn(
+              "bg-cool-sky-500 border-ink h-full transition-[width] duration-300",
+              percent < 100 && "border-r-2",
+            )}
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -245,16 +231,32 @@ export function Wizard({
                   <span
                     aria-hidden
                     className={cn(
-                      "border-ink inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[0.65rem] font-black",
+                      "border-ink inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[0.65rem] font-black",
                       active && "text-ink bg-bright-snow",
                       done && "text-ink bg-bright-snow",
                       !active && !done && "bg-bright-snow text-cool-sky-300",
                     )}
                   >
-                    {done ? "✓" : itemIndex + 1}
+                    {done ? (
+                      <svg
+                        viewBox="0 0 12 12"
+                        width={12}
+                        height={12}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2.5 6.5 5 9l4.5-6" />
+                      </svg>
+                    ) : (
+                      itemIndex + 1
+                    )}
                   </span>
                   <span className="hidden sm:inline">{item.title}</span>
                   <span className="sr-only sm:hidden">{item.title}</span>
+                  {done ? <span className="sr-only">(done)</span> : null}
                 </span>
               </li>
             );
@@ -262,18 +264,16 @@ export function Wizard({
         </ol>
 
         <div>
-          {eyebrow ? (
-            <p className="text-rose-kiss-300 text-xs font-black tracking-[0.2em] uppercase">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-ink mt-1 text-2xl font-black tracking-tight outline-none sm:text-3xl"
-          >
-            {step.title}
-          </h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-ink text-2xl font-black tracking-tight outline-none sm:text-3xl"
+            >
+              {step.title}
+            </h2>
+            {step.optional ? <Badge tone="snow">Optional</Badge> : null}
+          </div>
           {step.description ? (
             <p className="text-cool-sky-200 mt-1 text-sm leading-relaxed">
               {step.description}
@@ -294,7 +294,7 @@ export function Wizard({
           onClick={goBack}
           disabled={index === 0 || pending}
         >
-          ← {backLabel}
+          {backLabel}
         </BrutalButton>
 
         <div className="flex flex-col items-stretch gap-2 sm:items-end">
@@ -317,7 +317,7 @@ export function Wizard({
                 : "Saving"
               : isLast
                 ? completeLabel
-                : `${nextLabel} →`}
+                : nextLabel}
           </BrutalButton>
         </div>
       </footer>

@@ -4,7 +4,15 @@ import { useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
+import { SkeletonList } from "~/components/ui/loaders";
 import { api } from "~/trpc/react";
+
+const TEMPLATE_NAMES: Record<string, string> = {
+  classic: "Brutalist",
+  studio: "Studio",
+  figma: "Studio",
+  editorial: "Editorial",
+};
 
 export function PortfolioList() {
   const utils = api.useUtils();
@@ -15,6 +23,7 @@ export function PortfolioList() {
   });
 
   const [copied, setCopied] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   async function copy(slug: string) {
     const url = `${window.location.origin}/p/${slug}`;
@@ -29,29 +38,8 @@ export function PortfolioList() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Card
-
-        className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div>
-          <h2 className="text-lg font-black text-ink">Build a portfolio</h2>
-          <p className="mt-1 max-w-prose text-sm text-cool-sky-200">
-            Pick your best videos, choose a business to tailor it for, and
-            we&apos;ll guide you from content to publish.
-          </p>
-        </div>
-        <BrutalButton
-          href="/creator/portfolios/new"
-          variant="primary"
-          className="w-fit"
-        >
-          Build a portfolio →
-        </BrutalButton>
-      </Card>
-
       <section>
-        <h2 className="text-lg font-black text-ink">Your portfolios</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {portfolios.data?.length ? (
             portfolios.data.map((portfolio) => (
               <Card key={portfolio.id} className="flex flex-col p-5">
@@ -59,7 +47,8 @@ export function PortfolioList() {
                   {portfolio.title ?? "Untitled portfolio"}
                 </h3>
                 <p className="mt-1 text-xs text-cool-sky-300">
-                  /p/{portfolio.slug} · {portfolio.templateId}
+                  {TEMPLATE_NAMES[portfolio.templateId] ?? "Brutalist"} · /p/
+                  {portfolio.slug}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <BrutalButton
@@ -68,7 +57,7 @@ export function PortfolioList() {
                     variant="primary"
                     size="sm"
                   >
-                    Open
+                    Open Page
                   </BrutalButton>
                   <BrutalButton
                     href={`/creator/portfolios/${portfolio.id}`}
@@ -83,23 +72,59 @@ export function PortfolioList() {
                     size="sm"
                     onClick={() => void copy(portfolio.slug)}
                   >
-                    {copied === portfolio.slug ? "Copied!" : "Copy link"}
+                    {copied === portfolio.slug ? "Copied" : "Copy Link"}
                   </BrutalButton>
-                  <BrutalButton
-                    type="button"
-                    variant="danger"
-                    size="sm"
-                    onClick={() => remove.mutate({ id: portfolio.id })}
-                  >
-                    Delete
-                  </BrutalButton>
+                  {confirming === portfolio.id ? (
+                    <>
+                      <BrutalButton
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        busy={remove.isPending}
+                        onClick={() =>
+                          remove.mutate(
+                            { id: portfolio.id },
+                            { onSettled: () => setConfirming(null) },
+                          )
+                        }
+                      >
+                        Confirm Delete
+                      </BrutalButton>
+                      <BrutalButton
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setConfirming(null)}
+                      >
+                        Cancel
+                      </BrutalButton>
+                    </>
+                  ) : (
+                    <BrutalButton
+                      type="button"
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setConfirming(portfolio.id)}
+                    >
+                      Delete
+                    </BrutalButton>
+                  )}
                 </div>
               </Card>
             ))
+          ) : portfolios.isLoading ? (
+            <SkeletonList count={2} className="md:col-span-2" />
           ) : (
-            <p className="text-sm text-cool-sky-300">
-              No portfolios yet — build your first one above.
-            </p>
+            <Card className="flex flex-col items-start gap-3 p-6 md:col-span-2">
+              <p className="text-ink font-black">No portfolios yet</p>
+              <p className="text-cool-sky-200 max-w-prose text-sm">
+                Pick a brand you want to pitch and choose the videos that fit
+                it. You get a link to send with your pitch.
+              </p>
+              <BrutalButton href="/creator/portfolios/new" size="sm">
+                Build a Portfolio
+              </BrutalButton>
+            </Card>
           )}
         </div>
       </section>

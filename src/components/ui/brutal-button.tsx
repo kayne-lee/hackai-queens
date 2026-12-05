@@ -19,13 +19,13 @@ const BASE =
 const VARIANTS: Record<BrutalButtonVariant, string> = {
   primary: "bg-cool-sky-500 text-ink shadow-brutal hover:bg-cool-sky-400",
   accent: "bg-royal-gold-500 text-ink shadow-brutal hover:bg-royal-gold-400",
-  danger: "bg-rose-kiss-500 text-ink shadow-brutal hover:bg-rose-kiss-600",
+  danger: "bg-rose-kiss-500 text-ink shadow-brutal hover:bg-rose-kiss-400",
   ghost: "bg-bright-snow text-ink shadow-brutal hover:bg-cool-sky-900",
 };
 
 const SIZES: Record<BrutalButtonSize, string> = {
-  sm: "px-3 py-1.5 text-xs",
-  md: "px-4 py-2 text-sm",
+  sm: "min-h-11 px-3 py-1.5 text-xs sm:min-h-9",
+  md: "min-h-11 px-4 py-2 text-sm",
   lg: "px-6 py-3 text-base",
 };
 

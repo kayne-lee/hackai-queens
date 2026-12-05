@@ -98,32 +98,28 @@ export default async function CreatorDashboard({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header>
         <div>
           <h1 className="text-ink text-4xl font-black tracking-tight sm:text-5xl">
             Hi, {name.split(" ")[0]}
           </h1>
           <p className="text-cool-sky-200 mt-2 text-base">{summary}</p>
         </div>
-        <BrutalButton href="/creator/profile" variant="ghost" size="sm">
-          Edit Profile
-        </BrutalButton>
       </header>
 
       {setup.length > 0 && (
-        <div className="rounded-chunky border-ink bg-royal-gold-500 shadow-brutal-sm mt-6 flex flex-wrap items-center gap-3 border-2 px-4 py-3">
+        <div className="rounded-chunky border-ink bg-royal-gold-500 shadow-brutal-sm mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-2 px-4 py-3">
           <span className="text-ink text-sm font-black">
-            Finish setting up ({3 - setup.length} of 3 done)
+            Finish setup: {3 - setup.length} of 3 done
           </span>
           {setup.map((step) => (
-            <BrutalButton
+            <Link
               key={step.href + step.label}
               href={step.href}
-              size="sm"
-              variant="ghost"
+              className="text-ink focus-visible:outline-ink py-1 text-sm font-bold underline decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline-3 focus-visible:outline-offset-2"
             >
               {step.label}
-            </BrutalButton>
+            </Link>
           ))}
         </div>
       )}
@@ -133,7 +129,7 @@ export default async function CreatorDashboard({
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
           <Card className="p-5">
-            <h2 className="text-ink text-lg font-black">Your pitch kit</h2>
+            <h2 className="text-ink text-lg font-black">Profile & Portfolios</h2>
             <ul className="mt-3 flex flex-col">
               {kit.map((item) => (
                 <li
@@ -142,9 +138,11 @@ export default async function CreatorDashboard({
                 >
                   <Link
                     href={item.href}
-                    className="text-ink hover:bg-cool-sky-900/40 focus-visible:outline-rose-kiss-500 flex items-center justify-between gap-3 rounded-lg px-1 py-3 text-sm font-bold focus-visible:outline-2"
+                    className="group text-ink focus-visible:outline-ink flex min-h-11 items-center justify-between gap-3 py-3 text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2"
                   >
-                    <span>{item.label}</span>
+                    <span className="underline-offset-4 group-hover:underline">
+                      {item.label}
+                    </span>
                     <span className="border-ink bg-bright-snow min-w-8 rounded-md border-2 px-2 py-0.5 text-center text-xs font-black">
                       {item.value}
                     </span>
@@ -154,7 +152,7 @@ export default async function CreatorDashboard({
             </ul>
             <BrutalButton
               href="/creator/portfolios"
-              variant="primary"
+              variant="ghost"
               size="sm"
               className="mt-4 w-full"
             >

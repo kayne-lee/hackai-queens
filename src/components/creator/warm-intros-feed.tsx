@@ -1,21 +1,31 @@
 "use client";
 
 import { FollowerSync } from "~/components/creator/follower-sync";
-import { IntroDraft } from "~/components/creator/intro-draft";
-import { Badge } from "~/components/ui/badge";
+import {
+  RankingNote,
+  WarmIntroCard,
+} from "~/components/creator/warm-intro-card";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
-import { SkeletonList } from "~/components/ui/loaders";
+import {
+  WarmIntroListSkeleton,
+  WarmIntrosFeedSkeleton,
+} from "~/components/creator/intro-skeletons";
 
 /** Followers/mutuals who already made content for a brand, with an agent-written intro. */
 export function WarmIntrosFeed() {
-  const suggestions = api.connection.suggestions.useQuery();
+  const suggestions = api.connection.suggestions.useQuery(undefined, {
+    // Poll while the ranking agent curates the list in the background.
+    refetchInterval: (query) =>
+      query.state.data?.some((item) => item.rankingPending) ? 3000 : false,
+  });
 
-  if (suggestions.isLoading) {
-    return (
-      <SkeletonList label="Checking your mutuals" className="md:grid-cols-2" />
-    );
+  // Shares FollowerSync's query, so the feed can appear all at once.
+  const followers = api.connection.followerStatus.useQuery();
+
+  if (suggestions.isLoading || followers.isLoading) {
+    return <WarmIntrosFeedSkeleton />;
   }
   const items = suggestions.data ?? [];
 
@@ -46,53 +56,21 @@ export function WarmIntrosFeed() {
   return (
     <div className="flex flex-col gap-4">
       <FollowerSync compact />
-      <ul className="flex flex-col gap-4">
-        {items.map((item) => (
-          <li key={item.id}>
-            <Card className="flex flex-col gap-3 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-ink text-xl font-black">
-                    {item.businessName ?? item.businessHandle}
-                  </p>
-                  <p className="text-cool-sky-200 text-sm">
-                    {item.relation === "MUTUAL"
-                      ? "Your mutual"
-                      : "Your follower"}{" "}
-                    <span className="text-ink font-bold">{item.mutual}</span>{" "}
-                    made content for them.
-                  </p>
-                </div>
-                <Badge tone={item.stage === "ACTIVE" ? "rose" : "snow"}>
-                  {item.stage === "ACTIVE" ? "Recent" : "Past"}
-                </Badge>
-              </div>
-              <IntroDraft
-                personHandle={item.creatorHandle}
-                localBusinessId={item.localBusinessId}
-                businessHandle={item.businessHandle}
-                initialDraft={item.draft}
-              />
-              <div className="flex flex-wrap gap-2">
-                {item.postUrl && (
-                  <BrutalButton href={item.postUrl} size="sm" variant="ghost">
-                    See Their Post
-                  </BrutalButton>
-                )}
-                {item.localBusinessId && (
-                  <BrutalButton
-                    href={`/creator/local-brands/${item.localBusinessId}`}
-                    size="sm"
-                    variant="ghost"
-                  >
-                    View Brand
-                  </BrutalButton>
-                )}
-              </div>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      {items.some((item) => item.rankingPending) ? (
+        // The first ranking reorders and filters the list; hold the cards.
+        <>
+          <RankingNote />
+          <WarmIntroListSkeleton />
+        </>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {items.map((item) => (
+            <li key={item.id}>
+              <WarmIntroCard item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

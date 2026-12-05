@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
-import { BRAND } from "~/components/brand";
 import { PortfolioView } from "~/components/portfolio/portfolio-view";
 import {
   parseJson,
@@ -40,9 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     portfolio.creator.user.name ??
     portfolio.creator.user.username;
   const title = portfolio.title ? `${portfolio.title} | ${name}` : name;
-  const description = `${name}'s creator portfolio${
+  const description = `${name}'s UGC portfolio${
     portfolio.creator.city ? ` · ${portfolio.creator.city}` : ""
-  }, made with ${BRAND.name}.`;
+  }`;
   return {
     title,
     description,

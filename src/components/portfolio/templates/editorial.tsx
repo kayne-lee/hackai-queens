@@ -12,34 +12,31 @@ import {
   splitItems,
   toVideo,
   MadeWith,
+  profileLink,
 } from "./shared";
 
 /**
  * Editorial / magazine template.
  *
  * The whole page is set like a well-printed spread: one serif display face for
- * masthead + numerals, hairline rules instead of borders, tracked uppercase
- * kickers, a 3/9 asymmetric column rhythm and captions sitting under the media.
+ * masthead, headings + numerals, hairline rules instead of borders, a 3/9
+ * asymmetric column rhythm and captions sitting under the media.
  * Everything else (tiles, charts) is shared so the data stays truthful.
  */
 const DISPLAY = 'ui-serif, Georgia, "Times New Roman", serif';
 
 const LABELS: Record<PortfolioSection["type"], string> = {
   about: "About",
-  videos: "Selected work",
-  stats: "By the numbers",
+  videos: "Work",
+  stats: "Reach",
   charts: "Performance",
   brands: "Brands",
-  testimonials: "Kind words",
+  testimonials: "Testimonials",
   contact: "Contact",
-  custom: "Notes",
+  custom: "About",
 };
 
 const FALLBACK_ID = "__editorial_fallback__";
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
 
 /** A hairline. Uses an empty span so it works with any theme color. */
 function Rule({
@@ -60,20 +57,14 @@ function Rule({
   );
 }
 
-function SectionLabel({
-  index,
-  title,
-  accent,
-}: {
-  index: number;
-  title: string;
-  accent: string;
-}) {
+function SectionTitle({ title }: { title: string }) {
   return (
-    <p className="text-[10px] font-semibold uppercase leading-none tracking-[0.32em]">
-      <span style={{ color: accent }}>{pad(index)}</span>
-      <span className="ml-2 opacity-55">— {title}</span>
-    </p>
+    <h2
+      className="text-2xl font-semibold leading-tight tracking-[-0.02em]"
+      style={{ fontFamily: DISPLAY }}
+    >
+      {title}
+    </h2>
   );
 }
 
@@ -95,7 +86,7 @@ function videoMeta(item: PortfolioItemView): string | undefined {
   return parts.length ? parts.join(" · ") : undefined;
 }
 
-/** Section kicker: an explicit title if set, else the type's default label. */
+/** Section heading: an explicit title if set, else the type's default label. */
 function labelFor(section: PortfolioSection): string {
   const trimmed = section.title?.trim();
   if (trimmed) return trimmed;
@@ -103,7 +94,7 @@ function labelFor(section: PortfolioSection): string {
 }
 
 export default function EditorialTemplate(props: TemplateProps) {
-  const { creator, theme, sections, items, fontFamily } = props;
+  const { creator, theme, sections, items, fontFamily, preview } = props;
 
   const background = theme.background ?? "#f7f5ef";
   const foreground = theme.foreground ?? "#171614";
@@ -111,6 +102,7 @@ export default function EditorialTemplate(props: TemplateProps) {
 
   const rawHandle = handleOf(creator);
   const handle = rawHandle ? `@${rawHandle.replace(/^@/, "")}` : undefined;
+  const contactLink = profileLink(creator);
   const intro = introFrom(sections);
   const itemById = new Map(items.map((item) => [item.id, item]));
 
@@ -120,9 +112,18 @@ export default function EditorialTemplate(props: TemplateProps) {
     sections.length
       ? sections
       : items.some((item) => item.type === "VIDEO")
-        ? [{ id: FALLBACK_ID, type: "videos" as const, title: "Selected work" }]
+        ? [{ id: FALLBACK_ID, type: "videos" as const, title: "Work" }]
         : []
-  ).filter((section) => section.type !== "charts");
+  )
+    .filter((section) => section.type !== "charts")
+    // Brands see no empty stats; the editor preview still shows the slot.
+    .filter(
+      (section) =>
+        preview ||
+        section.type !== "stats" ||
+        metricsFor(section, creator).length > 0 ||
+        Boolean(section.body),
+    );
 
   const firstAboutIndex = sections.findIndex((section) => section.type === "about");
 
@@ -135,12 +136,12 @@ export default function EditorialTemplate(props: TemplateProps) {
         {/* ── Masthead ─────────────────────────────────────────────── */}
         <header>
           <Rule color={foreground} strength={0.4} />
-          <div className="mt-3 flex items-baseline justify-between gap-4 text-[10px] uppercase tracking-[0.34em] opacity-55">
-            <span>Creator Portfolio</span>
-            <span>
-              {creator.totalVideos ? `${creator.totalVideos} works` : "Selected work"}
-            </span>
-          </div>
+          {creator.city || creator.totalVideos ? (
+            <div className="mt-3 flex items-baseline justify-between gap-4 text-xs opacity-60">
+              <span>{creator.city ?? ""}</span>
+              <span>{creator.totalVideos ? `${creator.totalVideos} videos` : ""}</span>
+            </div>
+          ) : null}
 
           <span
             aria-hidden
@@ -182,18 +183,18 @@ export default function EditorialTemplate(props: TemplateProps) {
               <section key={section.id}>
                 <Rule color={foreground} strength={0.28} />
                 <div className="grid gap-5 pt-6 @3xl:grid-cols-12 @3xl:gap-10">
-                  {/* Kicker rail — narrow, quiet, always on the left. */}
-                  <div className="md:col-span-3">
-                    <SectionLabel index={index + 1} title={label} accent={accent} />
+                  {/* Heading rail: narrow, always on the left. */}
+                  <div className="@3xl:col-span-3">
+                    <SectionTitle title={label} />
                   </div>
 
-                  {/* Body column — asymmetric, generous. */}
-                  <div className="md:col-span-9">
+                  {/* Body column: asymmetric, generous. */}
+                  <div className="@3xl:col-span-9">
                     {section.type === "videos" ? (
                       <div className="flex flex-col gap-10">
                         {videos.length ? (
                           <div className="grid grid-cols-2 gap-x-6 gap-y-12 @2xl:gap-x-10">
-                            {videos.map((item, i) => {
+                            {videos.map((item) => {
                               const meta = videoMeta(item);
                               const tags = item.tags.slice(0, 3).join(" · ");
                               return (
@@ -205,13 +206,7 @@ export default function EditorialTemplate(props: TemplateProps) {
                                   />
                                   <figcaption className="mt-4">
                                     <Rule color={foreground} strength={0.16} />
-                                    <div className="mt-3 flex gap-3">
-                                      <span
-                                        className="pt-0.5 text-[10px] tracking-[0.2em]"
-                                        style={{ color: accent }}
-                                      >
-                                        {pad(i + 1)}
-                                      </span>
+                                    <div className="mt-3">
                                       <div className="min-w-0">
                                         <p className="text-sm font-medium leading-snug">
                                           {item.title ?? item.description ?? "Untitled"}
@@ -232,7 +227,7 @@ export default function EditorialTemplate(props: TemplateProps) {
 
                         {others.length ? (
                           <div className="flex flex-col">
-                            {others.map((item, i) => (
+                            {others.map((item) => (
                               <a
                                 key={item.id}
                                 href={item.url}
@@ -242,24 +237,15 @@ export default function EditorialTemplate(props: TemplateProps) {
                               >
                                 <Rule color={foreground} strength={0.16} />
                                 <div className="mt-4 flex items-baseline gap-4">
-                                  <span
-                                    className="text-[10px] tracking-[0.2em]"
-                                    style={{ color: accent }}
-                                  >
-                                    {pad(i + 1)}
+                                  <span className="text-xs opacity-50">
+                                    {item.type.charAt(0) + item.type.slice(1).toLowerCase()}
                                   </span>
-                                  <span className="text-[10px] uppercase tracking-[0.24em] opacity-45">
-                                    {item.type}
-                                  </span>
-                                  <span className="flex-1 text-base leading-snug transition group-hover:opacity-60">
+                                  <span className="flex-1 text-base leading-snug underline-offset-4 group-hover:underline">
                                     {item.title ?? item.url}
-                                  </span>
-                                  <span className="text-xs opacity-40 transition group-hover:opacity-100">
-                                    ↗
                                   </span>
                                 </div>
                                 {item.description ? (
-                                  <p className="mt-1.5 pl-8 text-sm leading-relaxed opacity-55">
+                                  <p className="mt-1.5 text-sm leading-relaxed opacity-55">
                                     {item.description}
                                   </p>
                                 ) : null}
@@ -295,7 +281,7 @@ export default function EditorialTemplate(props: TemplateProps) {
                           </div>
                         ) : (
                           <p className="text-sm italic opacity-50">
-                            Numbers arrive with your videos.
+                            Add metrics in the editor, or import TikTok videos.
                           </p>
                         )}
                         {section.body ? (
@@ -307,23 +293,22 @@ export default function EditorialTemplate(props: TemplateProps) {
                     ) : null}
 
                     {section.type === "testimonials" ? (
-                      <div className="flex gap-5">
-                        <span
-                          aria-hidden
-                          className="select-none text-5xl leading-[0.7]"
-                          style={{ color: accent, fontFamily: DISPLAY }}
+                      <blockquote
+                        className="border-l-2 pl-6"
+                        style={{ borderColor: accent }}
+                      >
+                        <p
+                          className="whitespace-pre-line text-lg italic leading-[1.7] opacity-85"
+                          style={{ fontFamily: DISPLAY }}
                         >
-                          “
-                        </span>
-                        <p className="whitespace-pre-line text-lg leading-[1.7] opacity-85">
                           {section.body}
                         </p>
-                      </div>
+                      </blockquote>
                     ) : null}
 
                     {section.type === "contact" ? (
                       <div
-                        className="border-l pl-6"
+                        className="border-l-2 pl-6"
                         style={{ borderColor: foreground }}
                       >
                         <p className="whitespace-pre-line text-lg leading-[1.7] opacity-85">
@@ -362,19 +347,21 @@ export default function EditorialTemplate(props: TemplateProps) {
           <Rule color={foreground} strength={0.4} />
           <div className="mt-8 flex flex-col gap-8 @2xl:flex-row @2xl:items-end @2xl:justify-between">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] opacity-55">
-                Let&apos;s work together
-              </p>
               <p
-                className="mt-3 text-3xl tracking-[-0.02em] @2xl:text-4xl"
+                className="text-3xl tracking-[-0.02em] @2xl:text-4xl"
                 style={{ fontFamily: DISPLAY }}
               >
                 {creator.name}
               </p>
-              {handle ? (
-                <p className="mt-2 text-[10px] uppercase tracking-[0.3em] opacity-55">
-                  {handle}
-                </p>
+              {contactLink ? (
+                <a
+                  href={contactLink.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-block text-sm underline underline-offset-4 opacity-70 hover:opacity-100"
+                >
+                  {contactLink.handle}
+                </a>
               ) : null}
             </div>
             <MadeWith className="opacity-50 @2xl:mb-1" />

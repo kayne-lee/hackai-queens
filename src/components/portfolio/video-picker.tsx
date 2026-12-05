@@ -4,11 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 
 import { UgcVideoTile } from "~/components/creator/ugc-video";
 import { Badge } from "~/components/ui/badge";
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass, labelClass } from "~/components/ui/field";
 import {
   sortNewestFirst,
   type RecommendBusiness,
   type RecommendItem,
 } from "~/lib/portfolio-recommend";
+import { cn } from "~/lib/utils";
 
 export type PickerItem = RecommendItem;
 export type PickerBusiness = RecommendBusiness;
@@ -72,14 +75,14 @@ export function VideoPicker({
   return (
     <div className="flex flex-col gap-3">
       {businesses && onBusinessChange ? (
-        <label className="text-ink flex flex-col gap-1 text-xs font-black tracking-wide uppercase">
+        <label className={labelClass}>
           What business is this for?
           <select
-            className="border-ink text-ink shadow-brutal-sm focus:border-cool-sky-400 focus:ring-cool-sky-400/40 w-full rounded-xl border-2 bg-white px-3 py-2 text-sm font-medium outline-none focus:ring-2"
+            className={fieldClass}
             value={businessId ?? ""}
             onChange={(event) => onBusinessChange(event.target.value || null)}
           >
-            <option value="">None — most popular videos</option>
+            <option value="">No business (most popular videos)</option>
             {businesses.map((business) => (
               <option key={business.id} value={business.id}>
                 {business.name}
@@ -96,7 +99,7 @@ export function VideoPicker({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={searchPlaceholder}
-          className="border-ink text-ink shadow-brutal-sm placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-cool-sky-400/40 min-w-0 flex-1 rounded-xl border-2 bg-white px-3 py-2 text-sm font-medium outline-none focus:ring-2"
+          className={cn(fieldClass, "w-auto min-w-0 flex-1")}
         />
         <span className="text-cool-sky-300 text-xs font-bold">
           {selectedIds.length} picked
@@ -105,12 +108,13 @@ export function VideoPicker({
       </div>
 
       {recommendedIds.length ? (
-        <p className="text-ink text-xs font-bold">
-          <span className="bg-royal-gold-500 mr-1.5 rounded px-1.5 py-0.5 text-[10px] tracking-wide uppercase">
+        <p className="text-xs font-bold text-ink">
+          <span className="mr-1.5 rounded-md border-2 border-ink bg-royal-gold-500 px-1.5 py-0.5 text-xs">
             Recommended
           </span>
-          Pre-selected from {businessId ? "this business" : "your most popular"}{" "}
-          — change anything.
+          {businessId
+            ? "Pre-selected to match this business."
+            : "Pre-selected from your most popular videos."}
         </p>
       ) : null}
 
@@ -121,7 +125,7 @@ export function VideoPicker({
               {recommended.has(item.id) ? (
                 <span className="absolute -top-1.5 -left-1.5 z-10">
                   <Badge tone="gold" className="px-1.5 py-0.5 text-[10px]">
-                    ★
+                    Top
                   </Badge>
                 </span>
               ) : null}
@@ -143,20 +147,21 @@ export function VideoPicker({
             </div>
           ))}
           {filtered.length > visible ? (
-            <button
+            <BrutalButton
               type="button"
+              variant="ghost"
               onClick={() => setVisible((count) => count + 12)}
-              className="border-ink text-ink shadow-brutal-sm hover:bg-cool-sky-900 col-span-full rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="col-span-full"
             >
-              View more ({filtered.length - visible} left)
-            </button>
+              Show More Videos ({filtered.length - visible} left)
+            </BrutalButton>
           ) : null}
         </div>
       ) : (
         <p className="text-cool-sky-300 text-sm font-medium">
           {videos.length
             ? "No videos match that search."
-            : "No videos yet — import your TikTok videos first."}
+            : "No videos yet. Import your TikTok videos from your profile."}
         </p>
       )}
     </div>

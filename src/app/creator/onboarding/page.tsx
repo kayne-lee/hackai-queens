@@ -22,9 +22,8 @@ export default async function CreatorOnboardingPage() {
   if (profile?.handleTiktok && profile?.brandPlan) redirect("/creator");
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12">
+    <main className="mx-auto max-w-3xl px-4 py-12">
       <SectionHeading
-        eyebrow="Creator onboarding"
         title="Let's build your circle"
         subtitle="Drop your TikTok handle. We'll read your bio, import your videos, and help you pick the community you want to grow in."
         action={
