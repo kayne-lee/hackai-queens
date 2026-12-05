@@ -191,6 +191,7 @@ async function seedScrapedCreator(
 
   const user = await db.user.create({
     data: {
+      id: seedUserId("naveini"),
       username: "naveini",
       passwordHash,
       name,
@@ -272,6 +273,14 @@ async function seedScrapedCreator(
   return user;
 }
 
+/**
+ * Stable ids for seeded demo users. Sessions are JWTs holding the user id, so
+ * random ids would sign everyone out on every re-seed or shared-DB swap.
+ */
+function seedUserId(username: string): string {
+  return `seed-user-${username}`;
+}
+
 async function main() {
   // Scrape first (before clearing) so a slow/failed scrape still lets us seed.
   const tiktok = await scrapeProfiles();
@@ -331,6 +340,7 @@ async function main() {
 
     await db.user.create({
       data: {
+        id: seedUserId(creator.username),
         username: creator.username,
         passwordHash,
         name: creator.name,
