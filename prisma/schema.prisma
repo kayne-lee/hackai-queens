@@ -89,6 +89,8 @@ model CreatorProfile {
   avgViews      Int?
   introAudioUrl String?
   brandPlan     String? // "Personal Brand Plan" — direction the creator is heading
+  brandPlanAgentName         String? // persona name of the brand-plan coach
+  brandPlanAgentInstructions String? // custom system instructions for the coach
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

@@ -352,7 +352,11 @@ export function CreatorProfileEditor() {
 
       <GlassCard brutal className="p-6">
         <h2 className="text-ink text-lg font-black">Personal Brand Plan</h2>
-        <BrandPlanChat initialPlan={data?.brandPlan ?? ""} />
+        <BrandPlanChat
+          initialPlan={data?.brandPlan ?? ""}
+          initialAgentName={data?.brandPlanAgentName ?? ""}
+          initialInstructions={data?.brandPlanAgentInstructions ?? ""}
+        />
       </GlassCard>
     </div>
   );

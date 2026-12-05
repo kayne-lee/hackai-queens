@@ -119,8 +119,10 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
 - `CreatorProfile.brandPlan` (nullable text) holds the creator's "Personal Brand
-  Plan", shown on the public portfolio. Migration
-  `20261205161304_creator_brand_plan`.
+  Plan", shown on the public portfolio. `brandPlanAgentName` /
+  `brandPlanAgentInstructions` configure the coach agent (display name + custom
+  system instructions). Migrations `20261205161304_creator_brand_plan` and
+  `20261205161842_brand_plan_agent`.
 - `Job.progress` is a nullable JSON string holding live progress steps
   (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
   updatedAt?: number }`). Parse only via `parseJobProgress()` from
@@ -260,8 +262,10 @@ Key mutations:
   `addPortfolioItem` (supports `thumbnailUrl`), `importPortfolioItems`
   (bulk-import scraped TikTok videos, dedupes by URL), `removePortfolioItem`,
   `previewSocial` (live **TikTok** scrape only), `addConnection`,
-  `updateBrandPlan` / `brandPlanChat` / `generateBrandPlan` (Personal Brand
-  Plan: coach chat + LLM summary saved to `CreatorProfile.brandPlan`).
+  `updateBrandPlan` / `brandPlanChat` / `generateBrandPlan` / `editBrandPlan`
+  / `updateBrandPlanAgent` (Personal Brand Plan: a **named** coach with
+  **editable instructions**; chat, generate, revise, and save to
+  `CreatorProfile.brandPlan`).
   Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
   login) and auto-imports the latest videos as portfolio items. Instagram is
   still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
@@ -477,6 +481,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   "Personal Brand Plan" section: `CreatorProfile.brandPlan` +
   `brandPlanChat` / `generateBrandPlan` (LLM coach + summary) and
   `updateBrandPlan`, rendered on the public portfolio.
+- 2026-12-05 — Personal Brand Plan coach is now **named and configurable**:
+  `CreatorProfile.brandPlanAgentName` / `brandPlanAgentInstructions` (migration
+  `20261205161842_brand_plan_agent`), `updateBrandPlanAgent`, and
+  `editBrandPlan` (revise an existing plan from an instruction). The UI has an
+  agent-settings panel (name + instructions) and a "Revise" box.
 
 ## 20. Open TODOs / next steps
 

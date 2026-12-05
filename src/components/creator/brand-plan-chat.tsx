@@ -13,21 +13,39 @@ import { api } from "~/trpc/react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-const OPENING =
-  "Hey! I'm your brand strategist. What kind of content do you love making, and which brands would you dream of working with?";
-
-export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
+export function BrandPlanChat({
+  initialPlan,
+  initialAgentName,
+  initialInstructions,
+}: {
+  initialPlan: string;
+  initialAgentName: string;
+  initialInstructions: string;
+}) {
   const utils = api.useUtils();
   const chat = api.creator.brandPlanChat.useMutation();
   const generate = api.creator.generateBrandPlan.useMutation();
+  const edit = api.creator.editBrandPlan.useMutation();
   const save = api.creator.updateBrandPlan.useMutation();
+  const saveAgent = api.creator.updateBrandPlanAgent.useMutation();
+
+  const [agentName, setAgentName] = useState(initialAgentName || "Nova");
+  const [instructions, setInstructions] = useState(initialInstructions);
+  const [showSettings, setShowSettings] = useState(false);
+  const [agentSaved, setAgentSaved] = useState(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", content: OPENING },
+    {
+      role: "assistant",
+      content: `Hey! I'm ${
+        initialAgentName || "Nova"
+      }. What kind of content do you love making, and which brands would you dream of working with?`,
+    },
   ]);
   const [input, setInput] = useState("");
   const [plan, setPlan] = useState(initialPlan);
   const [saved, setSaved] = useState(false);
+  const [editInstruction, setEditInstruction] = useState("");
 
   async function send() {
     const text = input.trim();
@@ -37,7 +55,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
     setInput("");
     setSaved(false);
     try {
-      const res = await chat.mutateAsync({ messages: next });
+      const res = await chat.mutateAsync({ messages: next, currentPlan: plan });
       setMessages([...next, { role: "assistant", content: res.reply }]);
     } catch {
       setMessages([
@@ -56,18 +74,97 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
     }
   }
 
+  async function revisePlan() {
+    const instruction = editInstruction.trim();
+    if (!instruction || !plan.trim() || edit.isPending) return;
+    try {
+      const res = await edit.mutateAsync({ currentPlan: plan, instruction });
+      if (res.plan) {
+        setPlan(res.plan);
+        setEditInstruction("");
+        setSaved(false);
+        await utils.creator.getProfile.invalidate();
+      }
+    } catch {
+      // keep the current plan on failure
+    }
+  }
+
   async function savePlan() {
     await save.mutateAsync({ plan });
     setSaved(true);
     await utils.creator.getProfile.invalidate();
   }
 
+  async function saveSettings() {
+    await saveAgent.mutateAsync({ name: agentName, instructions });
+    setAgentSaved(true);
+    await utils.creator.getProfile.invalidate();
+  }
+
   return (
     <div className="mt-4 flex flex-col gap-4">
-      <p className={hintClass}>
-        Chat with the strategist to get clear on where you&apos;re heading, then
-        generate a plan and save it to your portfolio.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className={hintClass}>
+          Chat with <span className="text-ink font-bold">{agentName}</span> to
+          shape your direction, then generate or revise your plan.
+        </p>
+        <BrutalButton
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setShowSettings((value) => !value)}
+        >
+          {showSettings ? "Hide agent settings" : "Agent settings"}
+        </BrutalButton>
+      </div>
+
+      {showSettings ? (
+        <div className="rounded-chunky border-2 border-ink bg-white/70 p-4">
+          <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+            <label className={labelClass}>
+              Agent name
+              <input
+                className={fieldClass}
+                placeholder="Nova"
+                value={agentName}
+                onChange={(event) => {
+                  setAgentName(event.target.value);
+                  setAgentSaved(false);
+                }}
+              />
+            </label>
+            <label className={labelClass}>
+              Instructions (how {agentName || "the agent"} should behave)
+              <textarea
+                className={textareaClass}
+                placeholder="e.g. Be blunt and concise. Focus on paid UGC for local food brands. Push me toward higher-ticket deals."
+                value={instructions}
+                onChange={(event) => {
+                  setInstructions(event.target.value);
+                  setAgentSaved(false);
+                }}
+              />
+            </label>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <BrutalButton
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => void saveSettings()}
+              disabled={saveAgent.isPending}
+            >
+              {saveAgent.isPending ? "Saving…" : "Save agent"}
+            </BrutalButton>
+            {agentSaved ? (
+              <span className="text-sm font-medium text-cool-sky-300">
+                Agent updated.
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <div className="rounded-chunky flex max-h-80 flex-col gap-2 overflow-y-auto border-2 border-ink bg-white/70 p-3">
         {messages.map((message, index) => (
@@ -98,7 +195,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
       >
         <input
           className={fieldClass}
-          placeholder="Tell the strategist…"
+          placeholder={`Message ${agentName || "the strategist"}…`}
           value={input}
           onChange={(event) => setInput(event.target.value)}
           disabled={chat.isPending}
@@ -135,6 +232,30 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
           }}
         />
       </label>
+
+      <div className="rounded-chunky border-2 border-ink bg-white/70 p-3">
+        <label className={labelClass}>
+          Ask {agentName || "the agent"} to edit your plan
+          <div className="mt-1 flex gap-2">
+            <input
+              className={fieldClass}
+              placeholder="e.g. make it punchier and add a goal about landing a coffee brand"
+              value={editInstruction}
+              onChange={(event) => setEditInstruction(event.target.value)}
+              disabled={edit.isPending || !plan.trim()}
+            />
+            <BrutalButton
+              type="button"
+              variant="primary"
+              onClick={() => void revisePlan()}
+              disabled={!editInstruction.trim() || !plan.trim() || edit.isPending}
+            >
+              {edit.isPending ? "Revising…" : "Revise"}
+            </BrutalButton>
+          </div>
+        </label>
+      </div>
+
       <div className="flex items-center gap-2">
         <BrutalButton
           type="button"
