@@ -7,13 +7,14 @@ import type {
   ReactNode,
 } from "react";
 
+import { BusyDots } from "~/components/ui/loaders";
 import { cn } from "~/lib/utils";
 
 export type BrutalButtonVariant = "primary" | "accent" | "danger" | "ghost";
 export type BrutalButtonSize = "sm" | "md" | "lg";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-chunky border-2 border-ink font-bold tracking-tight transition-[transform,box-shadow,background-color,color] duration-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:pointer-events-none disabled:translate-x-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none";
+  "inline-flex items-center justify-center gap-2 rounded-chunky border-2 border-ink font-bold tracking-tight transition-[transform,box-shadow,background-color,color] duration-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:pointer-events-none disabled:translate-x-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none aria-busy:translate-x-[2px]! aria-busy:translate-y-[2px]! aria-busy:opacity-100!";
 
 const VARIANTS: Record<BrutalButtonVariant, string> = {
   primary: "bg-cool-sky-500 text-ink shadow-brutal hover:bg-cool-sky-400",
@@ -32,6 +33,8 @@ type SharedProps = {
   variant?: BrutalButtonVariant;
   size?: BrutalButtonSize;
   fullWidth?: boolean;
+  /** Work in progress: disables the button and shows hopping busy dots. */
+  busy?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -58,15 +61,26 @@ export function BrutalButton(props: BrutalButtonProps) {
     variant = "primary",
     size = "md",
     fullWidth = false,
+    busy = false,
     className,
     children,
   } = props;
+
+  const content = busy ? (
+    <>
+      {children}
+      <BusyDots />
+    </>
+  ) : (
+    children
+  );
 
   const classes = cn(
     BASE,
     VARIANTS[variant],
     SIZES[size],
     fullWidth && "w-full",
+    busy && "pointer-events-none",
     className,
   );
 
@@ -76,14 +90,20 @@ export function BrutalButton(props: BrutalButtonProps) {
       variant: _variant,
       size: _size,
       fullWidth: _fullWidth,
+      busy: _busy,
       className: _className,
       children: _children,
       ...rest
     } = props as BrutalButtonAsLink;
 
     return (
-      <Link href={href} className={classes} {...rest}>
-        {children}
+      <Link
+        href={href}
+        className={classes}
+        aria-busy={busy || undefined}
+        {...rest}
+      >
+        {content}
       </Link>
     );
   }
@@ -92,14 +112,21 @@ export function BrutalButton(props: BrutalButtonProps) {
     variant: _variant,
     size: _size,
     fullWidth: _fullWidth,
+    busy: _busy,
     className: _className,
     children: _children,
+    disabled,
     ...rest
   } = props as BrutalButtonAsButton;
 
   return (
-    <button className={classes} {...rest}>
-      {children}
+    <button
+      className={classes}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      {...rest}
+    >
+      {content}
     </button>
   );
 }
