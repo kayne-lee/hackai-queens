@@ -336,6 +336,31 @@ Key mutations:
   the final frame, so reduced motion just disables animations. Tailwind v4
   `rotate-*` uses the `rotate` property, so it composes with keyframe
   `transform`s; the blob's rotation lives on the inner div anyway.
+- **Landing scroll motion** (Stan-style, in our brutalist skin) lives in
+  `src/components/landing/`: `motion.tsx` (`LandingMotion`, mounted once in
+  `page.tsx`) is the only JS. It one-shot reveals `[data-reveal]` (variants
+  `stamp`, `stamp-r`, `pop`, `bubble`; stagger via inline `--reveal-delay`)
+  and writes a live `--p` on `[data-progress]` (`scroll` = viewports from the
+  top for hero parallax, `view` = 0→1 through the viewport for the portfolio
+  fan, `pin` = 0→1 along a sticky track + `data-step` for scene switching).
+  Sections: `hero-stage` ("TikTok in, portfolio out": phone playing a TikTok
+  → marching arrow through the mark → portfolio link card, plus stickers),
+  `circle-flow` (mutuals orbit the creator; hot mutuals unlock intro tickets),
+  `pinned-steps` (300vh sticky split: step rail + phone screen swaps, md+
+  only), `portfolio-deck` (two rows of portfolio link cards sliding opposite
+  ways), `coach-demo` (Nova chat). Compositions deliberately differ from
+  stan.store (concepts borrowed, layouts not). Device + screens are in
+  `phone.tsx`; the device is a stylized ink slab on purpose (photoreal phones
+  clash with the neobrutalist theme). **Real TikTok media**: screens use the
+  demo creator @naveini's covers/avatar from `tiktok-media.json` +
+  `public/landing/tiktok/` (committed), refreshed with
+  `bun scripts/landing-media.ts [handle]` (needs `SCRAPECREATORS_API_KEY`;
+  resizes with `magick` or macOS `sips`). An empty manifest falls back to
+  palette gradient tiles. CSS is "Landing motion" in globals.css; anything
+  hidden/offset is gated on `html.cc-motion-on`, which is never set without
+  JS or with reduced motion, so the static page is always complete. Reveals
+  use the individual `translate`/`rotate`/`scale` properties and parallax
+  uses `transform`, so neither clobbers Tailwind's `translate-*`/`rotate-*`.
 - **Every page sets a title** (`export const metadata = { title }`, rendered
   as "%s · Creator Circle"). Client-component pages (sign-in/up) set it in a
   tiny route `layout.tsx`; `/p/[slug]` uses `generateMetadata` (cached lookup).
@@ -407,6 +432,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm typecheck` | the gate |
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
 | `pnpm db:reset` | migrate reset + seed |
+| `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
 | `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
@@ -562,6 +588,16 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   (+ portfolio `generateMetadata`), branded 404/error pages, shared
   `ui/field.ts` form styles, palette snow/chunky panels, stale Instagram
   import copy removed from intros.
+- 2026-12-05 — Landing page scroll motion modelled on stan.store's patterns:
+  hero phone + floating cards (idle bob, layered parallax), "circle → warm
+  intros" conveyor/spark diagram, sticky 3-step "How it works" scrollytelling
+  with phone screen swaps, scroll-swung portfolio fan, Nova coach chat demo,
+  and scroll reveals on cards/FAQ/CTA (`src/components/landing/`). Reduced
+  motion and no-JS get the full static page.
+- 2026-12-05 — Landing v2: moved compositions away from stan.store (TikTok →
+  portfolio hero, orbit of mutuals, split pinned steps, sliding portfolio
+  deck, chat on the left) and switched screens to real TikTok media via
+  `scripts/landing-media.ts` → `public/landing/tiktok/` + `tiktok-media.json`.
 
 ## 20. Open TODOs / next steps
 
