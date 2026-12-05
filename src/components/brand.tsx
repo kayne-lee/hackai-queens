@@ -8,10 +8,9 @@ import { cn } from "~/lib/utils";
  */
 export const BRAND = {
   name: "Creator Circle",
-  tagline: "Turn your circle into brand deals.",
-  promise: "Warm intros beat cold outreach",
+  tagline: "Warm intros to local brands for UGC creators",
   description:
-    "Creator Circle turns your mutuals into warm intros to local brands and builds a portfolio for every pitch. Brands drop a handle and get matched with local creators who fit.",
+    "Creator Circle finds local brands that hire UGC creators, shows which of your mutuals can introduce you, and builds a portfolio for each pitch.",
 } as const;
 
 type MarkVariant = "color" | "flat" | "ink" | "white" | "dark";

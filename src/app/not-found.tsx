@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { BrandMessage } from "~/components/brand-message";
+import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -8,15 +9,15 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <BrandMessage
-      eyebrow="404"
-      title="This one's outside the circle."
+      meta={<Badge tone="snow">404</Badge>}
+      title="Page not found"
       actions={
         <>
           <BrutalButton href="/" variant="primary">
             Back Home
           </BrutalButton>
           <BrutalButton href="/dashboard" variant="ghost">
-            Go to My Dashboard
+            Go to Dashboard
           </BrutalButton>
         </>
       }

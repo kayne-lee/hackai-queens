@@ -16,10 +16,10 @@ export async function SiteHeader() {
           <Link
             href="/"
             aria-label={`${BRAND.name} home`}
-            className="group flex items-center"
+            className="focus-visible:outline-ink flex min-h-11 items-center rounded-md focus-visible:outline-3 focus-visible:outline-offset-2"
           >
             {/* Exact kit lockup from sm up; mark only on narrow screens. */}
-            <BrandMark className="h-8 w-8 transition-transform duration-200 group-hover:-rotate-12 sm:hidden" />
+            <BrandMark className="h-8 w-8 sm:hidden" />
             <BrandLockup className="hidden h-8 sm:block" />
           </Link>
 
@@ -29,11 +29,7 @@ export async function SiteHeader() {
                 <span className="text-cool-sky-200 hidden sm:inline">
                   {session.user.name ?? session.user.username}
                 </span>
-                <BrutalButton
-                  href="/creator"
-                  variant="ghost"
-                  size="sm"
-                >
+                <BrutalButton href="/creator" variant="ghost" size="sm">
                   Dashboard
                 </BrutalButton>
                 <SignOutButton />
@@ -44,7 +40,7 @@ export async function SiteHeader() {
                   Sign In
                 </BrutalButton>
                 <BrutalButton href="/sign-up" variant="primary" size="sm">
-                  Get Started
+                  Create Account
                 </BrutalButton>
               </>
             )}
