@@ -216,6 +216,99 @@ export async function runAgentPromptStream(
   return run();
 }
 
+export type RunAgentTextStreamOptions = {
+  /** Called for each incremental text delta (and the accumulated text so far). */
+  onDelta?: (delta: string, text: string) => void;
+  timeoutMs?: number;
+};
+
+type WireEvent = {
+  type?: string;
+  data?: { sessionID?: string; delta?: string; text?: string };
+};
+
+/**
+ * Token-streaming variant of {@link runAgentPrompt}.
+ *
+ * Subscribes to the host's global `events` stream and forwards
+ * `session.text.delta` events for this session. This is the correct streaming
+ * API: `sessions.log({ follow: true })` only carries **durable** events (it
+ * emits `log.synced` and never the ephemeral text deltas). Returns the full
+ * assistant text so callers can still parse it.
+ */
+export async function runAgentPromptTextStream(
+  prompt: string,
+  options: RunAgentTextStreamOptions = {},
+): Promise<string> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const host = await getOpenCodeHost();
+  const session = await host.sessions.create({
+    title: "Brand plan chat",
+    location: { directory: WORKSPACE },
+  });
+  const sessionID = session.id;
+
+  const events = host.events.subscribe() as unknown as AsyncIterable<WireEvent>;
+  const iterator = events[Symbol.asyncIterator]();
+  let text = "";
+  let stopped = false;
+
+  const consume = (async () => {
+    try {
+      while (!stopped) {
+        const { value, done } = await iterator.next();
+        if (done) break;
+        if (value?.data?.sessionID !== sessionID) continue;
+        if (
+          value.type === "session.text.delta" &&
+          typeof value.data?.delta === "string"
+        ) {
+          text += value.data.delta;
+          options.onDelta?.(value.data.delta, text);
+        } else if (
+          value.type === "session.text.ended" &&
+          typeof value.data?.text === "string" &&
+          !text
+        ) {
+          // Provider didn't emit deltas — fall back to the final text.
+          text = value.data.text;
+          options.onDelta?.(text, text);
+        }
+      }
+    } catch {
+      // The event stream closed; the final text is read from the session below.
+    }
+  })();
+
+  try {
+    await host.sessions.prompt({ sessionID, text: prompt });
+    try {
+      await withTimeout(host.sessions.wait({ sessionID }), timeoutMs);
+    } catch {
+      // Timed out — return whatever streamed so far.
+    }
+  } finally {
+    stopped = true;
+    try {
+      await iterator.return?.();
+    } catch {
+      // best-effort
+    }
+    await Promise.race([consume.catch(() => undefined), sleep(50)]);
+  }
+
+  if (!text) {
+    try {
+      const messages = await host.sessions.context({ sessionID });
+      text = assistantText(messages);
+    } catch {
+      // ignore
+    }
+  }
+
+  return text.trim();
+}
+
 function assistantText(
   messages: Awaited<ReturnType<OpenCodeHost["sessions"]["context"]>>,
 ): string {

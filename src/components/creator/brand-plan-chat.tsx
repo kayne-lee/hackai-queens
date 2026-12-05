@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 
-import {
-  fieldClass,
-  hintClass,
-} from "~/components/onboarding/wizard";
+import { fieldClass, hintClass } from "~/components/onboarding/wizard";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { api } from "~/trpc/react";
 
@@ -24,6 +21,16 @@ function extractPlan(text: string): { reply: string; plan: string | null } {
   return { reply, plan: plan || null };
 }
 
+/** While streaming, hide everything from an opening <plan> onward. */
+function visibleWhileStreaming(text: string): string {
+  return text.replace(/<plan>[\s\S]*$/i, "").trim();
+}
+
+const ASSISTANT_BUBBLE =
+  "max-w-[85%] self-start whitespace-pre-line rounded-2xl border border-ink/20 bg-cool-sky-900 px-3 py-2 text-sm text-ink";
+const USER_BUBBLE =
+  "max-w-[85%] self-end whitespace-pre-line rounded-2xl bg-cool-sky-500 px-3 py-2 text-sm font-medium text-ink";
+
 export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
   const utils = api.useUtils();
   const chat = api.creator.brandPlanChat.useMutation();
@@ -40,28 +47,81 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
   const [plan, setPlan] = useState(initialPlan);
   const [proposed, setProposed] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [streamFull, setStreamFull] = useState("");
 
   async function send() {
     const text = input.trim();
-    if (!text || chat.isPending) return;
+    if (!text || sending) return;
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
+    setProposed(null);
     setSaved(false);
+    setSending(true);
+    setStreamFull("");
+
+    let full = "";
     try {
-      const res = await chat.mutateAsync({ messages: next, currentPlan: plan });
-      const { reply, plan: proposal } = extractPlan(res.reply);
-      setMessages([
-        ...next,
-        { role: "assistant", content: reply || "…" },
-      ]);
-      if (proposal) setProposed(proposal);
+      const response = await fetch("/api/brand-plan/stream", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages: next, currentPlan: plan }),
+      });
+      if (!response.ok || !response.body) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let newline = buffer.indexOf("\n");
+        while (newline >= 0) {
+          const line = buffer.slice(0, newline).trim();
+          buffer = buffer.slice(newline + 1);
+          newline = buffer.indexOf("\n");
+          if (!line) continue;
+          try {
+            const event = JSON.parse(line) as { text?: string };
+            if (typeof event.text === "string") {
+              full = event.text;
+              setStreamFull(full);
+            }
+          } catch {
+            // ignore malformed partial line
+          }
+        }
+      }
+
+      if (!full.trim()) {
+        const fallback = await chat.mutateAsync({
+          messages: next,
+          currentPlan: plan,
+        });
+        full = fallback.reply;
+      }
     } catch {
-      setMessages([
-        ...next,
-        { role: "assistant", content: "Something went wrong — try that again." },
-      ]);
+      // Streaming failed — fall back to the non-streaming mutation.
+      try {
+        const fallback = await chat.mutateAsync({
+          messages: next,
+          currentPlan: plan,
+        });
+        full = fallback.reply;
+      } catch {
+        full = "Something went wrong — try that again.";
+      }
     }
+
+    const { reply, plan: proposal } = extractPlan(full);
+    setMessages([...next, { role: "assistant", content: reply || "…" }]);
+    if (proposal) setProposed(proposal);
+    setSending(false);
+    setStreamFull("");
   }
 
   async function approve() {
@@ -73,6 +133,8 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
     await utils.creator.getProfile.invalidate();
   }
 
+  const streaming = visibleWhileStreaming(streamFull);
+
   return (
     <div className="mt-4 flex flex-col gap-4">
       <p className={hintClass}>
@@ -80,22 +142,20 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
         propose a plan — approve it and it&apos;s saved to your portfolio.
       </p>
 
-      <div className="rounded-chunky flex max-h-[26rem] flex-col gap-3 overflow-y-auto border-2 border-ink bg-white/70 p-3">
+      <div className="rounded-chunky flex max-h-[26rem] flex-col gap-3 overflow-y-auto border-2 border-ink bg-white p-3">
         {messages.map((message, index) => (
           <div
             key={index}
             className={
-              message.role === "user"
-                ? "rounded-2xl bg-cool-sky-500 px-3 py-2 text-sm font-medium self-end text-ink"
-                : "rounded-2xl bg-bright-snow px-3 py-2 text-sm self-start text-cool-sky-100"
+              message.role === "user" ? USER_BUBBLE : ASSISTANT_BUBBLE
             }
           >
             {message.content}
           </div>
         ))}
-        {chat.isPending ? (
-          <div className="rounded-2xl bg-bright-snow px-3 py-2 text-sm self-start text-cool-sky-300">
-            …
+        {sending ? (
+          <div className={ASSISTANT_BUBBLE}>
+            {streaming || <span className="animate-pulse">▍</span>}
           </div>
         ) : null}
       </div>
@@ -141,19 +201,19 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
           placeholder="Message Nova…"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          disabled={chat.isPending}
+          disabled={sending}
         />
         <BrutalButton
           type="submit"
           variant="primary"
-          disabled={!input.trim() || chat.isPending}
+          disabled={!input.trim() || sending}
         >
-          {chat.isPending ? "…" : "Send"}
+          {sending ? "…" : "Send"}
         </BrutalButton>
       </form>
 
       {plan ? (
-        <div className="rounded-chunky border-2 border-ink bg-white/70 p-4">
+        <div className="rounded-chunky border-2 border-ink bg-white p-4">
           <p className="text-cool-sky-300 text-[0.7rem] font-black uppercase tracking-[0.16em]">
             Your saved plan
           </p>

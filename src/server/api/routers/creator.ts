@@ -2,41 +2,13 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { parseStringArray, stringifyJson } from "~/lib/json";
+import {
+  buildBrandPlanPrompt,
+  chatMessageSchema,
+} from "~/server/agents/brand-plan";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { runAgentPrompt } from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
-
-const chatMessage = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(4000),
-});
-
-function transcript(messages: { role: string; content: string }[]): string {
-  return messages
-    .map((m) => `${m.role === "user" ? "Creator" : "Strategist"}: ${m.content}`)
-    .join("\n");
-}
-
-// Developer-authored persona for the Personal Brand Plan coach. This lives in
-// code on purpose: creators never see or edit these instructions.
-const BRAND_PLAN_AGENT = {
-  name: "Nova",
-  instructions: `You are Nova, a warm but decisive brand strategist for a UGC creator. You help them define a "Personal Brand Plan": the niche/direction they're heading, the kinds of brands they want to work with, their content style, their audience, and their goals.
-
-How you work:
-- This is one continuous conversation. Be curious first: ask ONE focused question at a time and react to what they say.
-- Keep each reply short (2-4 sentences). No markdown headings, bold, or bullet lists.
-- Never invent facts about the creator; use what they tell you and the profile context.
-
-When you have enough to write a solid plan, OR when the creator asks you to change/edit their current plan:
-- Write the COMPLETE plan in the creator's own first-person voice (4-6 sentences).
-- Wrap ONLY the plan in <plan> and </plan> tags, e.g. "<plan>I make ...</plan>". Never put anything else inside the tags.
-- After the closing tag, ask them to approve it (e.g. "Does this feel right? Approve it and I'll save it to your portfolio.").
-- Never claim the plan is already saved — the app saves it when they approve.
-- If they want changes after you proposed, propose a new <plan>...</plan> with the revisions.
-
-If you don't have enough yet, do NOT propose a plan — just keep the conversation going.`,
-} as const;
 
 const portfolioInput = z.object({
   type: z.enum(["VIDEO", "IMAGE", "PDF", "LINK"]),
@@ -246,7 +218,7 @@ export const creatorRouter = createTRPCRouter({
   brandPlanChat: protectedProcedure
     .input(
       z.object({
-        messages: z.array(chatMessage).min(1).max(40),
+        messages: z.array(chatMessageSchema).min(1).max(40),
         currentPlan: z.string().max(4000).optional(),
       }),
     )
@@ -262,18 +234,15 @@ export const creatorRouter = createTRPCRouter({
           avgViews: true,
         },
       });
-      const niche = profile ? parseStringArray(profile.niche).join(", ") : "";
-      const currentPlan = input.currentPlan?.trim();
-      const prompt = `${BRAND_PLAN_AGENT.instructions}
-
-You are ${BRAND_PLAN_AGENT.name}. Speak in first person as ${BRAND_PLAN_AGENT.name}.
-Creator context: name=${profile?.name ?? "unknown"}; niche=${niche || "unknown"}; bio=${profile?.bio ?? "n/a"}; followers=${profile?.followerCount ?? "n/a"}; avg views=${profile?.avgViews ?? "n/a"}.
-${currentPlan ? `The creator's saved plan is:\n"""${currentPlan}"""` : "The creator has no saved plan yet."}
-
-Conversation so far:
-${transcript(input.messages)}
-
-Reply now as ${BRAND_PLAN_AGENT.name}. Do not repeat the transcript.`;
+      const prompt = buildBrandPlanPrompt({
+        name: profile?.name ?? null,
+        niche: profile ? parseStringArray(profile.niche).join(", ") : "",
+        bio: profile?.bio ?? null,
+        followerCount: profile?.followerCount ?? null,
+        avgViews: profile?.avgViews ?? null,
+        currentPlan: input.currentPlan,
+        messages: input.messages,
+      });
       try {
         const reply = await runAgentPrompt(prompt, 60_000);
         return {

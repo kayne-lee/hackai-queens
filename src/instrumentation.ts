@@ -8,6 +8,10 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (process.env.NEXT_PHASE === "phase-production-build") return;
 
+  // Load the developer-authored brand-plan agent instructions (`brand-plan.md`)
+  // once at boot. Editing that file requires a dev-server restart.
+  await import("./server/agents/brand-plan");
+
   const { startJobWorker } = await import("./server/jobs/worker");
   startJobWorker();
 }

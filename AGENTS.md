@@ -67,6 +67,7 @@ src/
     api/routers/       # tRPC: auth, creator, business, portfolio, connection
     api/root.ts        # wire routers here
     auth/              # username/password (scrypt) + NextAuth credentials config
+    agents/            # developer-authored agent prompts (brand-plan.md + loader)
     opencode/client.ts # embedded OpenCode host + runAgentPrompt (Bun-only)
     scrape/            # ScraperService: IG/TikTok agent, Playwright website, PDF/image
     jobs/              # DB-backed Job queue + in-process worker
@@ -164,11 +165,18 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
     run.
   - On timeout it throws `AgentTimeoutError` carrying `partialText`, so scrapers
     can keep partial results.
-  - **We chose polling over the Effect-Stream `sessions.log({ follow: true })`
-    API** for simplicity/robustness; `context()` is already the final source of
-    truth. `sessions.log` remains the fallback if polling ever proves unreliable.
+  - **For job progress we poll `context()`** (steps/tool calls). This is *not*
+    token streaming: the assistant text part only appears in `context()` once
+    it's ready, so polling yields the whole reply at once.
   - `Job.progress` stores the accumulated steps (see §10); `ProgressStep` /
     `ProgressUpdate` types are aliased to the Zod types in `src/lib/json.ts`.
+- **Token streaming uses `runAgentPromptTextStream(prompt, { onDelta, timeoutMs })`**.
+  It subscribes to the host's global `events.subscribe()` stream (an **async
+  iterable**) and forwards `session.text.delta` events for the session
+  (`data.delta` = incremental text; `session.text.ended` carries the full text).
+  `sessions.log({ follow: true })` is the **wrong** API here — it only carries
+  **durable** events (it emits `log.synced`) and never the ephemeral text deltas.
+  The chat route `/api/brand-plan/stream` forwards these deltas as NDJSON.
 - **`server-only` was removed** from the client. The `server-only` package throws
   outside Next's `react-server` condition, which broke the Bun seed script.
 - **Provider config lives in `opencode.json` (project root).** It registers a
@@ -329,7 +337,8 @@ Key mutations:
 - `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
-- API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/upload` (saves to
+- API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
+  (NDJSON token stream for the brand-plan chat), `/api/upload` (saves to
   `public/uploads`, 25 MB limit, images/pdf/mp4)
 
 ## 14. Env & secrets
@@ -488,6 +497,15 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   **developer-authored in code** (`BRAND_PLAN_AGENT`). Dropped the agent-config
   columns (migration `20261205162606_drop_brand_plan_agent_fields`). Redesigned
   `/creator/profile` into 3 big tabs: **Details · Videos · Business Plan**.
+
+- 2026-12-05 — Brand-plan chat now **streams token-by-token**:
+  `runAgentPromptTextStream` consumes the host's `events.subscribe()` async
+  iterable and forwards `session.text.delta` (the `sessions.log` durable stream
+  does **not** carry text deltas). New NDJSON route `/api/brand-plan/stream`;
+  the chat shows a live bubble and higher-contrast message bubbles. The coach's
+  instructions moved out of TS into `src/server/agents/brand-plan.md`, loaded
+  once at boot (`instrumentation.ts` → `src/server/agents/brand-plan.ts`) —
+  restart the dev server after editing it.
 
 ## 20. Open TODOs / next steps
 
