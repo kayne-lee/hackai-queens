@@ -1072,6 +1072,17 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   palette key was recolored off violet. `BrandMessage` takes an optional `meta`
   slot instead of an eyebrow. Loader scale/skeleton overrides live in the
   globals.css "Loader tweaks" block (loaders.css stays verbatim).
+- 2026-12-05 — **Detail pass.** Committed the real @naveini landing media
+  (the manifest had shipped empty). Hero arrowhead follows the curve;
+  How it works steps never shift sideways; mock labels are sentence case.
+  FAQ follows stan.store's structure (centered column, divider rows).
+  Page widths match the header (`max-w-6xl`); `SiteHeaderGate` sets
+  `data-wide` on `/creator/portfolios/*` so the header widens to the
+  1400px builder/editor. Portfolio Reach lines never show "—"
+  placeholders (`cleanStatsSection` in `portfolio-view.tsx`). Intro
+  messages greet by first name. **Dev gotcha:** after big edits Turbopack
+  can serve stale server HTML for some routes (hydration mismatch, "N
+  Issues" badge); restart `pnpm dev`.
 
 ## 20. Open TODOs / next steps
 
