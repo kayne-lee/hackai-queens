@@ -23,20 +23,6 @@ type SeedCreator = {
   bio: string;
 };
 
-type SeedBusiness = {
-  username: string;
-  name: string;
-  category: string;
-  city: string;
-  lat: number;
-  lng: number;
-  ig: string;
-  website: string;
-  budgetMin: number;
-  budgetMax: number;
-  answers: { question: string; answer: string }[];
-};
-
 const creators: SeedCreator[] = [
   {
     username: "demo",
@@ -102,57 +88,6 @@ const creators: SeedCreator[] = [
   },
 ];
 
-const businesses: SeedBusiness[] = [
-  {
-    username: "brand",
-    name: "Verde Taqueria",
-    category: "Restaurant",
-    city: "Austin, TX",
-    lat: 30.2711,
-    lng: -97.7444,
-    ig: "@verdetacos",
-    website: "https://verdetacos.example.com",
-    budgetMin: 300,
-    budgetMax: 900,
-    answers: [
-      { question: "What kind of business are you?", answer: "Fast-casual taqueria with 2 locations." },
-      { question: "What kind of creators are you looking for?", answer: "Local food creators who can film short recipe + review videos." },
-    ],
-  },
-  {
-    username: "pulsefit",
-    name: "PulseFit Studio",
-    category: "Fitness",
-    city: "Austin, TX",
-    lat: 30.2905,
-    lng: -97.7412,
-    ig: "@pulsefitatx",
-    website: "https://pulsefit.example.com",
-    budgetMin: 400,
-    budgetMax: 1200,
-    answers: [
-      { question: "What kind of business are you?", answer: "Boutique strength + mobility studio." },
-      { question: "What creators are you looking for?", answer: "Fitness creators comfortable on camera teaching a class snippet." },
-    ],
-  },
-  {
-    username: "glowspa",
-    name: "Glow Aesthetics",
-    category: "Beauty/Spa",
-    city: "Round Rock, TX",
-    lat: 30.5021,
-    lng: -97.6801,
-    ig: "@glowspa",
-    website: "https://glowspa.example.com",
-    budgetMin: 250,
-    budgetMax: 800,
-    answers: [
-      { question: "What kind of business are you?", answer: "Medical spa offering facials and skin treatments." },
-      { question: "What creators are you looking for?", answer: "Skincare creators who explain treatments honestly." },
-    ],
-  },
-];
-
 const knownDeals = [
   { businessHandle: "@verdetacos", creatorHandle: "@mayaeats", platform: "INSTAGRAM", stage: "ACTIVE" },
   { businessHandle: "@verdetacos", creatorHandle: "@leobrews", platform: "TIKTOK", stage: "PAST" },
@@ -200,7 +135,7 @@ async function scrapeProfiles() {
   console.log("  → TikTok @naveini");
 
   // Creators are TikTok-first: TikTok is viewable without logging in, so this
-  // is the reliable scrape. Instagram is reserved for the business side.
+  // is the reliable scrape.
   // Stream the agent's progress so a slow scrape isn't a silent black box.
   const tiktok = await scraperService.tiktok("naveini", {
     onProgress: (update) => {
@@ -257,7 +192,6 @@ async function seedScrapedCreator(
       username: "naveini",
       passwordHash,
       name,
-      role: "CREATOR",
       creatorProfile: {
         create: {
           name,
@@ -333,15 +267,12 @@ async function main() {
   const tiktok = await scrapeProfiles();
 
   console.log("Clearing existing data…");
-  await db.match.deleteMany();
   await db.dynamicPortfolio.deleteMany();
   await db.portfolioItem.deleteMany();
   await db.connection.deleteMany();
-  await db.businessAnswer.deleteMany();
   await db.knownDeal.deleteMany();
   await db.job.deleteMany();
   await db.creatorProfile.deleteMany();
-  await db.businessProfile.deleteMany();
   await db.session.deleteMany();
   await db.account.deleteMany();
   await db.user.deleteMany();
@@ -379,7 +310,6 @@ async function main() {
         username: creator.username,
         passwordHash,
         name: creator.name,
-        role: "CREATOR",
         creatorProfile: {
           create: {
             name: creator.name,
@@ -402,36 +332,6 @@ async function main() {
 
   console.log("Seeding scraped creator @naveini…");
   await seedScrapedCreator(tiktok, passwordHash);
-
-  console.log("Seeding businesses…");
-  for (const business of businesses) {
-    await db.user.create({
-      data: {
-        username: business.username,
-        passwordHash,
-        name: business.name,
-        role: "BUSINESS",
-        businessProfile: {
-          create: {
-            name: business.name,
-            igHandle: business.ig,
-            websiteUrl: business.website,
-            category: business.category,
-            city: business.city,
-            lat: business.lat,
-            lng: business.lng,
-            budgetMin: business.budgetMin,
-            budgetMax: business.budgetMax,
-            summary: JSON.stringify({
-              summary: `${business.name} is a ${business.category.toLowerCase()} in ${business.city}.`,
-              category: business.category,
-            }),
-            answers: { create: business.answers },
-          },
-        },
-      },
-    });
-  }
 
   console.log("Seeding known deals…");
   for (const deal of knownDeals) {
@@ -467,27 +367,6 @@ async function main() {
   console.log("Seeding sample portfolio…");
   await seedSamplePortfolio(db);
 
-  console.log("Seeding starter matches…");
-  const verdetacos = await db.businessProfile.findFirst({
-    where: { user: { username: "brand" } },
-  });
-  if (verdetacos) {
-    const candidates = await db.creatorProfile.findMany({
-      where: { user: { username: { in: ["demo", "leo", "naveini"] } } },
-    });
-    for (const candidate of candidates) {
-      await db.match.create({
-        data: {
-          businessId: verdetacos.id,
-          creatorId: candidate.id,
-          score: candidate.userId === demoCreator?.userId ? 0.92 : 0.8,
-          reason:
-            "Local creator whose audience overlaps with your taqueria crowd.",
-        },
-      });
-    }
-  }
-
   // Off-platform local businesses come from the committed snapshots
   // (prisma/data/local-businesses.<city>.json): each city's rows are replaced
   // by exactly what's in its file (ids included), then KnownDeals re-derived.
@@ -500,7 +379,6 @@ async function main() {
   console.log("\nSeed complete.");
   console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);
   console.log(`Scraped creator login: naveini / ${DEMO_PASSWORD}`);
-  console.log(`Demo business login:  brand / ${DEMO_PASSWORD}`);
   console.log(`Kingston creator login: ygk / ${DEMO_PASSWORD}`);
 }
 

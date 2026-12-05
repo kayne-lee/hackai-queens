@@ -2,8 +2,6 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import {
-  businessSummarySchema,
-  extractJson,
   parseJson,
   parseStringArray,
   portfolioThemeSchema,
@@ -13,7 +11,6 @@ import {
   type PortfolioTheme,
 } from "~/lib/json";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
-import { runAgentPrompt } from "~/server/opencode/client";
 
 type Db = typeof import("~/server/db").db;
 
@@ -26,13 +23,6 @@ const PALETTES: Record<string, Required<Pick<PortfolioTheme, "background" | "for
 
 const TEMPLATES = ["classic", "bold", "minimal"] as const;
 type TemplateId = (typeof TEMPLATES)[number];
-
-const tailoringSchema = z.object({
-  templateId: z.string().optional(),
-  palette: z.string().optional(),
-  about: z.string().optional(),
-  itemOrder: z.array(z.string()).optional(),
-});
 
 function slugify(value: string): string {
   return value
@@ -110,16 +100,8 @@ export const portfolioRouter = createTRPCRouter({
       slug: portfolio.slug,
       title: portfolio.title,
       templateId: portfolio.templateId,
-      businessId: portfolio.businessId,
       createdAt: portfolio.createdAt,
     }));
-  }),
-
-  listBusinesses: publicProcedure.query(async ({ ctx }) => {
-    return ctx.db.businessProfile.findMany({
-      orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, category: true, city: true },
-    });
   }),
 
   getById: protectedProcedure
@@ -266,92 +248,5 @@ export const portfolioRouter = createTRPCRouter({
       if (!existing) throw new TRPCError({ code: "NOT_FOUND" });
       await ctx.db.dynamicPortfolio.delete({ where: { id: existing.id } });
       return { ok: true };
-    }),
-
-  /** Build a portfolio tailored to one business, using the LLM to rank work. */
-  generateForBusiness: protectedProcedure
-    .input(z.object({ businessId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const creator = await requireCreator(ctx.db, ctx.session.user.id);
-      const business = await ctx.db.businessProfile.findUnique({
-        where: { id: input.businessId },
-        include: { answers: true },
-      });
-      if (!business) throw new TRPCError({ code: "NOT_FOUND" });
-
-      const items = await ctx.db.portfolioItem.findMany({
-        where: { creatorId: creator.id },
-        orderBy: { createdAt: "desc" },
-      });
-      const deals = await ctx.db.knownDeal.findMany();
-
-      const businessSummary = parseJson(
-        business.summary,
-        businessSummarySchema,
-        {},
-      );
-
-      let tailoring: z.infer<typeof tailoringSchema> = {};
-      try {
-        const prompt = `You are tailoring a UGC creator's portfolio for a specific business.
-Business: ${business.name} (${business.category ?? "local business"}) in ${business.city ?? "unknown"}.
-Business summary: ${businessSummary.summary ?? "n/a"}.
-What the business wants: ${business.answers.map((a) => a.answer).join(" ")}.
-Creator niche: ${parseStringArray(creator.niche).join(", ")}.
-Creator work:
-${items.map((item) => `- id=${item.id} title=${item.title ?? ""} tags=${item.tags} desc=${item.description ?? ""}`).join("\n")}
-
-Pick the best template (classic|bold|minimal), a palette (cool_sky|sky_blue|royal_gold|rose_kiss),
-write a 2-3 sentence about-blurb that speaks to this business, and order the work item ids by relevance.
-Respond with ONLY JSON: {"templateId":string,"palette":string,"about":string,"itemOrder":string[]}`;
-        const text = await runAgentPrompt(prompt, 60_000);
-        tailoring = extractJson(text, tailoringSchema) ?? {};
-      } catch {
-        // heuristic fallback below
-      }
-
-      const validIds = new Set(items.map((item) => item.id));
-      const ordered =
-        tailoring.itemOrder?.filter((id) => validIds.has(id)) ??
-        items.map((item) => item.id);
-
-      const templateId = TEMPLATES.includes(tailoring.templateId as TemplateId)
-        ? (tailoring.templateId as TemplateId)
-        : "classic";
-      const paletteKey = tailoring.palette ?? "cool_sky";
-      const palette = PALETTES[paletteKey] ?? PALETTES.cool_sky!;
-
-      const brands = deals
-        .filter(
-          (deal) =>
-            deal.businessHandle.replace(/^@/, "").toLowerCase() ===
-            (business.igHandle ?? business.name).replace(/^@/, "").toLowerCase(),
-        )
-        .map((deal) => deal.creatorHandle);
-
-      const sections = buildSections({
-        about:
-          tailoring.about ??
-          `Hi ${business.name}! I'm ${creator.name ?? creator.user.username}, a ${parseStringArray(creator.niche).join(" & ")} creator. Here's work that fits your brand.`,
-        itemIds: ordered,
-        followers: creator.followerCount,
-        avgViews: creator.avgViews,
-        brands,
-        handle: creator.handleTiktok ?? creator.handleIg ?? creator.user.username,
-      });
-
-      const portfolio = await ctx.db.dynamicPortfolio.create({
-        data: {
-          creatorId: creator.id,
-          businessId: business.id,
-          title: `For ${business.name}`,
-          templateId,
-          slug: `${slugify(creator.user.username)}-${shortId()}`,
-          theme: stringifyJson({ ...palette, palette: paletteKey }),
-          sections: stringifyJson(sections),
-        },
-      });
-
-      return { id: portfolio.id, slug: portfolio.slug };
     }),
 });

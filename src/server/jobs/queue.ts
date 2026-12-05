@@ -6,8 +6,6 @@ export type JobType =
   | "SCRAPE_TIKTOK"
   | "SCRAPE_WEBSITE"
   | "PARSE_FILE"
-  | "SUMMARIZE_BUSINESS"
-  | "GENERATE_MATCHES"
   | "DISCOVER_LOCAL_BUSINESSES";
 
 export const JOB_TYPES: JobType[] = [
@@ -15,8 +13,6 @@ export const JOB_TYPES: JobType[] = [
   "SCRAPE_TIKTOK",
   "SCRAPE_WEBSITE",
   "PARSE_FILE",
-  "SUMMARIZE_BUSINESS",
-  "GENERATE_MATCHES",
   "DISCOVER_LOCAL_BUSINESSES",
 ];
 

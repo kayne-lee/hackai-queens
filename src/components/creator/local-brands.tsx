@@ -98,7 +98,7 @@ function placeLine(category: string | null, address: string | null): string {
 
 export function statusBadge(status: string, platformVideos: number) {
   if (status === "CONFIRMED")
-    return { tone: "rose" as const, label: "Hires creators" };
+    return { tone: "rose" as const, label: "Works with creators" };
   if (status === "LIKELY")
     return { tone: "sky" as const, label: "Creators post here" };
   if (platformVideos > 0)
@@ -170,7 +170,7 @@ function useDebounced<T>(value: T, ms: number): T {
 
 /**
  * "Brands to pitch": local businesses in a city that creators already make
- * videos for and that aren't on the platform yet. Creators can pick another
+ * videos for. Creators can pick another
  * supported city, search every food spot we know there, and filter by type.
  */
 export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
@@ -213,7 +213,6 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
       setUrlParam("city", null);
       await Promise.all([
         utils.creator.localBusinesses.invalidate(),
-        utils.creator.platformBrands.invalidate(),
         utils.creator.getProfile.invalidate(),
       ]);
     },

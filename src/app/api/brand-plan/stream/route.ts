@@ -25,7 +25,7 @@ const bodySchema = z.object({
  */
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "CREATOR") {
+  if (!session?.user) {
     return new Response("Unauthorized", { status: 401 });
   }
 

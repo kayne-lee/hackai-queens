@@ -12,7 +12,6 @@ export const metadata: Metadata = { title: "Profile & brand plan" };
 export default async function CreatorProfilePage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12">

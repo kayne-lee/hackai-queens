@@ -29,40 +29,19 @@ const audiences: Audience[] = [
     label: "For creators",
     title: "Your mutuals open doors.",
     accent: "bg-cool-sky-500",
-    cta: { label: "Join as a creator", href: "/sign-up?role=creator" },
+    cta: { label: "Join as a creator", href: "/sign-up" },
     points: [
       {
         title: "Warm intros through mutuals",
         body: "Stop cold pitching. See which of your mutuals already work with the brands you want, and ask them for an intro.",
       },
       {
-        title: "Brands that already hire creators",
+        title: "Local brands that work with creators",
         body: "Find local businesses and the UGC creators they've worked with, so you pitch the brands that say yes.",
       },
       {
         title: "A portfolio for every pitch",
-        body: "We tailor a portfolio to each brand, leading with your most relevant videos, at a link with your name on it.",
-      },
-    ],
-  },
-  {
-    id: "brands",
-    label: "For brands",
-    title: "Drop a handle, meet your creators.",
-    accent: "bg-rose-kiss-500",
-    cta: { label: "I'm a business", href: "/sign-up?role=business" },
-    points: [
-      {
-        title: "We read your profile",
-        body: "Paste your Instagram or TikTok and your website. We sum up what you sell and the content you already post.",
-      },
-      {
-        title: "Tell us what you need",
-        body: "Answer a couple of quick questions and set a budget. No briefs, no agency.",
-      },
-      {
-        title: "Local creators who fit",
-        body: "Get a ranked list of creators near you whose niche matches your business, with the reason for each match.",
+        body: "Make a version for each brand you pitch, leading with your most relevant videos, at a link with your name on it.",
       },
     ],
   },
@@ -85,15 +64,15 @@ const faqs = [
   },
   {
     q: "Is it free?",
-    a: "Yes, Creator Circle is free for now, for creators and brands.",
+    a: "Yes, Creator Circle is free for creators for now.",
   },
   {
     q: 'What does "local" mean?',
-    a: "We match on city and distance. Creators and brands in the same city rank higher, and closer ranks higher still.",
+    a: "We look for brands in your city, like cafés, gyms and shops, and show you the ones other creators have already posted about.",
   },
   {
     q: "Which platforms do you support?",
-    a: "Creators connect with TikTok. Brands can add Instagram, TikTok and their website so we get the full picture of what they sell.",
+    a: "You connect with TikTok. To find brands that work with creators, we also check local businesses' Instagram and TikTok posts.",
   },
   {
     q: "What if you can't read my profile?",
@@ -161,7 +140,8 @@ export default async function Home() {
             <strong className="text-ink font-bold">
               Warm intros to local brands, through people you already know.
             </strong>{" "}
-            Brands drop a handle and get matched with local creators who fit.
+            Find the local brands that already work with creators, and pitch
+            them with a portfolio that has your name on it.
           </p>
 
           <div
@@ -169,20 +149,12 @@ export default async function Home() {
             style={{ animationDelay: "240ms" }}
           >
             <BrutalButton
-              href="/sign-up?role=creator"
+              href="/sign-up"
               size="lg"
               variant="primary"
               className="w-full sm:w-auto"
             >
               Join as a creator
-            </BrutalButton>
-            <BrutalButton
-              href="/sign-up?role=business"
-              size="lg"
-              variant="ghost"
-              className="w-full sm:w-auto"
-            >
-              I&apos;m a business
             </BrutalButton>
           </div>
 
@@ -218,20 +190,20 @@ export default async function Home() {
         </div>
         <CircleFlow />
         <div className="mt-12 flex justify-center" data-reveal>
-          <BrutalButton href="/sign-up?role=creator" size="lg" variant="accent">
+          <BrutalButton href="/sign-up" size="lg" variant="accent">
             Find my warm intros
           </BrutalButton>
         </div>
       </section>
 
       <section
-        aria-label="Who it's for"
-        className="mt-28 grid gap-6 md:grid-cols-2"
+        aria-label="What you get"
+        className="mx-auto mt-28 grid max-w-3xl gap-6"
       >
         {audiences.map((audience, ai) => (
           <div
             key={audience.id}
-            data-reveal={ai === 0 ? "stamp" : "stamp-r"}
+            data-reveal="stamp"
             style={delay(ai * 140)}
             className="flex"
           >
@@ -269,7 +241,7 @@ export default async function Home() {
               </ol>
               <BrutalButton
                 href={audience.cta.href}
-                variant={audience.id === "creators" ? "primary" : "ghost"}
+                variant="primary"
                 className="mt-8 self-start"
               >
                 {audience.cta.label}
@@ -288,8 +260,8 @@ export default async function Home() {
             A portfolio for every pitch.
           </h2>
           <p className={sectionLede}>
-            One set of videos, re-ordered for each brand. Every version lives at
-            a link with your name on it.
+            Make a version for each brand you pitch. Every one lives at a link
+            with your name on it.
           </p>
         </div>
         <PortfolioDeck />
@@ -303,7 +275,7 @@ export default async function Home() {
             </BrutalButton>
           ) : (
             <BrutalButton
-              href="/sign-up?role=creator"
+              href="/sign-up"
               size="lg"
               variant="primary"
             >
@@ -358,8 +330,8 @@ export default async function Home() {
               Make your next deal a warm one.
             </h2>
             <p className="text-cool-sky-200 mt-1 max-w-xl">
-              Creators and local brands, in one circle. Build a portfolio, find
-              your mutuals, and pitch with confidence.
+              Build a portfolio, find your mutuals, and pitch local brands with
+              confidence.
             </p>
           </div>
           <BrutalButton href="/sign-up" variant="primary" size="lg">

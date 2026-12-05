@@ -22,7 +22,6 @@ model User {
   passwordHash String
   name         String?
   email        String?  @unique
-  role         String   @default("CREATOR") // CREATOR | BUSINESS
   image        String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -30,8 +29,7 @@ model User {
   accounts Account[]
   sessions Session[]
 
-  creatorProfile  CreatorProfile?
-  businessProfile BusinessProfile?
+  creatorProfile CreatorProfile?
 }
 
 // Necessary for NextAuth (kept for adapter compatibility; sessions use JWT)
@@ -95,20 +93,19 @@ model CreatorProfile {
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   portfolioItems    PortfolioItem[]
   connections       Connection[]
-  matches           Match[]
   dynamicPortfolios DynamicPortfolio[]
 }
 
 model PortfolioItem {
-  id          String   @id @default(cuid())
-  creatorId   String
-  type        String // VIDEO | IMAGE | PDF | LINK
+  id           String   @id @default(cuid())
+  creatorId    String
+  type         String // VIDEO | IMAGE | PDF | LINK
   url          String
   thumbnailUrl String?
   title        String?
   description  String?
   tags         String   @default("[]") // JSON string[]
-  createdAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
 
   creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
 
@@ -131,46 +128,10 @@ model Connection {
 }
 
 // ---------------------------------------------------------------------------
-// Business
+// Brand deals
 // ---------------------------------------------------------------------------
 
-model BusinessProfile {
-  id           String   @id @default(cuid())
-  userId       String   @unique
-  name         String
-  igHandle     String?
-  tiktokHandle String?
-  websiteUrl   String?
-  mapsUrl      String?
-  category     String?
-  city         String?
-  lat          Float?
-  lng          Float?
-  budgetMin    Int?
-  budgetMax    Int?
-  summary      String? // JSON: AI-derived profile
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  answers           BusinessAnswer[]
-  matches           Match[]
-  dynamicPortfolios DynamicPortfolio[]
-}
-
-model BusinessAnswer {
-  id         String   @id @default(cuid())
-  businessId String
-  question   String
-  answer     String
-  createdAt  DateTime @default(now())
-
-  business BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
-
-  @@index([businessId])
-}
-
-// Discovered UGC partnership between a business and a creator.
+// Discovered UGC partnership between an off-platform brand and a creator.
 model KnownDeal {
   id             String   @id @default(cuid())
   businessHandle String
@@ -187,31 +148,12 @@ model KnownDeal {
 }
 
 // ---------------------------------------------------------------------------
-// Matching / portfolio / jobs
+// Portfolio / jobs
 // ---------------------------------------------------------------------------
-
-model Match {
-  id         String   @id @default(cuid())
-  businessId String
-  creatorId  String
-  score      Float    @default(0)
-  reason     String?
-  status     String   @default("SUGGESTED") // SUGGESTED | CONTACTED | ACCEPTED | DECLINED
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  business BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  creator  CreatorProfile  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
-
-  @@unique([businessId, creatorId])
-  @@index([businessId])
-  @@index([creatorId])
-}
 
 model DynamicPortfolio {
   id         String   @id @default(cuid())
   creatorId  String
-  businessId String?
   slug       String   @unique
   templateId String   @default("classic")
   title      String?
@@ -221,16 +163,14 @@ model DynamicPortfolio {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  creator  CreatorProfile   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
-  business BusinessProfile? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
 
   @@index([creatorId])
-  @@index([businessId])
 }
 
 model Job {
   id         String    @id @default(cuid())
-  type       String // SCRAPE_INSTAGRAM | SCRAPE_TIKTOK | SCRAPE_WEBSITE | PARSE_FILE | SUMMARIZE_BUSINESS | GENERATE_MATCHES | ...
+  type       String // SCRAPE_INSTAGRAM | SCRAPE_TIKTOK | SCRAPE_WEBSITE | PARSE_FILE | DISCOVER_LOCAL_BUSINESSES
   payload    String    @default("{}") // JSON
   status     String    @default("PENDING") // PENDING | RUNNING | DONE | FAILED
   progress   String? // JSON: live progress steps

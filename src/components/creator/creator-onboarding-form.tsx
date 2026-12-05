@@ -555,8 +555,8 @@ export function CreatorOnboardingForm() {
             </ul>
           </div>
           <p className={hintClass}>
-            Optional, but a portfolio makes your matches and targeted UGC
-            portfolios much stronger.
+            Optional, but a portfolio makes your pitches to brands much
+            stronger.
           </p>
         </>
       ) : null}

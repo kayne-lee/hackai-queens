@@ -15,7 +15,6 @@ export default async function PortfolioEditorPage({
 }) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   const { id } = await params;
 

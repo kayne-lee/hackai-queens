@@ -486,9 +486,8 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
   // The default (unfiltered) feed stays a short curated list.
   const take = searching ? (query.take ?? 40) : 12;
 
-  const [rows, onPlatform, total, checked, discovery] = await Promise.all([
+  const [rows, total, checked, discovery] = await Promise.all([
     db.localBusiness.findMany({ where: { cityKey: city.key }, take: 1000 }),
-    db.businessProfile.findMany({ select: { igHandle: true, name: true } }),
     db.localBusiness.count({ where: { cityKey: city.key } }),
     db.localBusiness.count({ where: { cityKey: city.key, checkedAt: { not: null } } }),
     db.job.findFirst({
@@ -517,19 +516,12 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
     ? searched.filter((row) => !query.category || row.category === query.category)
     : rows.filter(qualifies);
 
-  // Businesses already on the platform are matched elsewhere; skip them here.
   const clean = (value: string | null | undefined) => (value ?? "").toLowerCase().replace(/^@/, "").trim();
-  const platformHandles = new Set(onPlatform.map((business) => clean(business.igHandle)).filter(Boolean));
-  const platformNames = new Set(onPlatform.map((business) => business.name.toLowerCase().trim()));
 
   const fits = nicheCategories(parseStringArray(creator.niche));
   const mine = new Set(creator.connections.map((connection) => clean(connection.otherHandle)));
 
   const recommendations: LocalRecommendation[] = businesses
-    .filter(
-      (business) =>
-        !platformHandles.has(clean(business.igHandle)) && !platformNames.has(business.name.toLowerCase().trim()),
-    )
     .map((business) => {
       const creators = parseStringArray(business.ugcCreators);
       const mutuals = creators.filter((handle) => mine.has(clean(handle)));

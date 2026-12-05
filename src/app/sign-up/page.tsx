@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { use, useState } from "react";
+import { useState } from "react";
 
 import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
@@ -11,21 +11,8 @@ import { fieldClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
 
-type Role = "CREATOR" | "BUSINESS";
-
-/** `?role=business` / `?role=creator` preselects the account type (landing CTAs). */
-function roleFromParam(value: string | string[] | undefined): Role {
-  return value === "business" ? "BUSINESS" : "CREATOR";
-}
-
-export default function SignUpPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ role?: string | string[] }>;
-}) {
-  const { role: roleParam } = use(searchParams);
+export default function SignUpPage() {
   const router = useRouter();
-  const [role, setRole] = useState<Role>(() => roleFromParam(roleParam));
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +28,7 @@ export default function SignUpPage({
     event.preventDefault();
     setError(null);
 
-    await register.mutateAsync({ role, name, username, password });
+    await register.mutateAsync({ name, username, password });
 
     const result = await signIn("credentials", {
       username,
@@ -75,30 +62,12 @@ export default function SignUpPage({
           Create your account
         </h1>
         <p className="text-cool-sky-200 mt-1 text-sm">
-          Choose how you&apos;ll use Creator Circle.
+          Join Creator Circle as a UGC creator.
         </p>
-
-        <div className="rounded-chunky border-ink bg-bright-snow shadow-brutal-sm mt-6 grid grid-cols-2 gap-1 border-2 p-1">
-          {(["CREATOR", "BUSINESS"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setRole(option)}
-              aria-pressed={role === option}
-              className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
-                role === option
-                  ? "bg-cool-sky-500 text-ink"
-                  : "text-cool-sky-200 hover:bg-cool-sky-900"
-              }`}
-            >
-              {option === "CREATOR" ? "Creator" : "Business"}
-            </button>
-          ))}
-        </div>
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
           <label className="text-ink flex flex-col gap-1.5 text-sm font-bold">
-            {role === "BUSINESS" ? "Business name" : "Display name"}
+            Display name
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}

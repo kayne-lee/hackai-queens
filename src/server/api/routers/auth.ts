@@ -17,7 +17,6 @@ const registerSchema = z.object({
     .min(6, "Password must be at least 6 characters")
     .max(128),
   name: z.string().min(1).max(80).optional(),
-  role: z.enum(["CREATOR", "BUSINESS"]),
 });
 
 export const authRouter = createTRPCRouter({
@@ -36,19 +35,15 @@ export const authRouter = createTRPCRouter({
       }
 
       const passwordHash = await hashPassword(input.password);
-      const displayName = input.name ?? input.username;
 
       const user = await ctx.db.user.create({
         data: {
           username: input.username,
           passwordHash,
-          name: displayName,
-          role: input.role,
-          ...(input.role === "CREATOR"
-            ? { creatorProfile: { create: {} } }
-            : { businessProfile: { create: { name: displayName } } }),
+          name: input.name ?? input.username,
+          creatorProfile: { create: {} },
         },
-        select: { id: true, username: true, role: true },
+        select: { id: true, username: true },
       });
 
       return user;
