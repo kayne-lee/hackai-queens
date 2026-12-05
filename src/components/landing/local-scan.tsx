@@ -20,7 +20,7 @@ import { cn } from "~/lib/utils";
 /** The layer is this many times the size of the visible map. */
 const LAYER = 1.8;
 /** Where the active pin lands in the visible map (left %, top %). */
-const FOCUS: [number, number] = [28, 40];
+const FOCUS: [number, number] = [22, 27];
 
 type Spot = {
   name: string;
@@ -51,7 +51,7 @@ const SPOTS: Spot[] = [
   },
   {
     name: "Sugar & Co.",
-    place: "Dessert spot on Brock Street",
+    place: "Bakery on Brock Street",
     category: "Desserts",
     at: [55, 26],
     evidence: "3 creators posted · 2 gifted collabs",
@@ -195,7 +195,7 @@ function SpotCard({
           <div
             key={video.handle}
             className={cn(
-              "border-ink relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-lg border-2 bg-linear-to-br",
+              "border-ink relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-lg border-2 bg-linear-to-br",
               video.tone,
             )}
           >
@@ -247,7 +247,7 @@ function CityMap() {
   return (
     <div
       aria-hidden
-      className="rounded-chunky border-ink bg-bright-snow shadow-brutal relative flex flex-col overflow-hidden border-2 md:h-full"
+      className="rounded-chunky border-ink bg-bright-snow shadow-brutal relative flex flex-col overflow-hidden border-2"
     >
       <div className="border-ink flex items-center justify-between gap-3 border-b-2 px-4 py-2.5">
         <p className="text-ink text-sm font-black">Kingston, ON</p>
@@ -264,7 +264,7 @@ function CityMap() {
         </div>
       </div>
 
-      <div className="bg-cool-sky-900 relative aspect-[4/3] overflow-hidden md:aspect-auto md:flex-1">
+      <div className="bg-cool-sky-900 relative aspect-[4/3] overflow-hidden md:aspect-auto md:h-[min(25rem,calc(100vh-15rem))]">
         {/* The city, bigger than the window; scenes pan it. */}
         <div
           className="cc-map-layer absolute top-0 left-0"
@@ -333,7 +333,7 @@ function CityMap() {
             spot={spot}
             card={i}
             className={cn(
-              "cc-local-card absolute right-3 bottom-3 z-20 hidden w-[64%] max-w-[21rem]",
+              "cc-local-card absolute right-3 bottom-3 z-20 hidden w-[60%] max-w-[20rem]",
               i === 0 && "sm:block",
             )}
           />
@@ -362,14 +362,14 @@ export function LocalScan({ stats }: { stats?: LocalScanStats | null }) {
       data-steps={SPOTS.length}
       className="cc-local relative mt-28 md:h-[300vh]"
     >
-      <div className="grid gap-10 md:sticky md:top-24 md:h-[calc(100vh-7rem)] md:grid-cols-[1.1fr_1fr] md:items-stretch md:gap-12 md:py-2">
-        <div className="order-2 flex flex-col gap-4 md:order-1 md:min-h-0">
+      <div className="grid gap-10 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:grid-cols-[1.1fr_1fr] md:items-center md:gap-12">
+        <div className="order-2 flex flex-col gap-4 md:order-1">
           <CityMap />
           {/* On phones the first spot sits under the map instead. */}
           <SpotCard spot={SPOTS[0]!} className="sm:hidden" />
         </div>
 
-        <div className="order-1 flex flex-col justify-center md:order-2">
+        <div className="cc-local-copy order-1 md:order-2">
           <h2
             id="local-heading"
             className="text-ink text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl md:text-[2.6rem] lg:text-5xl"
