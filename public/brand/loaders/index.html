@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Circle loaders</title>
+<link rel="stylesheet" href="loaders.css">
+<style>
+  body {
+    margin: 0; padding: 48px 32px; font-family: Geist, ui-sans-serif, system-ui, sans-serif; color: #082338;
+    background: #f9f9f9 linear-gradient(#deeefa99 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, #deeefa99 1px, transparent 1px) 0 0 / 32px 32px;
+  }
+  h1 { font-size: 48px; font-weight: 900; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 32px; opacity: 0.7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
+  .card { background: #f9f9f9; border: 3px solid #082338; border-radius: 24px; padding: 24px; display: grid; grid-template-rows: 230px auto; }
+  .stage { display: grid; place-items: center; }
+  .card h2 { margin: 0; font-size: 20px; font-weight: 900; }
+  .card p { margin: 4px 0 0; font-size: 14px; opacity: 0.6; }
+  code { font-size: 12px; background: #fff4be; padding: 1px 6px; border-radius: 6px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: 16px;
+    font-family: inherit; font-size: 20px; font-weight: 900; line-height: 1; color: #082338; background: #ffe45e;
+    border: 3px solid #082338; box-shadow: 6px 6px 0 #082338; cursor: progress;
+  }
+</style>
+</head>
+<body>
+<h1>Loaders</h1>
+<p class="sub">Live CSS versions of the Figma loaders. Copy the markup from this page's source; styles are in <code>loaders.css</code>.</p>
+
+<!-- Logo arc paths, defined once and reused by every mark below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="cc-a" d="M0.5 80.5H26A58 58 0 0 0 84 22.5V4.5H56V22.5A30 30 0 0 1 26 52.5H0.5Z"/>
+    <path id="cc-b" d="M135.5 55.5H109A58 58 0 0 0 51 113.5V131.5H79V113.5A30 30 0 0 1 109 83.5H135.5Z"/>
+  </defs>
+</svg>
+
+<div class="grid">
+  <section class="card">
+    <div class="stage">
+      <!-- 01 Page loader -->
+      <div class="cc-page-loader" role="status">
+        <svg class="cc-mark" viewBox="0 0 136 136" aria-hidden="true">
+          <g class="cc-arc-a"><use href="#cc-a" class="cc-shadow" x="4.8" y="4.8"/><use href="#cc-a" class="cc-fill" fill="#5aa9e6"/></g>
+          <g class="cc-arc-b"><use href="#cc-b" class="cc-shadow" x="4.8" y="4.8"/><use href="#cc-b" class="cc-fill" fill="#ff6392"/></g>
+        </svg>
+        <span>Finding your circle…</span>
+      </div>
+    </div>
+    <div><h2>01 Page loader</h2><p>Full-screen page and auth loading</p></div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <!-- 02 Mark spinner -->
+      <svg class="cc-spinner" viewBox="0 0 136 136" role="status" aria-label="Loading">
+        <use href="#cc-a" class="cc-fill" fill="#5aa9e6"/><use href="#cc-b" class="cc-fill" fill="#ff6392"/>
+      </svg>
+    </div>
+    <div><h2>02 Mark spinner</h2><p>Small inline loading spots. Change size with width/height.</p></div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <!-- 03 Bouncing blocks -->
+      <div class="cc-blocks" role="status" aria-label="Loading"><span></span><span></span><span></span></div>
+    </div>
+    <div><h2>03 Bouncing blocks</h2><p>Matching creators, generating portfolios</p></div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <!-- 04 Scrape progress (indeterminate demo). For real progress, drop the modifier and set --value. -->
+      <div class="cc-progress cc-progress--indeterminate" role="progressbar" aria-label="Scraping profile">
+        <span class="cc-progress__step">Reading @naveini's latest posts</span>
+        <div class="cc-progress__track"><div class="cc-progress__bar" style="--value: 64"></div></div>
+        <span class="cc-progress__meta">Step 3 of 5</span>
+      </div>
+    </div>
+    <div><h2>04 Scrape progress</h2><p>IG / TikTok / website jobs</p></div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <!-- 05 Skeleton card -->
+      <div class="cc-skeleton" aria-hidden="true">
+        <i class="cc-sk-avatar"></i>
+        <div class="cc-sk-lines"><i style="width:80%;height:18px"></i><i style="width:55%"></i></div>
+        <i class="cc-sk-tag"></i>
+        <div class="cc-sk-body"><i></i><i style="width:65%"></i></div>
+      </div>
+    </div>
+    <div><h2>05 Skeleton card</h2><p>Match lists and portfolio grids while data loads</p></div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <!-- 06 Busy button -->
+      <button class="btn" disabled aria-busy="true">Finding creators
+        <span class="cc-busy-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+    <div><h2>06 Busy button</h2><p>After pressing Start discovery or submit</p></div>
+  </section>
+</div>
+</body>
+</html>

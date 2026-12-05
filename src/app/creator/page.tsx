@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -7,6 +8,8 @@ import { GlassCard } from "~/components/ui/glass-card";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 import { creatorCity } from "~/server/discovery";
+
+export const metadata: Metadata = { title: "Creator dashboard" };
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;

@@ -279,7 +279,7 @@ export function BusinessOnboardingForm() {
 
   if (isLoading) {
     return (
-      <div className="rounded-chunky border-ink shadow-brutal-sm mx-auto w-full max-w-3xl border-2 bg-white/80 p-8">
+      <div className="rounded-chunky border-ink shadow-brutal-sm mx-auto w-full max-w-3xl border-2 bg-bright-snow p-8">
         <p className="text-cool-sky-200 text-sm font-medium">
           Loading your business…
         </p>
@@ -391,7 +391,7 @@ export function BusinessOnboardingForm() {
             You can keep onboarding while it works.
           </p>
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-white/80 p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="sky">Enrich</Badge>
               <h3 className="text-ink text-base font-black">
@@ -413,7 +413,7 @@ export function BusinessOnboardingForm() {
             </BrutalButton>
           </div>
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-white/80 p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="gold">Discover</Badge>
               <h3 className="text-ink text-base font-black">
@@ -539,7 +539,7 @@ export function BusinessOnboardingForm() {
             ]}
           />
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-white/80 p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
             <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
               What you need
             </p>

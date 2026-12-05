@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { BusinessDashboard } from "~/components/business/business-dashboard";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
+
+
+export const metadata: Metadata = { title: "Brand dashboard" };
 
 export default async function BusinessDashboardPage() {
   const session = await auth();

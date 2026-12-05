@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import { BRAND, BrandMark } from "~/components/brand";
 import { Markdown } from "~/components/ui/markdown";
@@ -10,14 +13,9 @@ import {
 } from "~/lib/json";
 import { db } from "~/server/db";
 
-export default async function PublicPortfolioPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-
-  const portfolio = await db.dynamicPortfolio.findUnique({
+// Shared by generateMetadata and the page, so the DB is hit once per request.
+const getPortfolio = cache((slug: string) =>
+  db.dynamicPortfolio.findUnique({
     where: { slug },
     include: {
       creator: {
@@ -27,7 +25,35 @@ export default async function PublicPortfolioPage({
         },
       },
     },
-  });
+  }),
+);
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const portfolio = await getPortfolio(slug);
+  if (!portfolio?.published) {
+    return { title: "Portfolio not found", robots: { index: false } };
+  }
+  const name =
+    portfolio.creator.name ??
+    portfolio.creator.user.name ??
+    portfolio.creator.user.username;
+  const title = portfolio.title ? `${portfolio.title} | ${name}` : name;
+  const description = `${name}'s UGC portfolio${
+    portfolio.creator.city ? ` · ${portfolio.creator.city}` : ""
+  }, made with ${BRAND.name}.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "profile" },
+  };
+}
+
+export default async function PublicPortfolioPage({ params }: Props) {
+  const { slug } = await params;
+  const portfolio = await getPortfolio(slug);
 
   if (!portfolio || !portfolio.published) notFound();
 
@@ -210,13 +236,13 @@ export default async function PublicPortfolioPage({
           style={{ borderColor: foreground }}
         >
           Let&apos;s work together · {creatorName}
-          <a
+          <Link
             href="/"
             className="mt-4 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.15em] opacity-80 transition hover:opacity-100"
           >
             <BrandMark variant="flat" className="h-4 w-4" />
             Made with {BRAND.name}
-          </a>
+          </Link>
         </footer>
       </div>
     </main>

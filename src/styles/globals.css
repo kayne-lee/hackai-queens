@@ -142,7 +142,7 @@
 }
 
 /* ── Brand hero intro ────────────────────────────────────────────────────────
-   A faster (~1.3s) take on public/brand/intro.html, used by
+   A fast (~0.75s) take on public/brand/intro.html, used by
    src/components/brand-hero.tsx and the landing-page blobs. Every element's
    resting style is its final frame (`animation-fill-mode: both`), so reduced
    motion just turns the animations off. */
@@ -150,28 +150,19 @@
   --cc-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Background blobs pop in, then bob a couple of times at their own pace
-   (--float-dur set inline) and settle, finishing well inside 5s so the page
-   has no endless motion (WCAG 2.2.2). */
+/* Background blobs just pop in (no idle motion). */
 .cc-blob {
-  animation: cc-blob-pop 450ms var(--cc-out) both;
-}
-.cc-blob > * {
-  animation: cc-float var(--float-dur, 1.8s) ease-in-out 500ms 2 alternate both;
+  animation: cc-blob-pop 350ms var(--cc-out) both;
 }
 @keyframes cc-blob-pop {
   from { transform: scale(0) rotate(-120deg); opacity: 0; }
-  70% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  70% { transform: scale(1.12) rotate(6deg); opacity: 1; }
   to { transform: none; opacity: 1; }
-}
-@keyframes cc-float {
-  from { transform: none; }
-  to { transform: translateY(8px) rotate(4deg); }
 }
 
 /* The two arcs fly in from opposite corners and land. */
-.cc-arc-a { animation: cc-arc-a 400ms var(--cc-out) 60ms both; }
-.cc-arc-b { animation: cc-arc-b 400ms var(--cc-out) 130ms both; }
+.cc-arc-a { animation: cc-arc-a 340ms var(--cc-out) both; }
+.cc-arc-b { animation: cc-arc-b 340ms var(--cc-out) 60ms both; }
 @keyframes cc-arc-a {
   from { transform: translate(-260px, -200px) rotate(-75deg) scale(0.55); opacity: 0; }
   25% { opacity: 1; }
@@ -191,11 +182,11 @@
 .cc-arc-shadow {
   transform: translate(5px, 5px);
   animation:
-    cc-stamp 180ms var(--cc-out) 440ms both,
-    cc-shadow-press 340ms ease-out 700ms forwards;
+    cc-stamp 150ms var(--cc-out) 280ms both,
+    cc-shadow-press 260ms ease-out 450ms forwards;
 }
 .cc-arc-b .cc-arc-shadow {
-  animation-delay: 520ms, 700ms;
+  animation-delay: 340ms, 450ms;
 }
 @keyframes cc-stamp {
   from { transform: translate(0, 0); }
@@ -213,11 +204,8 @@
 /* The face travels exactly the shadow depth (5 of 145 viewBox units), so it
    lands flat on its shadow at any mark size. */
 .cc-mark {
-  --ray-r: 32px;
-  animation: cc-press 340ms ease-out 700ms both;
+  animation: cc-press 260ms ease-out 450ms both;
 }
-@media (min-width: 40rem) { .cc-mark { --ray-r: 46px; } }
-@media (min-width: 48rem) { .cc-mark { --ray-r: 54px; } }
 @keyframes cc-press {
   from { transform: none; }
   25% { transform: translate(3.45%, 3.45%); }
@@ -225,29 +213,8 @@
   to { transform: none; }
 }
 
-/* Gold burst rays around the mark on the press; radius scales with the
-   mark (--ray-r) so they start just outside it. */
-.cc-ray {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 20px;
-  height: 6px;
-  margin: -3px 0 0 -10px;
-  border: 2px solid var(--color-ink);
-  border-radius: 4px;
-  background: var(--color-royal-gold-500);
-  opacity: 0;
-  animation: cc-ray 360ms var(--cc-out) 730ms both;
-}
-@keyframes cc-ray {
-  from { transform: rotate(var(--a)) translateX(var(--ray-r)) scaleX(0.2); opacity: 0; }
-  35% { transform: rotate(var(--a)) translateX(calc(var(--ray-r) * 1.35)) scaleX(1); opacity: 1; }
-  to { transform: rotate(var(--a)) translateX(calc(var(--ray-r) * 1.75)) scaleX(0.4); opacity: 0; }
-}
-
 /* Wordmark letters drop in one by one (delay set inline). */
-.cc-letter { animation: cc-drop 420ms var(--cc-out) both; }
+.cc-letter { animation: cc-drop 320ms var(--cc-out) both; }
 @keyframes cc-drop {
   from { transform: translateY(-80px) rotate(var(--tilt, 0deg)); opacity: 0; }
   30% { opacity: 1; }
@@ -255,21 +222,15 @@
   to { transform: none; opacity: 1; }
 }
 
-/* Badge drops from above; copy rises from below (delays set inline). */
-.cc-pop-down { animation: cc-pop-down 400ms var(--cc-out) both; }
-@keyframes cc-pop-down {
-  from { transform: translateY(-24px) scale(0.85); opacity: 0; }
-  70% { transform: translateY(4px) scale(1.02); opacity: 1; }
-  to { transform: none; opacity: 1; }
-}
-.cc-rise { animation: cc-rise 380ms var(--cc-out) both; }
+/* Copy rises from below (delays set inline). */
+.cc-rise { animation: cc-rise 300ms var(--cc-out) both; }
 @keyframes cc-rise {
   from { transform: translateY(20px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 /* CTAs only move (never transparent), so they are visible and focusable
    from the first frame. */
-.cc-nudge { animation: cc-nudge 380ms var(--cc-out) both; }
+.cc-nudge { animation: cc-nudge 300ms var(--cc-out) both; }
 @keyframes cc-nudge {
   from { transform: translateY(14px); }
   to { transform: none; }
@@ -283,7 +244,7 @@
   z-index: -1;
   background: var(--color-royal-gold-500);
   transform-origin: left;
-  animation: cc-sweep 420ms cubic-bezier(0.33, 1, 0.68, 1) 1000ms both;
+  animation: cc-sweep 300ms cubic-bezier(0.33, 1, 0.68, 1) 420ms both;
 }
 @keyframes cc-sweep {
   from { transform: scaleX(0); }
@@ -294,10 +255,246 @@
   .cc-hero *,
   .cc-hero *::before,
   .cc-blob,
-  .cc-blob > *,
   .cc-rise,
-  .cc-nudge,
-  .cc-pop-down {
+  .cc-nudge {
+    animation: none !important;
+  }
+}
+
+/* ── Landing motion ──────────────────────────────────────────────────────────
+   Driven by src/components/landing/motion.tsx (`LandingMotion`):
+   - `[data-reveal]` gets `data-revealed` when it scrolls in (one-shot);
+   - `[data-progress]` gets a live `--p`; pin tracks also get `data-step`.
+   Anything hidden/offset is gated on `html.cc-motion-on`, which is never set
+   without JS or with reduced motion, so the static page is always complete.
+   Reveals use the individual `translate`/`rotate`/`scale` properties so they
+   compose with Tailwind transforms; stagger with inline `--reveal-delay`. */
+
+/* Reveals */
+[data-reveal] {
+  transition:
+    opacity 450ms var(--cc-out),
+    translate 650ms var(--cc-out),
+    rotate 650ms var(--cc-out),
+    scale 650ms var(--cc-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.cc-motion-on [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  translate: 0 32px;
+}
+/* Cards land like a stamp: tilted and a touch small, then settle. */
+.cc-motion-on [data-reveal="stamp"]:not([data-revealed]) {
+  translate: 0 56px;
+  rotate: -2.5deg;
+  scale: 0.94;
+}
+.cc-motion-on [data-reveal="stamp-r"]:not([data-revealed]) {
+  translate: 0 56px;
+  rotate: 2.5deg;
+  scale: 0.94;
+}
+/* Pops slide in from the connector side with a springy overshoot. */
+[data-reveal="pop"],
+[data-reveal="bubble"] {
+  transition-timing-function: var(--cc-out), cubic-bezier(0.34, 1.56, 0.64, 1),
+    var(--cc-out), cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cc-motion-on [data-reveal="pop"]:not([data-revealed]) {
+  translate: -28px 0;
+  scale: 0.9;
+}
+.cc-motion-on [data-reveal="bubble"]:not([data-revealed]) {
+  translate: 0 14px;
+  scale: 0.85;
+}
+/* Number badges pop in just after their card. */
+[data-reveal] .cc-pop {
+  transition: scale 380ms cubic-bezier(0.34, 1.7, 0.64, 1);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 220ms);
+}
+.cc-motion-on [data-reveal]:not([data-revealed]) .cc-pop {
+  scale: 0;
+}
+
+/* Hero stage: layered parallax (`--p` = viewports scrolled, `--depth` per
+   layer), a marching arrow, and stickers that wobble/spin. */
+.cc-motion-on .cc-parallax {
+  transform: translate3d(0, calc(var(--p, 0) * var(--depth, 1) * -140px), 0);
+  will-change: transform;
+}
+.cc-float {
+  animation: cc-float 7s ease-in-out infinite;
+}
+@keyframes cc-float {
+  50% { transform: translateY(-9px); }
+}
+.cc-march {
+  stroke-dasharray: 10 12;
+  animation: cc-march 900ms linear infinite;
+}
+@keyframes cc-march {
+  to { stroke-dashoffset: -22; }
+}
+.cc-wobble {
+  animation: cc-wobble 3.2s ease-in-out infinite;
+}
+@keyframes cc-wobble {
+  0%, 100% { rotate: -6deg; }
+  50% { rotate: 6deg; }
+}
+/* TikTok playhead creeping along the bottom of the video. */
+.cc-playhead {
+  width: 100%;
+  transform-origin: left;
+  animation: cc-playhead 8s linear infinite;
+}
+@keyframes cc-playhead {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Orbit: mutuals circle the creator. The ring spins slowly on its own
+   (`rotate`) and scroll adds a turn (`transform`); each chip undoes both so
+   it stays upright. Radius is in container units of the square stage. */
+.cc-orbit-stage {
+  container-type: inline-size;
+}
+.cc-orbit {
+  animation: cc-orbit 60s linear infinite;
+}
+.cc-motion-on .cc-orbit {
+  transform: rotate(calc(var(--p, 0.5) * 140deg));
+}
+.cc-orbit-slot {
+  transform: rotate(var(--a)) translateX(44cqw) rotate(calc(var(--a) * -1));
+}
+.cc-orbit-upright {
+  animation: cc-orbit 60s linear infinite reverse;
+}
+.cc-motion-on .cc-orbit-upright {
+  transform: rotate(calc(var(--p, 0.5) * -140deg));
+}
+@keyframes cc-orbit {
+  to { rotate: 360deg; }
+}
+.cc-hot {
+  animation: cc-hot 2.4s ease-in-out infinite;
+}
+@keyframes cc-hot {
+  50% { box-shadow: 2px 2px 0 var(--color-ink), 0 0 0 6px rgb(255 99 146 / 0.3); }
+}
+.cc-node-pulse {
+  animation: cc-node-pulse 2.6s ease-in-out infinite;
+}
+@keyframes cc-node-pulse {
+  50% {
+    box-shadow:
+      0 0 0 10px rgb(255 99 146 / 0.16),
+      0 0 0 22px rgb(90 169 230 / 0.12);
+  }
+}
+
+/* Pinned steps. Static default: every step shown, finished portfolio on
+   the phone. With motion on (md+), `data-step` on the track picks the screen
+   and lights the active step; the rail fill follows `--p`. */
+.cc-screen {
+  opacity: 0;
+  scale: 0.97;
+  transition: opacity 400ms var(--cc-out), scale 500ms var(--cc-out);
+}
+.cc-screen[data-screen="2"] {
+  opacity: 1;
+  scale: 1;
+}
+.cc-rail-fill {
+  transform-origin: top;
+  transform: scaleY(var(--p, 1));
+}
+.cc-step {
+  transition: opacity 350ms var(--cc-out), translate 450ms var(--cc-out);
+}
+.cc-step-dot {
+  transition: scale 350ms cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 300ms;
+}
+.cc-step-tilt {
+  transition: rotate 700ms var(--cc-out);
+}
+.cc-step-thumb,
+.cc-step-check,
+.cc-step-draft {
+  transition: opacity 300ms, translate 400ms var(--cc-out), scale 300ms;
+}
+@media (min-width: 48rem) {
+  .cc-motion-on .cc-pin .cc-screen[data-screen="2"] { opacity: 0; scale: 0.97; }
+  .cc-motion-on .cc-pin[data-step="0"] .cc-screen[data-screen="0"],
+  .cc-motion-on .cc-pin[data-step="1"] .cc-screen[data-screen="1"],
+  .cc-motion-on .cc-pin[data-step="2"] .cc-screen[data-screen="2"] {
+    opacity: 1;
+    scale: 1;
+  }
+  /* Steps other than the current one dim back. */
+  .cc-motion-on .cc-pin[data-step] .cc-step { opacity: 0.35; }
+  .cc-motion-on .cc-pin[data-step="0"] [data-at="0"],
+  .cc-motion-on .cc-pin[data-step="1"] [data-at="1"],
+  .cc-motion-on .cc-pin[data-step="2"] [data-at="2"] {
+    opacity: 1;
+    translate: 6px 0;
+  }
+  .cc-motion-on .cc-pin[data-step="0"] [data-at="0"] .cc-step-dot,
+  .cc-motion-on .cc-pin[data-step="1"] [data-at="1"] .cc-step-dot,
+  .cc-motion-on .cc-pin[data-step="2"] [data-at="2"] .cc-step-dot {
+    scale: 1.18;
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+  /* The phone rocks a little between scenes. */
+  .cc-motion-on .cc-pin[data-step="0"] .cc-step-tilt { rotate: -3deg; }
+  .cc-motion-on .cc-pin[data-step="1"] .cc-step-tilt { rotate: 2deg; }
+  .cc-motion-on .cc-pin[data-step="2"] .cc-step-tilt { rotate: -1deg; }
+  /* Import: covers drop in and get checked while it's the active step. */
+  .cc-motion-on .cc-pin:not([data-step="0"]) .cc-step-thumb { opacity: 0; translate: 0 10px; }
+  .cc-motion-on .cc-pin:not([data-step="0"]) .cc-step-check { scale: 0; }
+  .cc-motion-on .cc-pin:not([data-step="1"]) .cc-step-draft { opacity: 0; translate: 0 14px; }
+}
+
+/* Portfolio deck: two rows slide opposite ways with scroll. */
+.cc-deck {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.cc-motion-on .cc-deck-row {
+  translate: calc((0.5 - var(--p, 0.5)) * var(--dir, 1) * 36rem) 0;
+  will-change: translate;
+}
+
+/* Nova typing dots. */
+.cc-typing > span {
+  animation: cc-typing 1.2s ease-in-out infinite;
+}
+.cc-typing > span:nth-child(2) { animation-delay: 150ms; }
+.cc-typing > span:nth-child(3) { animation-delay: 300ms; }
+@keyframes cc-typing {
+  0%, 60%, 100% { translate: 0 0; opacity: 0.35; }
+  30% { translate: 0 -4px; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal] .cc-pop,
+  .cc-screen,
+  .cc-step,
+  .cc-step-dot,
+  .cc-step-tilt {
+    transition: none !important;
+  }
+  .cc-float,
+  .cc-march,
+  .cc-wobble,
+  .cc-playhead,
+  .cc-orbit,
+  .cc-orbit-upright,
+  .cc-hot,
+  .cc-node-pulse,
+  .cc-typing > span {
     animation: none !important;
   }
 }

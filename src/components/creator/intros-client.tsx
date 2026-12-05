@@ -4,11 +4,10 @@ import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 export function IntrosClient() {
   const utils = api.useUtils();
@@ -47,8 +46,8 @@ export function IntrosClient() {
       <GlassCard brutal className="p-6">
         <h2 className="text-lg font-black text-ink">Your mutual connections</h2>
         <p className="mt-1 text-sm text-cool-sky-200">
-          People you follow who follow you back. Import an Instagram data export
-          later; add a few manually now.
+          People you follow who follow you back. Add their handles and we&apos;ll
+          show you who has worked with brands you could pitch.
         </p>
         <form
           className="mt-4 flex flex-col gap-2 sm:flex-row"
@@ -59,7 +58,7 @@ export function IntrosClient() {
           }}
         >
           <input
-            className={inputClass}
+            className={fieldClass}
             placeholder="@mutual"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
@@ -124,7 +123,7 @@ export function IntrosClient() {
                     {suggestion.creatorHandle}
                   </span>
                 </div>
-                <p className="mt-3 flex-1 rounded-xl border-2 border-ink bg-cool-sky-900/60 p-3 text-sm text-ink">
+                <p className="mt-3 flex-1 rounded-chunky border-2 border-ink bg-cool-sky-900 p-3 text-sm text-ink">
                   {suggestion.message}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
@@ -297,7 +298,7 @@ export function BusinessDashboard() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. someone who films recipe videos"
-            className="border-ink text-ink shadow-brutal-sm placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-cool-sky-400/40 w-full rounded-xl border-2 bg-white px-3 py-2 text-sm font-medium transition outline-none focus:ring-2"
+            className={fieldClass}
           />
           <BrutalButton type="submit" variant="primary" className="shrink-0">
             Re-rank

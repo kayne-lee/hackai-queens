@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { PortfolioList } from "~/components/portfolio/portfolio-list";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
+
+
+export const metadata: Metadata = { title: "Portfolios" };
 
 export default async function PortfoliosPage() {
   const session = await auth();

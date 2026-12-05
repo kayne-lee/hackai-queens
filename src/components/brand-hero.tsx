@@ -4,7 +4,7 @@ import { BRAND } from "~/components/brand";
 import { Badge } from "~/components/ui/badge";
 
 /**
- * Animated landing hero: a faster (~1.3s) take on `public/brand/intro.html`.
+ * Animated landing hero: a fast (~0.75s) take on `public/brand/intro.html`.
  * Pure CSS (keyframes in globals.css under "Brand hero intro"), so it stays a
  * server component and re-plays whenever the hero mounts. Every animated
  * element's resting style is its final frame, so `prefers-reduced-motion`
@@ -54,7 +54,7 @@ export function BrandHero() {
 
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
-      <div className="cc-pop-down inline-block" style={delay(1050)}>
+      <div className="inline-block">
         <Badge
           tone="gold"
           className="px-3 py-1.5 text-sm normal-case tracking-[0.02em]"
@@ -74,15 +74,6 @@ export function BrandHero() {
             aria-hidden
             className="cc-mark relative block h-14 w-14 shrink-0 sm:h-20 sm:w-20 md:h-24 md:w-24"
           >
-            <span className="pointer-events-none absolute inset-0">
-              {Array.from({ length: 8 }, (_, i) => (
-                <span
-                  key={i}
-                  className="cc-ray"
-                  style={{ "--a": `${i * 45}deg` } as CSSProperties}
-                />
-              ))}
-            </span>
             <Arc d={ARC_A} fill="#5AA9E6" id="a" />
             <Arc d={ARC_B} fill="#FF6392" id="b" />
           </span>
@@ -101,7 +92,7 @@ export function BrandHero() {
                       className="cc-letter inline-block"
                       style={
                         {
-                          ...delay(450 + i * 22),
+                          ...delay(100 + i * 14),
                           "--tilt": `${((i * 37) % 30) - 15}deg`,
                         } as CSSProperties
                       }
@@ -117,7 +108,7 @@ export function BrandHero() {
 
         <span
           className="cc-rise mt-6 block text-2xl font-bold tracking-tight text-ink sm:text-4xl"
-          style={delay(700)}
+          style={delay(150)}
         >
           Turn your circle into{" "}
           <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">

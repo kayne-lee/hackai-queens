@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 import type { PortfolioSection, PortfolioTheme } from "~/lib/json";
 import { api } from "~/trpc/react";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 const SECTION_TYPES: PortfolioSection["type"][] = [
   "about",
@@ -82,7 +81,7 @@ export function PortfolioEditor({ id }: { id: string }) {
         <label className="mt-4 flex flex-col gap-1.5 text-sm font-bold text-ink">
           Title
           <input
-            className={inputClass}
+            className={fieldClass}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
@@ -91,7 +90,7 @@ export function PortfolioEditor({ id }: { id: string }) {
         <label className="mt-3 flex flex-col gap-1.5 text-sm font-bold text-ink">
           Template
           <select
-            className={inputClass}
+            className={fieldClass}
             value={templateId}
             onChange={(e) => setTemplateId(e.target.value)}
           >
@@ -169,7 +168,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           {sections.map((section, index) => (
             <div
               key={section.id}
-              className="rounded-xl border-2 border-ink bg-white/80 p-3 shadow-brutal-sm"
+              className="rounded-chunky border-2 border-ink bg-bright-snow p-3 shadow-brutal-sm"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-cool-sky-300">
@@ -207,7 +206,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                 </div>
               </div>
               <input
-                className={`${inputClass} mt-2`}
+                className={`${fieldClass} mt-2`}
                 value={section.title ?? ""}
                 placeholder="Section title"
                 onChange={(e) =>
@@ -220,7 +219,7 @@ export function PortfolioEditor({ id }: { id: string }) {
               />
               {section.type !== "videos" ? (
                 <textarea
-                  className={`${inputClass} mt-2 min-h-16`}
+                  className={`${fieldClass} mt-2 min-h-16`}
                   value={section.body ?? ""}
                   placeholder="Section body"
                   onChange={(e) =>
