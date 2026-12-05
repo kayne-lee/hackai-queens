@@ -35,13 +35,15 @@ export const authRouter = createTRPCRouter({
       }
 
       const passwordHash = await hashPassword(input.password);
+      const name = input.name ?? input.username;
 
       const user = await ctx.db.user.create({
         data: {
           username: input.username,
           passwordHash,
-          name: input.name ?? input.username,
-          creatorProfile: { create: {} },
+          name,
+          // Prefills "Display name" in onboarding.
+          creatorProfile: { create: { name } },
         },
         select: { id: true, username: true },
       });

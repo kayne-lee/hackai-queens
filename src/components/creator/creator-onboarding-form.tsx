@@ -323,11 +323,6 @@ export function CreatorOnboardingForm() {
       onStepChange={changeStep}
       steps={steps}
       onComplete={onComplete}
-      eyebrow={
-        step === 0
-          ? "Creator onboarding"
-          : `Creator onboarding · step ${step + 1}`
-      }
       notice={
         notice ? (
           <WizardNotice tone={notice.tone}>{notice.text}</WizardNotice>
@@ -369,9 +364,6 @@ export function CreatorOnboardingForm() {
               />
             </label>
           </div>
-          <p className={hintClass}>
-            Add a display name and your TikTok handle to continue.
-          </p>
         </>
       ) : null}
 

@@ -27,7 +27,7 @@ export default async function CreatorOnboardingPage() {
       <SectionHeading
         eyebrow="Creator onboarding"
         title="Build your portfolio"
-        subtitle="Add your details and past work. We use this to match you with local brand deals and to build targeted UGC portfolios."
+        subtitle="Add your details and past work. We use this to find local brands for you and to build your pitch portfolios."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
             Back to Dashboard
