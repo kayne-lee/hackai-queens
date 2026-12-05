@@ -10,8 +10,8 @@ export async function SiteHeader() {
   const session = await auth();
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3">
-      <Card className="mx-auto max-w-6xl px-4 py-3">
+    <header className="sticky top-0 z-40 mx-auto max-w-6xl px-4 pt-3">
+      <Card className="px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"

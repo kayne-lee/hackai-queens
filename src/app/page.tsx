@@ -130,14 +130,17 @@ export default async function Home() {
 
       <CoachDemo />
 
-      <section aria-labelledby="faq-heading" className="mt-28 max-w-3xl">
+      <section
+        aria-labelledby="faq-heading"
+        className="mt-28 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-12"
+      >
         <h2
           id="faq-heading"
           className="text-ink text-3xl font-black tracking-tight sm:text-4xl"
         >
           Common questions
         </h2>
-        <div className="mt-8 flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {faqs.map((faq) => (
             <details
               key={faq.q}
