@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CreatorProfileEditor } from "~/components/creator/creator-profile-editor";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
+
+
+export const metadata: Metadata = { title: "Profile & brand plan" };
 
 export default async function CreatorProfilePage() {
   const session = await auth();
