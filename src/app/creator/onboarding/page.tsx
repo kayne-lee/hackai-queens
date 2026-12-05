@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Creator onboarding" };
 export default async function CreatorOnboardingPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   // Once a creator has a handle, they've started onboarding — send them to the
   // profile/portfolio editor instead of replaying the wizard.

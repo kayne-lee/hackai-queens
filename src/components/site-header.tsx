@@ -27,13 +27,10 @@ export async function SiteHeader() {
             {session?.user ? (
               <>
                 <span className="text-cool-sky-200 hidden sm:inline">
-                  {session.user.name ?? session.user.username} ·{" "}
-                  {session.user.role === "BUSINESS" ? "Business" : "Creator"}
+                  {session.user.name ?? session.user.username}
                 </span>
                 <BrutalButton
-                  href={
-                    session.user.role === "BUSINESS" ? "/business" : "/creator"
-                  }
+                  href="/creator"
                   variant="ghost"
                   size="sm"
                 >

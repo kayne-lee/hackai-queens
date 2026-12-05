@@ -11,7 +11,6 @@ export const metadata: Metadata = { title: "Warm intros" };
 export default async function IntrosPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">

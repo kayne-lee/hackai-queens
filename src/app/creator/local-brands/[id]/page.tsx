@@ -6,7 +6,6 @@ import { auth } from "~/server/auth";
 export default async function LocalBrandPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
   const { id } = await params;
 
   return (

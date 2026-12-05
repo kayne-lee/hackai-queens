@@ -11,7 +11,6 @@ export const metadata: Metadata = { title: "Portfolios" };
 export default async function PortfoliosPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">

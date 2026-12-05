@@ -29,7 +29,6 @@ export default async function CreatorDashboard({
   const { path } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   const profile = await db.creatorProfile.findUnique({
     where: { userId: session.user.id },
