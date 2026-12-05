@@ -61,63 +61,67 @@ export function BrandHero() {
         </Badge>
       </div>
 
-      <h1 className="mt-8 flex flex-col items-center justify-center gap-4 md:flex-row md:gap-6">
-        <span className="sr-only">{BRAND.name}</span>
+      {/* The h1 carries both the name and the value prop, so heading
+          navigation and search read "Creator Circle: Turn your circle into
+          brand deals." The animated mark and letters are decorative. */}
+      <h1 className="mt-8">
+        <span className="sr-only">{BRAND.name}: </span>
+        <span className="flex flex-col items-center justify-center gap-4 md:flex-row md:gap-6">
+          <span
+            aria-hidden
+            className="cc-mark relative block h-14 w-14 shrink-0 sm:h-20 sm:w-20 md:h-24 md:w-24"
+          >
+            <span className="pointer-events-none absolute inset-0">
+              {Array.from({ length: 8 }, (_, i) => (
+                <span
+                  key={i}
+                  className="cc-ray"
+                  style={{ "--a": `${i * 45}deg` } as CSSProperties}
+                />
+              ))}
+            </span>
+            <Arc d={ARC_A} fill="#5AA9E6" id="a" />
+            <Arc d={ARC_B} fill="#FF6392" id="b" />
+          </span>
 
-        <span
-          aria-hidden
-          className="cc-mark relative block h-14 w-14 shrink-0 sm:h-20 sm:w-20 md:h-24 md:w-24"
-        >
-          <span className="pointer-events-none absolute inset-0">
-            {Array.from({ length: 8 }, (_, i) => (
-              <span
-                key={i}
-                className="cc-ray"
-                style={{ "--a": `${i * 45}deg` } as CSSProperties}
-              />
+          <span
+            aria-hidden
+            className="flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.08em] text-[clamp(2.5rem,11vw,4.5rem)] font-black leading-none tracking-[-0.035em] text-ink"
+          >
+            {words.map((word, w) => (
+              <span key={w} className="inline-flex whitespace-nowrap">
+                {[...word].map((char, c) => {
+                  const i = wordStart[w]! + c;
+                  return (
+                    <span
+                      key={c}
+                      className="cc-letter inline-block"
+                      style={
+                        {
+                          ...delay(450 + i * 22),
+                          "--tilt": `${((i * 37) % 30) - 15}deg`,
+                        } as CSSProperties
+                      }
+                    >
+                      {char}
+                    </span>
+                  );
+                })}
+              </span>
             ))}
           </span>
-          <Arc d={ARC_A} fill="#5AA9E6" id="a" />
-          <Arc d={ARC_B} fill="#FF6392" id="b" />
         </span>
 
         <span
-          aria-hidden
-          className="flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.08em] text-[clamp(2.5rem,11vw,4.5rem)] font-black leading-none tracking-[-0.035em] text-ink"
+          className="cc-rise mt-6 block text-2xl font-bold tracking-tight text-ink sm:text-4xl"
+          style={delay(700)}
         >
-          {words.map((word, w) => (
-            <span key={w} className="inline-flex whitespace-nowrap">
-              {[...word].map((char, c) => {
-                const i = wordStart[w]! + c;
-                return (
-                  <span
-                    key={c}
-                    className="cc-letter inline-block"
-                    style={
-                      {
-                        ...delay(450 + i * 22),
-                        "--tilt": `${((i * 37) % 30) - 15}deg`,
-                      } as CSSProperties
-                    }
-                  >
-                    {char}
-                  </span>
-                );
-              })}
-            </span>
-          ))}
+          Turn your circle into{" "}
+          <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">
+            brand deals.
+          </span>
         </span>
       </h1>
-
-      <p
-        className="cc-rise mt-6 text-2xl font-bold tracking-tight text-ink sm:text-4xl"
-        style={delay(700)}
-      >
-        Turn your circle into{" "}
-        <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">
-          brand deals.
-        </span>
-      </p>
     </div>
   );
 }
