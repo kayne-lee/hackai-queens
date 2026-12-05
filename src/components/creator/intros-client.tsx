@@ -123,7 +123,7 @@ export function IntrosClient() {
                     {suggestion.creatorHandle}
                   </span>
                 </div>
-                <p className="mt-3 flex-1 rounded-xl border-2 border-ink bg-cool-sky-900/60 p-3 text-sm text-ink">
+                <p className="mt-3 flex-1 rounded-chunky border-2 border-ink bg-cool-sky-900 p-3 text-sm text-ink">
                   {suggestion.message}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">

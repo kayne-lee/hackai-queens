@@ -168,7 +168,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           {sections.map((section, index) => (
             <div
               key={section.id}
-              className="rounded-xl border-2 border-ink bg-white/80 p-3 shadow-brutal-sm"
+              className="rounded-chunky border-2 border-ink bg-bright-snow p-3 shadow-brutal-sm"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-cool-sky-300">

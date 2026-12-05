@@ -102,7 +102,7 @@ export function WizardSummary({
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-chunky border-ink shadow-brutal-sm min-w-0 border-2 bg-white/80 px-3 py-2"
+          className="rounded-chunky border-ink shadow-brutal-sm min-w-0 border-2 bg-bright-snow px-3 py-2"
         >
           <dt className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
             {item.label}

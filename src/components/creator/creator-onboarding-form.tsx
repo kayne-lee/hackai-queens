@@ -317,7 +317,7 @@ export function CreatorOnboardingForm() {
 
   if (isLoading) {
     return (
-      <div className="rounded-chunky border-ink shadow-brutal-sm mx-auto w-full max-w-3xl border-2 bg-white/80 p-8">
+      <div className="rounded-chunky border-ink shadow-brutal-sm mx-auto w-full max-w-3xl border-2 bg-bright-snow p-8">
         <p className="text-cool-sky-200 text-sm font-medium">
           Loading your profile…
         </p>
@@ -420,7 +420,7 @@ export function CreatorOnboardingForm() {
 
       {step === 2 ? (
         <>
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-white/80 p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelClass}>
                 Type
@@ -513,7 +513,7 @@ export function CreatorOnboardingForm() {
                 portfolioItems.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-chunky border-ink shadow-brutal-sm flex items-start justify-between gap-3 border-2 bg-white/80 p-3"
+                    className="rounded-chunky border-ink shadow-brutal-sm flex items-start justify-between gap-3 border-2 bg-bright-snow p-3"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -625,7 +625,7 @@ export function CreatorOnboardingForm() {
             ]}
           />
 
-          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-white/80 p-4">
+          <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
             <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
               Introduction
             </p>
@@ -635,7 +635,7 @@ export function CreatorOnboardingForm() {
           </div>
 
           {portfolioItems.length ? (
-            <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-white/80 p-4">
+            <div className="rounded-chunky border-ink shadow-brutal-sm border-2 bg-bright-snow p-4">
               <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
                 Portfolio preview
               </p>
