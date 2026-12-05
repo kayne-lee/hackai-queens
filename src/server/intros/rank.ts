@@ -30,7 +30,9 @@ import { runAgentPrompt } from "~/server/opencode/client";
  *
  * A deterministic score from the same signals orders the list until the
  * model's ranking is ready, and is the fallback when the model is down.
- * Rankings are cached per creator + candidate set; `ensureRanking` runs at
+ * Rankings are cached in memory (not the database) per creator + candidate
+ * set + the profile fields the ranker reads, so page loads reuse them until
+ * something relevant changes or the server restarts. `ensureRanking` runs at
  * most one ranking per creator at a time, in the background.
  */
 
@@ -66,6 +68,8 @@ export type IntroRanking = {
 const clean = (handle: string) => handle.replace(/^@/, "").trim().toLowerCase();
 
 function rankKey(creatorId: string, candidates: IntroCandidate[], creatorStamp: string): string {
+  // creatorStamp is the profile text the ranker reads, so stat refreshes and
+  // other profile writes don't trigger a re-rank.
   const hash = createHash("sha1")
     .update([creatorStamp, ...candidates.map((c) => c.id).sort()].join("|"))
     .digest("hex")
@@ -275,8 +279,13 @@ async function computeRanking(creator: CreatorContext, candidates: IntroCandidat
 // Entry point
 // ---------------------------------------------------------------------------
 
-const inflight: Map<string, Promise<void>> = ((globalThis as { __introRankInflight?: Map<string, Promise<void>> })
-  .__introRankInflight ??= new Map());
+const store = globalThis as {
+  __introRankInflight?: Map<string, Promise<void>>;
+  __introRankCache?: Map<string, { value: IntroRanking; expiresAt: number }>;
+};
+const inflight = (store.__introRankInflight ??= new Map());
+/** In-memory ranking cache (HMR-safe). Lost on restart, which is fine: it re-ranks once. */
+const rankCache = (store.__introRankCache ??= new Map());
 
 /**
  * The cached ranking for this creator's current intros, or `pending` while
@@ -285,17 +294,15 @@ const inflight: Map<string, Promise<void>> = ((globalThis as { __introRankInflig
 export async function ensureRanking(creatorId: string, candidates: IntroCandidate[]): Promise<IntroRanking> {
   if (!candidates.length) return { status: "ready", ranks: {} };
   const ranked = [...candidates].sort((a, b) => quickScore(b) - quickScore(a)).slice(0, MAX_CANDIDATES);
-  const profile = await db.creatorProfile.findUnique({ where: { id: creatorId }, select: { updatedAt: true } });
-  const key = rankKey(creatorId, ranked, profile?.updatedAt.toISOString() ?? "");
+  const profile = await db.creatorProfile.findUnique({
+    where: { id: creatorId },
+    select: { name: true, bio: true, niche: true, city: true, brandPlan: true },
+  });
+  const key = rankKey(creatorId, ranked, JSON.stringify(profile ?? {}));
 
-  const hit = await db.scrapeCache.findUnique({ where: { key } }).catch(() => null);
-  if (hit && hit.expiresAt.getTime() > Date.now()) {
-    try {
-      return JSON.parse(hit.value) as IntroRanking;
-    } catch {
-      // recompute
-    }
-  }
+  const hit = rankCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.value;
+  if (hit) rankCache.delete(key);
 
   if (!inflight.has(creatorId)) {
     const run = (async () => {
@@ -304,12 +311,9 @@ export async function ensureRanking(creatorId: string, candidates: IntroCandidat
       const result = await computeRanking(creator, ranked);
       // Cache model rankings for a week; a fallback only briefly, so it retries.
       const ttl = result.status === "ready" ? RANK_TTL_MS : 10 * 60 * 1000;
-      const value = JSON.stringify(result);
-      await db.scrapeCache.upsert({
-        where: { key },
-        update: { value, expiresAt: new Date(Date.now() + ttl), createdAt: new Date() },
-        create: { key, value, expiresAt: new Date(Date.now() + ttl) },
-      });
+      // Drop this creator's older rankings so the map can't grow unbounded.
+      for (const old of rankCache.keys()) if (old.startsWith(`intro-rank:${CACHE_VERSION}:${creatorId}:`)) rankCache.delete(old);
+      rankCache.set(key, { value: result, expiresAt: Date.now() + ttl });
     })()
       .catch((error: unknown) => {
         console.warn("[intro-rank] failed:", error instanceof Error ? error.message : error);

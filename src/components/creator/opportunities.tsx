@@ -6,7 +6,8 @@ import { LocalBrands } from "~/components/creator/local-brands";
 import { PitchesFeed } from "~/components/creator/pitches-feed";
 import { TabStrip } from "~/components/creator/tab-strip";
 import { WarmIntrosFeed } from "~/components/creator/warm-intros-feed";
-import { MarkSpinner, SkeletonList } from "~/components/ui/loaders";
+import { WarmIntrosFeedSkeleton } from "~/components/creator/intro-skeletons";
+import { MarkSpinner } from "~/components/ui/loaders";
 import { api } from "~/trpc/react";
 
 type Path = "intros" | "local" | "pitches";
@@ -114,11 +115,9 @@ export function Opportunities({
         className="min-w-0"
       >
         {!path ? (
-          <SkeletonList
-            count={2}
-            label="Finding brands for you"
-            className="md:grid-cols-2"
-          />
+          // Same stacked skeleton the intros feed shows, so the loader
+          // doesn't switch from a 2-up grid to a vertical list.
+          <WarmIntrosFeedSkeleton />
         ) : active === "intros" ? (
           <WarmIntrosFeed />
         ) : active === "pitches" ? (

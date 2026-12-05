@@ -242,7 +242,13 @@ export function IntroDraft({
         id={`intro-${handle}-${localBusinessId ?? businessHandle}`}
         // Fills the column (so it lines up with the video tile) but never
         // shrinks below the text, so nothing is cut off on phones.
-        className={cn(textareaClass, "field-sizing-content flex-1 resize-none")}
+        className={cn(
+          textareaClass,
+          "field-sizing-content flex-1 resize-none",
+          // A sky hard shadow on focus instead of the outline, which drew a
+          // second ink border around the box.
+          "focus-visible:shadow-[4px_4px_0_var(--color-cool-sky)] focus-visible:outline-none",
+        )}
         rows={Math.min(10, Math.max(4, Math.ceil(text.length / 60) + 1))}
         value={text}
         onChange={(event) => setText(event.target.value)}

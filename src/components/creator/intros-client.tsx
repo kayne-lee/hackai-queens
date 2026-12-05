@@ -4,6 +4,10 @@ import { useState } from "react";
 
 import { FollowerSync } from "~/components/creator/follower-sync";
 import {
+  IntrosPageSkeleton,
+  WarmIntroListSkeleton,
+} from "~/components/creator/intro-skeletons";
+import {
   RankingNote,
   WarmIntroCard,
 } from "~/components/creator/warm-intro-card";
@@ -36,6 +40,15 @@ export function IntrosClient() {
   });
 
   const [handle, setHandle] = useState("");
+  // Shares FollowerSync's query, so the page can wait for it too.
+  const followers = api.connection.followerStatus.useQuery();
+
+  // Show the page all at once: same-size skeletons until every card has data.
+  if (connections.isLoading || suggestions.isLoading || followers.isLoading) {
+    return <IntrosPageSkeleton />;
+  }
+  // The first ranking reorders and filters the list, so hold the cards until it's done.
+  const ranking = suggestions.data?.some((item) => item.rankingPending);
 
   return (
     <div className="flex flex-col gap-8">
@@ -120,11 +133,11 @@ export function IntrosClient() {
           People in your circle who already worked with these local businesses,
           best fit for you first.
         </p>
-        {suggestions.data?.some((item) => item.rankingPending) && (
-          <RankingNote />
-        )}
+        {ranking && <RankingNote />}
         <div className="mt-4 flex flex-col gap-4">
-          {suggestions.data?.length ? (
+          {ranking ? (
+            <WarmIntroListSkeleton />
+          ) : suggestions.data?.length ? (
             suggestions.data.map((suggestion) => (
               <WarmIntroCard key={suggestion.id} item={suggestion} />
             ))

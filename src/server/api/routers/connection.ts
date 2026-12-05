@@ -5,7 +5,7 @@ import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { followerDealHandles } from "~/server/connections/tiktok-followers";
 import { scrapeCreatorsKey } from "~/server/discovery/scrapecreators";
 import { getCity } from "~/server/discovery/cities";
-import { brandBrief } from "~/server/intros/brand-brief";
+import { brandBrief, cachedBrandBriefs } from "~/server/intros/brand-brief";
 import { cachedIntroDrafts, introDraftKey } from "~/server/intros/draft";
 import {
   RECOMMENDED_AT,
@@ -324,6 +324,10 @@ export const connectionRouter = createTRPCRouter({
 
     // Attach any personal drafts the agent already wrote (no research here).
     const drafts = await cachedIntroDrafts(suggestions.map((s) => s.draftKey));
+    // And the "Known for" tags, so cards render complete instead of growing.
+    const briefs = await cachedBrandBriefs(
+      suggestions.map((s) => s.localBusinessId).filter((id): id is string => Boolean(id)),
+    );
 
     // Curated order: the ranking agent (background, cached) scores each intro
     // on content similarity, brand fit, deal quality and whether the brand is
@@ -348,6 +352,8 @@ export const connectionRouter = createTRPCRouter({
       .map(({ draftKey, ...suggestion }) => ({
         ...suggestion,
         draft: drafts.get(draftKey) ?? null,
+        /** Cached "Known for" tags; null means not written yet (the card fetches it). */
+        knownFor: suggestion.localBusinessId ? (briefs.get(suggestion.localBusinessId)?.knownFor ?? null) : null,
         /** Why this intro fits the creator (from the ranking agent). */
         fit: ranking.ranks[suggestion.id] ?? null,
         recommended: (ranking.ranks[suggestion.id]?.score ?? 0) >= RECOMMENDED_AT,

@@ -114,6 +114,24 @@ async function sources(business: {
   return out;
 }
 
+/** Already-written briefs for many brands at once (cache only, no fetching). */
+export async function cachedBrandBriefs(localBusinessIds: string[]): Promise<Map<string, BrandBrief>> {
+  const found = new Map<string, BrandBrief>();
+  const ids = [...new Set(localBusinessIds)];
+  if (!ids.length) return found;
+  const rows = await db.scrapeCache.findMany({
+    where: { key: { in: ids.map((id) => `brand-brief:v1:${id}`) }, expiresAt: { gt: new Date() } },
+  });
+  for (const row of rows) {
+    try {
+      found.set(row.key.slice("brand-brief:v1:".length), JSON.parse(row.value) as BrandBrief);
+    } catch {
+      // ignore corrupt rows
+    }
+  }
+  return found;
+}
+
 export async function brandBrief(localBusinessId: string): Promise<BrandBrief | null> {
   const business = await db.localBusiness.findUnique({ where: { id: localBusinessId } });
   if (!business) return null;

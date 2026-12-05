@@ -550,9 +550,12 @@ brand, written by an agent that researches first. No templates in the UI.
   the background (one per creator, `globalThis` in-flight map); until then
   `connection.suggestions` orders by `quickScore` (mutual, active, paid,
   recency) and sets `rankingPending`, and the lists poll every 3s and show
-  "Ranking your intros…". Cached `intro-rank:v4:<creatorId>:<hash of
-  candidate ids + profile updatedAt>` for 7 days (fallback scores 10 min), so
-  new followers/brands or a profile edit re-rank. Max 30 candidates go to the
+  "Ranking your intros…". Cached **in memory, not the DB** (`globalThis.__introRankCache`, HMR-safe;
+  a server restart re-ranks once), key `intro-rank:v4:<creatorId>:<hash of
+  candidate ids + profile name/bio/niche/city/brandPlan>`, 7 days (fallback
+  scores 10 min). New followers/brands or editing those fields re-rank; stat
+  refreshes and other profile writes don't (keying on `updatedAt` re-ranked
+  after every TikTok re-import). Max 30 candidates go to the
   model (top by `quickScore`). The card shows `fit.reason` under the brand
   name. Once ranked, intros scoring below `SKIP_BELOW` (25: closed/closing
   brands, no fit) are **not returned at all** (counts drop too). The model
@@ -1164,6 +1167,15 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   intros are hidden; top picks get a green #recommended sticker.
 - 2026-12-05 — Ranking hides off-niche intros (`similar: "no"` or a
   mismatch reason is a forced skip; cache `intro-rank:v4`).
+- 2026-12-05 — Intro rankings cached in memory instead of `ScrapeCache`,
+  keyed on the profile fields the ranker reads, so loads don't re-rank.
+- 2026-12-05 — Intros load all at once: same-size skeletons
+  (`creator/intro-skeletons.tsx`, `cc-skeleton--free` in globals.css) until
+  follower status, mutuals and suggestions are all in (and while the first
+  ranking runs); `/creator/intros/loading.tsx` and the dashboard's no-tab
+  state use the same stacked skeleton (no 2-up grid). Cached "Known for" tags
+  come with `connection.suggestions` (`knownFor`). Intro textarea focus is a
+  sky hard shadow, not the outline (it drew a double border).
 - 2026-12-05 — Intro cards: name/@handle title + subtitle on the video tile
   (long handles truncate), message box aligned with the tile, Copy left /
   Rewrite right.

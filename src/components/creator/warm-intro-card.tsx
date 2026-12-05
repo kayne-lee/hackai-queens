@@ -14,12 +14,19 @@ import { api, type RouterOutputs } from "~/trpc/react";
 type Suggestion = RouterOutputs["connection"]["suggestions"][number];
 
 /** "Known for" tags from the agent's brand brief (loads lazily, cached). */
-function KnownFor({ localBusinessId }: { localBusinessId: string }) {
+function KnownFor({
+  localBusinessId,
+  initial,
+}: {
+  localBusinessId: string;
+  /** Tags that came with the intro; only fetch when they weren't cached yet. */
+  initial: string[] | null;
+}) {
   const brief = api.connection.brandBrief.useQuery(
     { localBusinessId },
-    { staleTime: Infinity, retry: false },
+    { staleTime: Infinity, retry: false, enabled: initial === null },
   );
-  const tags = brief.data?.knownFor ?? [];
+  const tags = initial ?? brief.data?.knownFor ?? [];
   if (!tags.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -74,7 +81,10 @@ export function WarmIntroCard({ item }: { item: Suggestion }) {
           </p>
         )}
         {item.localBusinessId && (
-          <KnownFor localBusinessId={item.localBusinessId} />
+          <KnownFor
+            localBusinessId={item.localBusinessId}
+            initial={item.knownFor}
+          />
         )}
       </div>
 
