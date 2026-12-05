@@ -69,7 +69,7 @@ const RESERVED_IG_PATHS = new Set([
   "developer", "direct", "sharer", "share", "web", "popular", "tags", "locations",
 ]);
 
-function distinctiveTokens(name: string): string[] {
+export function distinctiveTokens(name: string): string[] {
   return nameKeyOf(name)
     .split(" ")
     .filter((token) => token.length >= 3 && !GENERIC_NAME_WORDS.has(token));

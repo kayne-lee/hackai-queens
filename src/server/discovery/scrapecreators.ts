@@ -342,3 +342,26 @@ export async function googleSearch(query: string): Promise<GoogleResult[]> {
   return (googleSchema.safeParse(raw).data?.results ?? [])
     .filter((result): result is GoogleResult => Boolean(result.url));
 }
+
+const tiktokProfileSchema = z
+  .object({
+    user: z
+      .object({
+        uniqueId: z.string().optional(),
+        signature: z.string().optional(),
+        bioLink: z.object({ link: z.string().optional() }).partial().nullish(),
+      })
+      .partial()
+      .optional(),
+  })
+  .partial();
+
+export type TikTokProfileBio = { handle: string; bio: string; link?: string };
+
+/** TikTok profile bio + bio link (used to find a business's contact email). */
+export async function tiktokProfileBio(handle: string): Promise<TikTokProfileBio | null> {
+  const raw = await scGet("/v1/tiktok/profile", { handle }, 14 * DAY);
+  const user = tiktokProfileSchema.safeParse(raw).data?.user;
+  if (!user) return null;
+  return { handle: user.uniqueId ?? handle, bio: user.signature ?? "", link: user.bioLink?.link ?? undefined };
+}
