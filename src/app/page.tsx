@@ -67,7 +67,7 @@ async function localScanStats(): Promise<LocalScanStats | null> {
   }
 }
 
-/** Hero blocks, from the brand intro (rose, sky, gold, sky circle). */
+/** Hero blocks, from the brand intro (rose, sky, gold). */
 const HERO_BLOCKS = [
   {
     pos: "left-2 top-6 h-24 w-24",
@@ -90,13 +90,6 @@ const HERO_BLOCKS = [
     float: "4.2s",
     tone: "rounded-chunky bg-royal-gold-500 shadow-brutal-sm",
   },
-  {
-    pos: "left-[38%] top-[37rem] h-10 w-10",
-    depth: 2.4,
-    rotate: "0deg",
-    float: "5.5s",
-    tone: "rounded-full bg-sky-blue-500 shadow-brutal-sm",
-  },
 ];
 
 export default async function Home() {
@@ -115,7 +108,7 @@ export default async function Home() {
       <LandingMotion />
 
       <section data-progress="scroll" className="relative isolate">
-        {/* The brand intro's four blocks (public/brand/intro.html): they pop
+        {/* The brand intro's blocks (public/brand/intro.html): they pop
             in, bob gently, and drift at their own depth as you scroll. */}
         {HERO_BLOCKS.map((b, i) => (
           <div
