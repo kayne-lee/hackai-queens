@@ -1,4 +1,8 @@
 import { authRouter } from "~/server/api/routers/auth";
+import { businessRouter } from "~/server/api/routers/business";
+import { connectionRouter } from "~/server/api/routers/connection";
+import { creatorRouter } from "~/server/api/routers/creator";
+import { portfolioRouter } from "~/server/api/routers/portfolio";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -8,16 +12,13 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
  */
 export const appRouter = createTRPCRouter({
   auth: authRouter,
+  creator: creatorRouter,
+  business: businessRouter,
+  portfolio: portfolioRouter,
+  connection: connectionRouter,
 });
 
 // export type definition of API
 export type AppRouter = typeof appRouter;
 
-/**
- * Create a server-side caller for the tRPC API.
- * @example
- * const trpc = createCaller(createContext);
- * const res = await trpc.post.all();
- *       ^? Post[]
- */
 export const createCaller = createCallerFactory(appRouter);

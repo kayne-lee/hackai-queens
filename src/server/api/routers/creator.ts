@@ -1,0 +1,160 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+
+import { parseStringArray, stringifyJson } from "~/lib/json";
+import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { scraperService } from "~/server/scrape";
+
+const portfolioInput = z.object({
+  type: z.enum(["VIDEO", "IMAGE", "PDF", "LINK"]),
+  url: z.string().min(1).max(2000),
+  title: z.string().max(160).optional(),
+  description: z.string().max(1000).optional(),
+  tags: z.array(z.string().max(40)).max(20).optional(),
+});
+
+type Db = typeof import("~/server/db").db;
+
+async function requireCreatorId(db: Db, userId: string): Promise<string> {
+  const profile = await db.creatorProfile.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+  if (!profile) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Creator profile not found. Please sign up as a creator.",
+    });
+  }
+  return profile.id;
+}
+
+export const creatorRouter = createTRPCRouter({
+  getProfile: protectedProcedure.query(async ({ ctx }) => {
+    const profile = await ctx.db.creatorProfile.findUnique({
+      where: { userId: ctx.session.user.id },
+      include: {
+        portfolioItems: { orderBy: { createdAt: "desc" } },
+        connections: { orderBy: { createdAt: "desc" } },
+      },
+    });
+    if (!profile) return null;
+
+    return {
+      ...profile,
+      niche: parseStringArray(profile.niche),
+      portfolioItems: profile.portfolioItems.map((item) => ({
+        ...item,
+        tags: parseStringArray(item.tags),
+      })),
+    };
+  }),
+
+  updateProfile: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80).optional(),
+        handleIg: z.string().max(120).optional(),
+        handleTiktok: z.string().max(120).optional(),
+        bio: z.string().max(2000).optional(),
+        niche: z.array(z.string().min(1).max(40)).max(12).optional(),
+        city: z.string().max(120).optional(),
+        followerCount: z.number().int().min(0).max(2_000_000_000).optional(),
+        avgViews: z.number().int().min(0).max(2_000_000_000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { niche, ...rest } = input;
+      const profile = await ctx.db.creatorProfile.upsert({
+        where: { userId: ctx.session.user.id },
+        update: {
+          ...rest,
+          ...(niche !== undefined ? { niche: stringifyJson(niche) } : {}),
+        },
+        create: {
+          userId: ctx.session.user.id,
+          ...rest,
+          niche: stringifyJson(niche ?? []),
+        },
+        select: { id: true },
+      });
+      return profile;
+    }),
+
+  addPortfolioItem: protectedProcedure
+    .input(portfolioInput)
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const item = await ctx.db.portfolioItem.create({
+        data: {
+          creatorId,
+          type: input.type,
+          url: input.url,
+          title: input.title,
+          description: input.description,
+          tags: stringifyJson(input.tags ?? []),
+        },
+      });
+      return { ...item, tags: parseStringArray(item.tags) };
+    }),
+
+  removePortfolioItem: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const item = await ctx.db.portfolioItem.findFirst({
+        where: { id: input.id, creatorId },
+        select: { id: true },
+      });
+      if (!item) throw new TRPCError({ code: "NOT_FOUND" });
+      await ctx.db.portfolioItem.delete({ where: { id: item.id } });
+      return { ok: true };
+    }),
+
+  /** Try to prefill the profile from a live Instagram/TikTok scrape. */
+  previewSocial: protectedProcedure
+    .input(
+      z.object({
+        platform: z.enum(["INSTAGRAM", "TIKTOK"]),
+        handle: z.string().min(1).max(120),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      return input.platform === "INSTAGRAM"
+        ? scraperService.instagram(input.handle)
+        : scraperService.tiktok(input.handle);
+    }),
+
+  addConnection: protectedProcedure
+    .input(
+      z.object({
+        otherHandle: z.string().min(1).max(120),
+        platform: z.enum(["INSTAGRAM", "TIKTOK"]),
+        displayName: z.string().max(120).optional(),
+        isMutual: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      return ctx.db.connection.upsert({
+        where: {
+          creatorId_platform_otherHandle: {
+            creatorId,
+            platform: input.platform,
+            otherHandle: input.otherHandle,
+          },
+        },
+        update: {
+          displayName: input.displayName,
+          isMutual: input.isMutual,
+        },
+        create: {
+          creatorId,
+          otherHandle: input.otherHandle,
+          platform: input.platform,
+          displayName: input.displayName,
+          isMutual: input.isMutual,
+        },
+      });
+    }),
+});
