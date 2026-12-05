@@ -58,6 +58,24 @@ const audiences: Audience[] = [
   },
 ];
 
+const steps = [
+  {
+    title: "Connect your socials",
+    body: "Add your Instagram or TikTok handle and we pull in your 10 latest videos to start your portfolio.",
+    accent: "bg-cool-sky-500",
+  },
+  {
+    title: "Find your way in",
+    body: "Add your mutuals. We spot the ones who've worked with local brands and draft the intro message for you to copy.",
+    accent: "bg-royal-gold-500",
+  },
+  {
+    title: "Pitch warm",
+    body: "Ask for the intro and share a portfolio built for that brand. You send every message yourself.",
+    accent: "bg-rose-kiss-500",
+  },
+];
+
 export default function Home() {
   return (
     <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-16 sm:py-24">
@@ -178,6 +196,39 @@ export default function Home() {
             </BrutalButton>
           </GlassCard>
         ))}
+      </section>
+
+      <section aria-labelledby="how-heading" className="mt-24">
+        <p className="text-center text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300">
+          How it works
+        </p>
+        <h2
+          id="how-heading"
+          className="mt-2 text-center text-3xl font-black tracking-tight text-ink sm:text-4xl"
+        >
+          From follower list to brand deal
+        </h2>
+        <ol className="mt-10 grid gap-6 md:grid-cols-3">
+          {steps.map((step, i) => (
+            <li
+              key={step.title}
+              className="relative rounded-chunky border-2 border-ink bg-bright-snow p-6 shadow-brutal"
+            >
+              <span
+                aria-hidden
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink text-lg font-black text-ink shadow-brutal-sm ${step.accent}`}
+              >
+                {i + 1}
+              </span>
+              <h3 className="mt-4 text-lg font-black leading-tight text-ink">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-cool-sky-200">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <GlassCard
