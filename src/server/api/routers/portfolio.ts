@@ -61,14 +61,24 @@ function buildSections(input: {
       title: "Selected work",
       itemIds: input.itemIds.slice(0, 10),
     },
-    {
-      id: "stats",
-      type: "stats",
-      title: "Reach",
-      body: `${input.followers?.toLocaleString() ?? "—"} followers · ${
-        input.avgViews?.toLocaleString() ?? "—"
-      } avg views`,
-    },
+    // Only show reach we actually know ("— followers" reads as broken).
+    ...(input.followers != null || input.avgViews != null
+      ? [
+          {
+            id: "stats",
+            type: "stats" as const,
+            title: "Reach",
+            body: [
+              input.followers != null &&
+                `${input.followers.toLocaleString()} followers`,
+              input.avgViews != null &&
+                `${input.avgViews.toLocaleString()} avg views`,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          },
+        ]
+      : []),
     ...(input.brands.length
       ? [
           {

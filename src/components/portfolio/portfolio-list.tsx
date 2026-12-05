@@ -46,10 +46,16 @@ export function PortfolioList() {
               setTitle("");
             }}
           >
-            <p className="text-ink text-sm font-bold">From template</p>
+            <label
+              htmlFor="portfolio-title"
+              className="text-ink text-sm font-bold"
+            >
+              Portfolio title
+            </label>
             <input
+              id="portfolio-title"
               className={fieldClass}
-              placeholder="Portfolio title"
+              placeholder="e.g. For Corner Bakery"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />

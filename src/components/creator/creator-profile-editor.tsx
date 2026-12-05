@@ -41,7 +41,7 @@ const EMPTY: Form = {
 const TABS: Array<{ id: Tab; label: string; desc: string }> = [
   { id: "details", label: "Details", desc: "Name, handle, niche & intro" },
   { id: "videos", label: "Videos", desc: "Your TikTok portfolio" },
-  { id: "plan", label: "Business Plan", desc: "Shape your direction" },
+  { id: "plan", label: "Brand Plan", desc: "Shape your direction" },
 ];
 
 function toCount(value: string): number | undefined {
@@ -411,7 +411,7 @@ export function CreatorProfileEditor() {
 
       {tab === "plan" ? (
         <Card className="p-6">
-          <h2 className="text-ink text-lg font-black">Business Plan</h2>
+          <h2 className="text-ink text-lg font-black">Personal Brand Plan</h2>
           <BrandPlanChat initialPlan={data?.brandPlan ?? ""} />
         </Card>
       ) : null}

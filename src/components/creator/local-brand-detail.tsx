@@ -31,7 +31,11 @@ export function LocalBrandDetail({ id }: { id: string }) {
       <SectionHeading
         eyebrow={business.address ?? undefined}
         title={business.name}
-        subtitle={business.note ?? undefined}
+        subtitle={
+          // The stored note ends with scan diagnostics ("· 4 non-creator
+          // accounts ignored (llm)"); creators only see the summary.
+          business.note?.split(" · ")[0] ?? undefined
+        }
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
             Back to Dashboard

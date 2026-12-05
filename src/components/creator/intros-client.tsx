@@ -115,9 +115,11 @@ export function IntrosClient() {
                   .
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Badge tone="gold">{suggestion.stage}</Badge>
-                  <span className="text-cool-sky-300 text-xs font-medium tracking-wide uppercase">
-                    {suggestion.creatorHandle}
+                  <Badge tone="gold">
+                    {suggestion.stage === "ACTIVE" ? "Recent" : "Past"}
+                  </Badge>
+                  <span className="text-cool-sky-300 text-xs font-medium">
+                    via {suggestion.creatorHandle}
                   </span>
                 </div>
                 <p className="rounded-chunky border-ink bg-cool-sky-900 text-ink mt-3 flex-1 border-2 p-3 text-sm">

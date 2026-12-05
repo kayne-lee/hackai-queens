@@ -94,7 +94,7 @@ export default async function CreatorDashboard({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-ink text-4xl font-black tracking-tight sm:text-5xl">
-            Hi {name}
+            Hi, {name.split(" ")[0]}
           </h1>
           <p className="text-cool-sky-200 mt-2 text-base">{summary}</p>
         </div>

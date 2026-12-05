@@ -84,7 +84,7 @@ export function businessVideos(business: {
 }
 
 const CATEGORY_LABEL: Record<string, string> = {
-  cafe: "Cafe",
+  cafe: "Café",
   dessert: "Dessert",
   food: "Restaurant",
 };
@@ -268,7 +268,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         <div>
           <h2 className="text-ink text-2xl font-black">Brands to pitch</h2>
           <p className="text-cool-sky-200 mt-2 max-w-prose text-sm">
-            Pick a city to see local cafes and restaurants that already work
+            Pick a city to see local cafés and restaurants that already work
             with creators. We cover{" "}
             {data.cities.map((city) => city.name).join(" and ")} so far.
           </p>
@@ -307,8 +307,8 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
             </h2>
           )}
           <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
-            Local spots creators already make videos for. None of them are on
-            Creator Circle yet, so you&apos;d be first.
+            Local spots creators already make videos for, so you know
+            they&apos;re open to working with you.
           </p>
         </div>
         {running ? (
@@ -334,7 +334,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
               type="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
-              placeholder={`Search ${city.name} restaurants, cafes, streets…`}
+              placeholder={`Search ${city.name} restaurants, cafés, streets…`}
               className={cn(
                 controlClass,
                 "placeholder:text-ink/40 w-full font-medium",

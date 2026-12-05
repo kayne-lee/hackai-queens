@@ -59,7 +59,7 @@ export function UgcVideoTile({
             src={video.thumbnail}
             alt={video.caption ?? "Creator video"}
             loading="lazy"
-            className="aspect-[9/16] w-full object-cover"
+            className="bg-cool-sky-900 aspect-[9/16] w-full object-cover"
           />
         ) : (
           <div className="bg-cool-sky-900 text-cool-sky-300 flex aspect-[9/16] w-full items-center justify-center text-xs font-bold tracking-wide uppercase">
