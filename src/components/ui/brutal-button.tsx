@@ -1,0 +1,105 @@
+"use client";
+
+import Link from "next/link";
+import type {
+  AnchorHTMLAttributes,
+  ButtonHTMLAttributes,
+  ReactNode,
+} from "react";
+
+import { cn } from "~/lib/utils";
+
+export type BrutalButtonVariant = "primary" | "accent" | "danger" | "ghost";
+export type BrutalButtonSize = "sm" | "md" | "lg";
+
+const BASE =
+  "inline-flex items-center justify-center gap-2 rounded-chunky border-2 border-ink font-bold tracking-tight transition-[transform,box-shadow,background-color,color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-kiss-500 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:pointer-events-none disabled:translate-x-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none";
+
+const VARIANTS: Record<BrutalButtonVariant, string> = {
+  primary: "bg-cool-sky-500 text-ink shadow-brutal hover:bg-cool-sky-400",
+  accent: "bg-royal-gold-500 text-ink shadow-brutal hover:bg-royal-gold-400",
+  danger: "bg-rose-kiss-500 text-ink shadow-brutal hover:bg-rose-kiss-600",
+  ghost: "bg-bright-snow text-ink shadow-brutal hover:bg-cool-sky-900",
+};
+
+const SIZES: Record<BrutalButtonSize, string> = {
+  sm: "px-3 py-1.5 text-xs",
+  md: "px-4 py-2 text-sm",
+  lg: "px-6 py-3 text-base",
+};
+
+type SharedProps = {
+  variant?: BrutalButtonVariant;
+  size?: BrutalButtonSize;
+  fullWidth?: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
+type BrutalButtonAsButton = SharedProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> & {
+    href?: undefined;
+  };
+
+type BrutalButtonAsLink = SharedProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "children"> & {
+    href: string;
+  };
+
+export type BrutalButtonProps = BrutalButtonAsButton | BrutalButtonAsLink;
+
+/**
+ * A real `<button>` or (when `href` is set) a Next `<Link>`, with a thick ink
+ * border, hard offset shadow, and a press-in effect. Neobrutalist accent — not
+ * the primary skeleton, but the loud interactive layer.
+ */
+export function BrutalButton(props: BrutalButtonProps) {
+  const {
+    variant = "primary",
+    size = "md",
+    fullWidth = false,
+    className,
+    children,
+  } = props;
+
+  const classes = cn(
+    BASE,
+    VARIANTS[variant],
+    SIZES[size],
+    fullWidth && "w-full",
+    className,
+  );
+
+  if (props.href !== undefined) {
+    const {
+      href,
+      variant: _variant,
+      size: _size,
+      fullWidth: _fullWidth,
+      className: _className,
+      children: _children,
+      ...rest
+    } = props as BrutalButtonAsLink;
+
+    return (
+      <Link href={href} className={classes} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+
+  const {
+    variant: _variant,
+    size: _size,
+    fullWidth: _fullWidth,
+    className: _className,
+    children: _children,
+    ...rest
+  } = props as BrutalButtonAsButton;
+
+  return (
+    <button className={classes} {...rest}>
+      {children}
+    </button>
+  );
+}

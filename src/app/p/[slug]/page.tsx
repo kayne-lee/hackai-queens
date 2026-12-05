@@ -34,6 +34,9 @@ export default async function PublicPortfolioPage({
     foreground: "#082338",
     accent: "#5aa9e6",
   });
+  const background = theme.background ?? "#deeefa";
+  const foreground = theme.foreground ?? "#082338";
+  const accent = theme.accent ?? "#5aa9e6";
   const sections = parseJson(portfolio.sections, zPortfolioSections, []);
 
   const items = portfolio.creator.portfolioItems.map((item) => ({
@@ -55,8 +58,8 @@ export default async function PublicPortfolioPage({
   return (
     <main
       style={{
-        backgroundColor: theme.background ?? "#deeefa",
-        color: theme.foreground ?? "#082338",
+        backgroundColor: background,
+        color: foreground,
         minHeight: "100vh",
       }}
       className="px-4 py-16"
@@ -71,20 +74,23 @@ export default async function PublicPortfolioPage({
         }
       >
         <header className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] opacity-60">
+          <p
+            className="inline-block border-2 px-3 py-1 text-xs font-black uppercase tracking-[0.2em]"
+            style={{ borderColor: foreground, boxShadow: `3px 3px 0 ${accent}` }}
+          >
             UGC Portfolio
           </p>
           <h1
             className={
               portfolio.templateId === "bold"
-                ? "mt-3 text-5xl font-extrabold"
-                : "mt-3 text-4xl font-bold"
+                ? "mt-5 text-5xl font-extrabold tracking-tight"
+                : "mt-5 text-4xl font-bold tracking-tight"
             }
-            style={{ color: theme.foreground }}
+            style={{ color: foreground }}
           >
             {portfolio.title ?? creatorName}
           </h1>
-          <p className="mt-2 opacity-70">
+          <p className="mt-2 text-sm font-medium opacity-70">
             {creatorName}
             {portfolio.creator.city ? ` · ${portfolio.creator.city}` : ""}
             {portfolio.creator.handleIg
@@ -101,7 +107,13 @@ export default async function PublicPortfolioPage({
                 .filter((item): item is (typeof items)[number] => Boolean(item));
               return (
                 <section key={section.id}>
-                  <h2 className="text-xl font-bold">{section.title}</h2>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="h-5 w-1.5 rounded-sm"
+                      style={{ backgroundColor: accent }}
+                    />
+                    <h2 className="text-xl font-bold">{section.title}</h2>
+                  </div>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     {sectionItems.length ? (
                       sectionItems.map((item) => (
@@ -110,8 +122,11 @@ export default async function PublicPortfolioPage({
                           href={item.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="block rounded-2xl bg-white/70 p-4 shadow-sm outline-offset-2 hover:outline hover:outline-2"
-                          style={{ outlineColor: theme.accent }}
+                          className="block rounded-2xl border-2 bg-white/80 p-4 outline-offset-2 transition hover:-translate-y-0.5"
+                          style={{
+                            borderColor: foreground,
+                            boxShadow: `4px 4px 0 0 ${accent}`,
+                          }}
                         >
                           {item.thumbnailUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -119,14 +134,18 @@ export default async function PublicPortfolioPage({
                               src={item.thumbnailUrl}
                               alt={item.title ?? "Video thumbnail"}
                               loading="lazy"
-                              className="mb-3 aspect-video w-full rounded-xl object-cover"
+                              className="mb-3 aspect-video w-full rounded-xl border-2 object-cover"
+                              style={{ borderColor: foreground }}
                             />
                           ) : (
-                            <div className="mb-3 flex aspect-video w-full items-center justify-center rounded-xl bg-black/10 text-xs font-semibold uppercase tracking-wide opacity-50">
+                            <div
+                              className="mb-3 flex aspect-video w-full items-center justify-center rounded-xl border-2 bg-black/10 text-xs font-bold uppercase tracking-wide opacity-60"
+                              style={{ borderColor: foreground }}
+                            >
                               {item.type}
                             </div>
                           )}
-                          <p className="text-xs font-semibold uppercase tracking-wide opacity-60">
+                          <p className="text-xs font-bold uppercase tracking-wide opacity-60">
                             {item.type}
                           </p>
                           <p className="mt-1 font-semibold">
@@ -152,7 +171,13 @@ export default async function PublicPortfolioPage({
 
             return (
               <section key={section.id}>
-                <h2 className="text-xl font-bold">{section.title}</h2>
+                <div className="flex items-center gap-3">
+                  <span
+                    className="h-5 w-1.5 rounded-sm"
+                    style={{ backgroundColor: accent }}
+                  />
+                  <h2 className="text-xl font-bold">{section.title}</h2>
+                </div>
                 <p className="mt-2 whitespace-pre-line leading-relaxed opacity-80">
                   {section.body}
                 </p>
@@ -161,7 +186,10 @@ export default async function PublicPortfolioPage({
           })}
         </div>
 
-        <footer className="mt-16 text-center text-sm opacity-60">
+        <footer
+          className="mt-16 border-t-2 pt-6 text-center text-sm font-medium opacity-70"
+          style={{ borderColor: foreground }}
+        >
           Let&apos;s work together · {creatorName}
         </footer>
       </div>

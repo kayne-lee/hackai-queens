@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
-import { Button } from "~/components/liquikit/button";
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
 type Role = "CREATOR" | "BUSINESS";
+
+const inputClass =
+  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -47,22 +51,28 @@ export default function SignUpPage() {
 
   return (
     <main className="mx-auto flex max-w-md flex-col px-4 py-16">
-      <div className="glass-surface rounded-3xl p-8">
-        <h1 className="text-2xl font-bold text-cool-sky-100">Create your account</h1>
-        <p className="mt-1 text-sm text-cool-sky-300">
+      <GlassCard brutal className="p-8">
+        <p className="text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300">
+          Get started
+        </p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight text-ink">
+          Create your account
+        </h1>
+        <p className="mt-1 text-sm text-cool-sky-200">
           Choose how you&apos;ll use UGC Connections.
         </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-cool-sky-900 p-1">
+        <div className="mt-6 grid grid-cols-2 gap-1 rounded-chunky border-2 border-ink bg-bright-snow p-1 shadow-brutal-sm">
           {(["CREATOR", "BUSINESS"] as const).map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => setRole(option)}
-              className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+              aria-pressed={role === option}
+              className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
                 role === option
-                  ? "bg-white text-cool-sky-200 shadow-sm"
-                  : "text-cool-sky-300 hover:text-cool-sky-200"
+                  ? "bg-cool-sky-500 text-ink"
+                  : "text-cool-sky-200 hover:bg-cool-sky-900"
               }`}
             >
               {option === "CREATOR" ? "Creator" : "Business"}
@@ -71,17 +81,17 @@ export default function SignUpPage() {
         </div>
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-cool-sky-200">
+          <label className="flex flex-col gap-1.5 text-sm font-bold text-ink">
             {role === "BUSINESS" ? "Business name" : "Display name"}
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="rounded-xl border border-cool-sky-800 bg-white px-3 py-2.5 text-cool-sky-100 outline-none focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-700/40"
+              className={inputClass}
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-cool-sky-200">
+          <label className="flex flex-col gap-1.5 text-sm font-bold text-ink">
             Username
             <input
               value={username}
@@ -89,11 +99,11 @@ export default function SignUpPage() {
               autoComplete="username"
               required
               pattern="[a-zA-Z0-9_]+"
-              className="rounded-xl border border-cool-sky-800 bg-white px-3 py-2.5 text-cool-sky-100 outline-none focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-700/40"
+              className={inputClass}
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-cool-sky-200">
+          <label className="flex flex-col gap-1.5 text-sm font-bold text-ink">
             Password
             <input
               type="password"
@@ -102,35 +112,38 @@ export default function SignUpPage() {
               autoComplete="new-password"
               required
               minLength={6}
-              className="rounded-xl border border-cool-sky-800 bg-white px-3 py-2.5 text-cool-sky-100 outline-none focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-700/40"
+              className={inputClass}
             />
           </label>
 
           {error ? (
-            <p className="rounded-lg bg-rose-kiss-900 px-3 py-2 text-sm text-rose-kiss-300">
+            <p className="rounded-xl border-2 border-ink bg-rose-kiss-900 px-3 py-2 text-sm font-medium text-rose-kiss-200 shadow-brutal-sm">
               {error}
             </p>
           ) : null}
 
-          <Button
+          <BrutalButton
             type="submit"
-            variant="prominent"
-            size="large"
-            block
+            variant="primary"
+            size="lg"
+            fullWidth
             disabled={register.isPending}
             className="mt-1"
           >
             {register.isPending ? "Creating account…" : "Create account"}
-          </Button>
+          </BrutalButton>
         </form>
 
-        <p className="mt-6 text-center text-sm text-cool-sky-300">
+        <p className="mt-6 text-center text-sm text-cool-sky-200">
           Already have an account?{" "}
-          <Link href="/sign-in" className="font-semibold text-cool-sky-400">
+          <Link
+            href="/sign-in"
+            className="font-bold text-cool-sky-300 underline decoration-2 underline-offset-2 hover:text-ink"
+          >
             Sign in
           </Link>
         </p>
-      </div>
+      </GlassCard>
     </main>
   );
 }

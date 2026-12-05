@@ -1,86 +1,124 @@
-import Link from "next/link";
+import { Badge } from "~/components/ui/badge";
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { GlassCard } from "~/components/ui/glass-card";
 
 const capabilities = [
   {
     tag: "01",
     title: "Warm intros through mutuals",
     body: "Stop cold-calling. See which people you follow follow you back, and ask them for an intro to the brands they already work with.",
-    accent: "from-cool-sky-400 to-sky-blue-400",
+    accent: "bg-cool-sky-500",
   },
   {
     tag: "02",
     title: "Local brands & their UGC creators",
     body: "Discover local businesses and the creators they currently, recently, or previously partnered with — then reach the ones in your community.",
-    accent: "from-rose-kiss-400 to-royal-gold-400",
+    accent: "bg-rose-kiss-500",
   },
   {
     tag: "03",
     title: "Brands match with creators",
     body: "Drop an Instagram handle and we study your business, ask what you're after, and match you with local creators — on-platform creators first.",
-    accent: "from-royal-gold-400 to-sky-blue-400",
+    accent: "bg-royal-gold-500",
   },
 ];
 
 export default function Home() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-      <section className="mx-auto max-w-3xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-cool-sky-800 bg-white/70 px-4 py-1.5 text-sm font-medium text-cool-sky-300">
-          <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
-          Warm intros beat cold outreach
-        </span>
+      <section className="relative isolate">
+        {/* Crisp brutalist accents — also give the glass something to refract. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal md:block"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-0 top-32 hidden h-14 w-14 -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal md:block"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm md:block"
+        />
 
-        <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-cool-sky-100 sm:text-6xl">
-          Find brand deals through{" "}
-          <span className="bg-linear-to-r from-cool-sky-400 via-sky-blue-500 to-rose-kiss-500 bg-clip-text text-transparent">
-            people, not cold calls
-          </span>
-        </h1>
+        <div className="relative mx-auto max-w-3xl text-center">
+          <Badge tone="gold">
+            <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
+            Warm intros beat cold outreach
+          </Badge>
 
-        <p className="mt-6 text-lg text-cool-sky-200">
-          Turn your existing connections into warm introductions, discover local
-          brands that already hire UGC creators, and build a targeted portfolio
-          for every single pitch.
-        </p>
+          <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-ink sm:text-6xl">
+            Find brand deals through{" "}
+            <span className="bg-royal-gold-500 px-2 text-ink [box-decoration-break:clone]">
+              people, not cold calls
+            </span>
+          </h1>
 
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href="/sign-up"
-            className="w-full rounded-full bg-cool-sky-500 px-8 py-3 text-base font-semibold text-white shadow-lg shadow-cool-sky-800/30 transition hover:bg-cool-sky-400 sm:w-auto"
-          >
-            Join as a creator
-          </Link>
-          <Link
-            href="/sign-up"
-            className="w-full rounded-full border border-cool-sky-800 bg-white/70 px-8 py-3 text-base font-semibold text-cool-sky-200 transition hover:bg-white sm:w-auto"
-          >
-            I&apos;m a business
-          </Link>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200">
+            Turn your existing connections into warm introductions, discover
+            local brands that already hire UGC creators, and build a targeted
+            portfolio for every single pitch.
+          </p>
+
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <BrutalButton
+              href="/sign-up"
+              size="lg"
+              variant="primary"
+              className="w-full sm:w-auto"
+            >
+              Join as a creator
+            </BrutalButton>
+            <BrutalButton
+              href="/sign-up"
+              size="lg"
+              variant="ghost"
+              className="w-full sm:w-auto"
+            >
+              I&apos;m a business
+            </BrutalButton>
+          </div>
         </div>
       </section>
 
-      <section className="mt-20 grid gap-5 md:grid-cols-3">
+      <section className="mt-20 grid gap-6 md:grid-cols-3">
         {capabilities.map((item) => (
-          <article
-            key={item.tag}
-            className="glass-surface rounded-3xl p-6"
-          >
+          <GlassCard key={item.tag} brutal className="flex flex-col p-6">
             <div className="flex items-center gap-3">
               <span
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br ${item.accent} text-sm font-bold text-white`}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-chunky border-2 border-ink text-sm font-black text-ink shadow-brutal-sm ${item.accent}`}
               >
                 {item.tag}
               </span>
-              <h2 className="text-lg font-semibold text-cool-sky-100">
+              <h2 className="text-lg font-black leading-tight text-ink">
                 {item.title}
               </h2>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-cool-sky-200">
               {item.body}
             </p>
-          </article>
+          </GlassCard>
         ))}
       </section>
+
+      <GlassCard
+        brutal
+        rootClassName="mt-16"
+        className="flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:justify-between sm:text-left"
+      >
+        <div>
+          <h2 className="text-2xl font-black tracking-tight text-ink">
+            Make your next deal a warm one.
+          </h2>
+          <p className="mt-1 max-w-xl text-cool-sky-200">
+            Creators and local brands, in one place. Build a portfolio, find
+            your mutuals, and pitch with confidence.
+          </p>
+        </div>
+        <BrutalButton href="/sign-up" variant="accent" size="lg">
+          Get started free
+        </BrutalButton>
+      </GlassCard>
     </main>
   );
 }

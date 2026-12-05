@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
 const inputClass =
-  "w-full rounded-xl border border-cool-sky-800 bg-white px-3 py-2 text-sm text-cool-sky-100 outline-none focus:border-cool-sky-400";
+  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 export function PortfolioList() {
   const utils = api.useUtils();
@@ -40,11 +41,9 @@ export function PortfolioList() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="glass-surface rounded-3xl p-6">
-        <h2 className="text-lg font-semibold text-cool-sky-100">
-          Create a portfolio
-        </h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <GlassCard brutal className="p-6">
+        <h2 className="text-lg font-black text-ink">Create a portfolio</h2>
+        <div className="mt-4 grid gap-5 md:grid-cols-2">
           <form
             className="flex flex-col gap-2"
             onSubmit={(e) => {
@@ -53,19 +52,21 @@ export function PortfolioList() {
               setTitle("");
             }}
           >
-            <p className="text-sm font-medium text-cool-sky-200">From template</p>
+            <p className="text-sm font-bold text-ink">From template</p>
             <input
               className={inputClass}
               placeholder="Portfolio title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-            <button
+            <BrutalButton
               type="submit"
-              className="w-fit rounded-full bg-cool-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-cool-sky-400"
+              variant="primary"
+              size="sm"
+              className="mt-1 w-fit"
             >
               Create
-            </button>
+            </BrutalButton>
           </form>
 
           <form
@@ -76,7 +77,7 @@ export function PortfolioList() {
               generate.mutate({ businessId });
             }}
           >
-            <p className="text-sm font-medium text-cool-sky-200">
+            <p className="text-sm font-bold text-ink">
               Targeted for a business
             </p>
             <select
@@ -92,64 +93,65 @@ export function PortfolioList() {
                 </option>
               ))}
             </select>
-            <button
+            <BrutalButton
               type="submit"
+              variant="ghost"
+              size="sm"
               disabled={!businessId || generate.isPending}
-              className="w-fit rounded-full border border-cool-sky-800 px-4 py-2 text-sm font-semibold text-cool-sky-200 hover:bg-cool-sky-900 disabled:opacity-50"
+              className="mt-1 w-fit"
             >
               {generate.isPending ? "Tailoring…" : "Generate targeted"}
-            </button>
+            </BrutalButton>
           </form>
         </div>
-      </section>
+      </GlassCard>
 
       <section>
-        <h2 className="text-lg font-semibold text-cool-sky-100">
-          Your portfolios
-        </h2>
+        <h2 className="text-lg font-black text-ink">Your portfolios</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {portfolios.data?.length ? (
             portfolios.data.map((portfolio) => (
-              <article
-                key={portfolio.id}
-                className="glass-surface flex flex-col rounded-3xl p-5"
-              >
-                <h3 className="font-semibold text-cool-sky-100">
+              <GlassCard key={portfolio.id} brutal className="flex flex-col p-5">
+                <h3 className="font-bold text-ink">
                   {portfolio.title ?? "Untitled portfolio"}
                 </h3>
                 <p className="mt-1 text-xs text-cool-sky-300">
                   /p/{portfolio.slug} · {portfolio.templateId}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Link
+                  <BrutalButton
                     href={`/p/${portfolio.slug}`}
                     target="_blank"
-                    className="rounded-full bg-cool-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cool-sky-400"
+                    variant="primary"
+                    size="sm"
                   >
                     Open
-                  </Link>
-                  <Link
+                  </BrutalButton>
+                  <BrutalButton
                     href={`/creator/portfolios/${portfolio.id}`}
-                    className="rounded-full border border-cool-sky-800 px-3 py-1.5 text-xs font-medium text-cool-sky-200 hover:bg-cool-sky-900"
+                    variant="ghost"
+                    size="sm"
                   >
                     Edit
-                  </Link>
-                  <button
+                  </BrutalButton>
+                  <BrutalButton
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => void copy(portfolio.slug)}
-                    className="rounded-full border border-cool-sky-800 px-3 py-1.5 text-xs font-medium text-cool-sky-200 hover:bg-cool-sky-900"
                   >
                     {copied === portfolio.slug ? "Copied!" : "Copy link"}
-                  </button>
-                  <button
+                  </BrutalButton>
+                  <BrutalButton
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() => remove.mutate({ id: portfolio.id })}
-                    className="rounded-full border border-rose-kiss-800 px-3 py-1.5 text-xs font-medium text-rose-kiss-400 hover:bg-rose-kiss-900"
                   >
                     Delete
-                  </button>
+                  </BrutalButton>
                 </div>
-              </article>
+              </GlassCard>
             ))
           ) : (
             <p className="text-sm text-cool-sky-300">

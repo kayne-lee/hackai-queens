@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
+import { Badge } from "~/components/ui/badge";
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
 export function BusinessDashboard() {
@@ -29,9 +31,12 @@ export function BusinessDashboard() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="glass-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+      <GlassCard
+        brutal
+        className="flex flex-wrap items-center justify-between gap-4 p-6"
+      >
         <div>
-          <h2 className="text-xl font-semibold text-cool-sky-100">
+          <h2 className="text-xl font-black text-ink">
             {profile.data?.name ?? "Your business"}
           </h2>
           <p className="text-sm text-cool-sky-200">
@@ -48,35 +53,35 @@ export function BusinessDashboard() {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link
+          <BrutalButton
             href="/business/onboarding"
-            className="rounded-full border border-cool-sky-800 px-4 py-2 text-sm font-medium text-cool-sky-200 hover:bg-cool-sky-900"
+            variant="ghost"
+            size="sm"
           >
             {isIncomplete ? "Finish onboarding" : "Edit business"}
-          </Link>
-          <button
+          </BrutalButton>
+          <BrutalButton
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => start.mutate()}
             disabled={start.isPending || isIncomplete}
-            className="rounded-full bg-cool-sky-500 px-5 py-2 text-sm font-semibold text-white hover:bg-cool-sky-400 disabled:opacity-60"
           >
             {start.isPending ? "Starting…" : "Find creators"}
-          </button>
+          </BrutalButton>
         </div>
-      </section>
+      </GlassCard>
 
       {status.data?.running ? (
-        <p className="rounded-2xl bg-cool-sky-900 px-4 py-3 text-sm text-cool-sky-200">
+        <p className="rounded-xl border-2 border-ink bg-royal-gold-900 px-4 py-3 text-sm font-medium text-royal-gold-100 shadow-brutal-sm">
           Discovery is running — scraping, summarising and ranking creators…
         </p>
       ) : null}
 
       <section>
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-cool-sky-100">
-            Matched creators
-          </h3>
-          <span className="text-sm text-cool-sky-300">
+          <h3 className="text-lg font-black text-ink">Matched creators</h3>
+          <span className="text-sm font-medium text-cool-sky-300">
             {matches.data?.length ?? 0} matches
           </span>
         </div>
@@ -84,30 +89,30 @@ export function BusinessDashboard() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {matches.data?.length ? (
             matches.data.map((match) => (
-              <article
-                key={match.id}
-                className="glass-surface flex flex-col rounded-3xl p-5"
-              >
+              <GlassCard key={match.id} brutal className="flex flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h4 className="text-base font-semibold text-cool-sky-100">
+                    <h4 className="text-base font-bold text-ink">
                       {match.creator.name}
                     </h4>
                     <p className="text-xs text-cool-sky-300">
-                      {match.creator.handleIg ?? match.creator.handleTiktok ?? "no handle"}
+                      {match.creator.handleIg ??
+                        match.creator.handleTiktok ??
+                        "no handle"}
                       {match.creator.city ? ` · ${match.creator.city}` : ""}
                     </p>
                   </div>
-                  <span className="rounded-full bg-royal-gold-800 px-2.5 py-1 text-xs font-bold text-royal-gold-200">
-                    {Math.round(match.score * 100)}%
-                  </span>
+                  <Badge tone="gold">{Math.round(match.score * 100)}%</Badge>
                 </div>
 
-                <p className="mt-3 text-sm text-cool-sky-200">{match.reason}</p>
+                <p className="mt-3 flex-1 text-sm text-cool-sky-200">
+                  {match.reason}
+                </p>
 
-                <div className="mt-3 flex flex-wrap gap-3 text-xs text-cool-sky-300">
+                <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium text-cool-sky-300">
                   <span>
-                    {match.creator.followerCount?.toLocaleString() ?? "—"} followers
+                    {match.creator.followerCount?.toLocaleString() ?? "—"}{" "}
+                    followers
                   </span>
                   <span>
                     {match.creator.avgViews?.toLocaleString() ?? "—"} avg views
@@ -115,30 +120,30 @@ export function BusinessDashboard() {
                   <span>{match.creator.portfolioCount} portfolio items</span>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2">
-                  <span className="rounded-full bg-cool-sky-900 px-2.5 py-1 text-xs font-medium text-cool-sky-300">
-                    {match.status}
-                  </span>
-                  <button
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Badge tone="ink">{match.status}</Badge>
+                  <BrutalButton
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() =>
                       updateStatus.mutate({ id: match.id, status: "CONTACTED" })
                     }
-                    className="rounded-full bg-cool-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cool-sky-400"
                   >
                     Mark contacted
-                  </button>
-                  <button
+                  </BrutalButton>
+                  <BrutalButton
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() =>
                       updateStatus.mutate({ id: match.id, status: "DECLINED" })
                     }
-                    className="rounded-full border border-rose-kiss-800 px-3 py-1.5 text-xs font-medium text-rose-kiss-400 hover:bg-rose-kiss-900"
                   >
                     Decline
-                  </button>
+                  </BrutalButton>
                 </div>
-              </article>
+              </GlassCard>
             ))
           ) : (
             <p className="text-sm text-cool-sky-300">
@@ -148,10 +153,8 @@ export function BusinessDashboard() {
         </div>
       </section>
 
-      <section className="glass-surface rounded-3xl p-6">
-        <h3 className="text-lg font-semibold text-cool-sky-100">
-          Ask for a better match
-        </h3>
+      <GlassCard brutal className="p-6">
+        <h3 className="text-lg font-black text-ink">Ask for a better match</h3>
         <p className="mt-1 text-sm text-cool-sky-200">
           Tell us more about the creator you want, and we&apos;ll re-rank.
         </p>
@@ -172,16 +175,13 @@ export function BusinessDashboard() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. someone who films recipe videos"
-            className="w-full rounded-xl border border-cool-sky-800 bg-white px-3 py-2 text-sm text-cool-sky-100 outline-none focus:border-cool-sky-400"
+            className="w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40"
           />
-          <button
-            type="submit"
-            className="rounded-xl bg-cool-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-cool-sky-400"
-          >
+          <BrutalButton type="submit" variant="primary" className="shrink-0">
             Re-rank
-          </button>
+          </BrutalButton>
         </form>
-      </section>
+      </GlassCard>
     </div>
   );
 }

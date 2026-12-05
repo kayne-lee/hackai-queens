@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { PortfolioEditor } from "~/components/portfolio/portfolio-editor";
+import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
 
 export default async function PortfolioEditorPage({
@@ -16,12 +17,11 @@ export default async function PortfolioEditorPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <p className="text-sm font-semibold uppercase tracking-wide text-rose-kiss-400">
-        Portfolio editor
-      </p>
-      <h1 className="mb-8 mt-2 text-3xl font-bold text-cool-sky-100">
-        Customise your portfolio
-      </h1>
+      <SectionHeading
+        eyebrow="Portfolio editor"
+        title="Customise your portfolio"
+        className="mb-8"
+      />
       <PortfolioEditor id={id} />
     </main>
   );

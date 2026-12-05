@@ -55,6 +55,8 @@ src/
   app/                 # App Router routes (see §13)
   components/
     liquikit/          # vendored LiquiKit (Base UI) components — do not hand-edit
+    ui/                # design-system primitives: GlassCard, BrutalButton, Badge,
+                       # SectionHeading (glass-first + neobrutalist accents)
     glass-provider.tsx # GlassThemeProvider + GlassScope wrapper (in root layout)
     creator/ business/ portfolio/  # feature client components
   lib/
@@ -211,7 +213,24 @@ Key mutations:
 - Exact palette (full 100–900 scales in `src/styles/globals.css`):
   `cool_sky #5aa9e6`, `sky_blue #7fc8f8`, `bright_snow #f9f9f9`,
   `royal_gold #ffe45e`, `rose_kiss #ff6392`. Light theme only.
-- Keep the `glass-surface` utility for non-LiquiKit cards.
+- Keep the `glass-surface` utility for non-LiquiKit cards (onboarding forms still
+  use it); new surfaces should prefer the `src/components/ui/` primitives.
+- **Design system = glass-first + neobrutalist accents.** `GlassCard` wraps the
+  real `GlassPane`; `BrutalButton`, `Badge`, `SectionHeading` add 2px ink
+  borders, hard offset shadows (`shadow-brutal*`), chunky radii
+  (`rounded-chunky`), bold type, and saturated accent colors. Tokens
+  `--color-ink`, `--color-cream`, `--radius-chunky/-ier`, `--shadow-brutal*`
+  live in `@theme`. Body is flat cream with a faint 32px blueprint grid (no
+  soft radial blobs).
+- **LiquiKit CSS is unlayered**, so it beats Tailwind utilities in `@layer
+  utilities` for the same property. That's why `GlassCard` sets `display: flex`
+  inline on `.glass-pane` (LiquiKit hardcodes `inline-block`) and why text
+  colors are applied to children rather than the pane root (`.glass-pane` owns
+  `color`). `GlassPane` nests children in `.glass-pane__content`, so layout
+  classes go on `GlassCard`'s inner wrapper (`className`) and frame styles
+  (`mx-auto`, margins) go on `rootClassName`. A plain `.glass-card >
+  .glass-pane__content` rule in globals.css makes that wrapper fill stretched
+  cards.
 
 ## 13. Routes
 
@@ -299,6 +318,11 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
 - 2026-12-05 — Added `PortfolioItem.thumbnailUrl`; scrapers capture 10 latest
   videos + thumbnail; portfolio renders thumbnails instead of loading video;
   `runAgentPrompt` switched to prompt → wait → context.
+- 2026-12-05 — Glass-first + neobrutalist design system: new `src/components/ui/`
+  primitives (`GlassCard`, `BrutalButton`, `Badge`, `SectionHeading`), brutalist
+  tokens/hard shadows/chunky radii in globals.css, flat cream + blueprint-grid
+  body, and refactored landing/auth/dashboard/intros/portfolio/business/public
+  portfolio surfaces. Documented LiquiKit's unlayered-CSS precedence quirk.
 
 ## 20. Open TODOs / next steps
 

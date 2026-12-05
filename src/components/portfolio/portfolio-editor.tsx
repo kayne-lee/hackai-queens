@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { GlassCard } from "~/components/ui/glass-card";
 import type { PortfolioSection, PortfolioTheme } from "~/lib/json";
 import { api } from "~/trpc/react";
 
 const inputClass =
-  "w-full rounded-xl border border-cool-sky-800 bg-white px-3 py-2 text-sm text-cool-sky-100 outline-none focus:border-cool-sky-400";
+  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 const SECTION_TYPES: PortfolioSection["type"][] = [
   "about",
@@ -65,24 +66,29 @@ export function PortfolioEditor({ id }: { id: string }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-      <section className="glass-surface rounded-3xl p-6">
+      <GlassCard brutal className="p-6">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-cool-sky-100">Design</h2>
-          <Link
+          <h2 className="text-lg font-black text-ink">Design</h2>
+          <BrutalButton
             href={`/p/${data.slug}`}
             target="_blank"
-            className="rounded-full border border-cool-sky-800 px-3 py-1.5 text-xs font-medium text-cool-sky-200 hover:bg-cool-sky-900"
+            variant="ghost"
+            size="sm"
           >
             Preview
-          </Link>
+          </BrutalButton>
         </div>
 
-        <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-cool-sky-200">
+        <label className="mt-4 flex flex-col gap-1.5 text-sm font-bold text-ink">
           Title
-          <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input
+            className={inputClass}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </label>
 
-        <label className="mt-3 flex flex-col gap-1.5 text-sm font-medium text-cool-sky-200">
+        <label className="mt-3 flex flex-col gap-1.5 text-sm font-bold text-ink">
           Template
           <select
             className={inputClass}
@@ -96,7 +102,7 @@ export function PortfolioEditor({ id }: { id: string }) {
         </label>
 
         <div className="mt-4">
-          <p className="text-sm font-medium text-cool-sky-200">Palette</p>
+          <p className="text-sm font-bold text-ink">Palette</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {PALETTES.map((palette) => (
               <button
@@ -111,10 +117,10 @@ export function PortfolioEditor({ id }: { id: string }) {
                     palette: palette.key,
                   })
                 }
-                className="flex items-center gap-2 rounded-full border border-cool-sky-800 px-3 py-1.5 text-xs font-medium text-cool-sky-200"
+                className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bright-snow px-3 py-1.5 text-xs font-bold text-ink shadow-brutal-sm transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               >
                 <span
-                  className="h-4 w-4 rounded-full"
+                  className="h-4 w-4 rounded-full border border-ink"
                   style={{ backgroundColor: palette.accent }}
                 />
                 {palette.key.replace("_", " ")}
@@ -125,11 +131,14 @@ export function PortfolioEditor({ id }: { id: string }) {
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           {(["background", "foreground", "accent"] as const).map((key) => (
-            <label key={key} className="flex flex-col gap-1 text-xs font-medium text-cool-sky-200">
+            <label
+              key={key}
+              className="flex flex-col gap-1 text-xs font-bold text-ink"
+            >
               {key}
               <input
                 type="color"
-                className="h-9 w-full rounded-lg border border-cool-sky-800"
+                className="h-9 w-full rounded-lg border-2 border-ink"
                 value={(theme[key] as string) ?? "#ffffff"}
                 onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
               />
@@ -138,43 +147,48 @@ export function PortfolioEditor({ id }: { id: string }) {
         </div>
 
         <div className="mt-5 flex items-center gap-2">
-          <button
+          <BrutalButton
             type="button"
+            variant="primary"
             onClick={() =>
               update.mutate({ id, title, templateId, theme, sections })
             }
             disabled={update.isPending}
-            className="rounded-full bg-cool-sky-500 px-5 py-2 text-sm font-semibold text-white hover:bg-cool-sky-400 disabled:opacity-60"
           >
             {update.isPending ? "Saving…" : "Save"}
-          </button>
+          </BrutalButton>
           {update.isSuccess ? (
-            <span className="text-sm text-cool-sky-300">Saved.</span>
+            <span className="text-sm font-medium text-cool-sky-300">Saved.</span>
           ) : null}
         </div>
-      </section>
+      </GlassCard>
 
-      <section className="glass-surface rounded-3xl p-6">
-        <h2 className="text-lg font-semibold text-cool-sky-100">Sections</h2>
+      <GlassCard brutal className="p-6">
+        <h2 className="text-lg font-black text-ink">Sections</h2>
         <div className="mt-3 flex flex-col gap-3">
           {sections.map((section, index) => (
-            <div key={section.id} className="rounded-2xl border border-cool-sky-900 bg-white/70 p-3">
+            <div
+              key={section.id}
+              className="rounded-xl border-2 border-ink bg-white/80 p-3 shadow-brutal-sm"
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-cool-sky-300">
+                <span className="text-xs font-bold uppercase tracking-wide text-cool-sky-300">
                   {section.type}
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => move(index, -1)}
-                    className="rounded px-1.5 text-cool-sky-300 hover:bg-cool-sky-900"
+                    aria-label="Move section up"
+                    className="rounded border-2 border-ink bg-bright-snow px-1.5 text-ink hover:bg-cool-sky-900"
                   >
                     ↑
                   </button>
                   <button
                     type="button"
                     onClick={() => move(index, 1)}
-                    className="rounded px-1.5 text-cool-sky-300 hover:bg-cool-sky-900"
+                    aria-label="Move section down"
+                    className="rounded border-2 border-ink bg-bright-snow px-1.5 text-ink hover:bg-cool-sky-900"
                   >
                     ↓
                   </button>
@@ -185,7 +199,8 @@ export function PortfolioEditor({ id }: { id: string }) {
                         current.filter((s) => s.id !== section.id),
                       )
                     }
-                    className="rounded px-1.5 text-rose-kiss-400 hover:bg-rose-kiss-900"
+                    aria-label="Remove section"
+                    className="rounded border-2 border-ink bg-bright-snow px-1.5 text-rose-kiss-300 hover:bg-rose-kiss-900"
                   >
                     ✕
                   </button>
@@ -227,9 +242,11 @@ export function PortfolioEditor({ id }: { id: string }) {
 
         <div className="mt-4 flex flex-wrap gap-2">
           {SECTION_TYPES.map((type) => (
-            <button
+            <BrutalButton
               key={type}
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() =>
                 setSections((current) => [
                   ...current,
@@ -241,13 +258,12 @@ export function PortfolioEditor({ id }: { id: string }) {
                   },
                 ])
               }
-              className="rounded-full border border-cool-sky-800 px-3 py-1.5 text-xs font-medium text-cool-sky-200 hover:bg-cool-sky-900"
             >
               + {type}
-            </button>
+            </BrutalButton>
           ))}
         </div>
-      </section>
+      </GlassCard>
     </div>
   );
 }

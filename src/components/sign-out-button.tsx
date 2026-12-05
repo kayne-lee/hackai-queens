@@ -2,14 +2,17 @@
 
 import { signOut } from "next-auth/react";
 
+import { BrutalButton } from "~/components/ui/brutal-button";
+
 export function SignOutButton() {
   return (
-    <button
+    <BrutalButton
       type="button"
+      variant="ghost"
+      size="sm"
       onClick={() => void signOut({ callbackUrl: "/" })}
-      className="rounded-full border border-cool-sky-800 px-3 py-1.5 font-medium text-cool-sky-200 transition hover:bg-cool-sky-900"
     >
       Sign out
-    </button>
+    </BrutalButton>
   );
 }
