@@ -1056,6 +1056,22 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   naveini with placeholder data (no followers) and the committed DB pointed
   at uncommitted `/uploads` covers. Dashboard counts say "connections"
   (followers + mutuals) instead of calling all 7,673 followers mutuals.
+- 2026-12-05 — **De-template UI pass.** Landing: no hero chip, no parallax
+  blocks/blobs/float/wobble, no section kickers, no "What you get" triad; the
+  only scroll motion is the pinned steps (+ orbit/deck `data-progress`), and
+  `data-reveal` is limited to the brand-plan chat bubbles. Hero keeps its
+  load-in. `SectionHeading` has no `eyebrow` prop; `Badge` is flat (no shadow,
+  sentence case); `BrutalButton` sm/md are 44px on mobile; one focus language
+  everywhere (`focus-visible:outline-3 outline-offset-2 outline-ink`); all forms
+  use `fieldClass`/`labelClass` from `src/components/ui/field.ts`. New shared
+  pieces: `creator/tab-strip.tsx` (`TabStrip`), `creator/copy-button.tsx`
+  (`CopyButton`/`useCopy`), `portfolio/device-toggle.tsx`. Unicode glyph icons
+  replaced by inline SVGs. The "Nova" persona is gone from user-facing copy
+  (still the internal agent name in `server/agents/brand-plan.ts`). New
+  portfolios default to the `cool_sky` palette + Geist; the legacy `figma`
+  palette key was recolored off violet. `BrandMessage` takes an optional `meta`
+  slot instead of an eyebrow. Loader scale/skeleton overrides live in the
+  globals.css "Loader tweaks" block (loaders.css stays verbatim).
 
 ## 20. Open TODOs / next steps
 
