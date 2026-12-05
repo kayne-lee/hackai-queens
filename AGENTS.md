@@ -336,6 +336,15 @@ Key mutations:
   the final frame, so reduced motion just disables animations. Tailwind v4
   `rotate-*` uses the `rotate` property, so it composes with keyframe
   `transform`s; the blob's rotation lives on the inner div anyway.
+- **Every page sets a title** (`export const metadata = { title }`, rendered
+  as "%s · Creator Circle"). Client-component pages (sign-in/up) set it in a
+  tiny route `layout.tsx`; `/p/[slug]` uses `generateMetadata` (cached lookup).
+  Branded `src/app/not-found.tsx` / `error.tsx` use `BrandMessage`
+  (`src/components/brand-message.tsx`).
+- **Form fields**: use `fieldClass` / `textareaClass` / `labelClass` /
+  `hintClass` from `src/components/ui/field.ts` (the wizard re-exports them).
+  Don't paste per-file input class strings. Inner panels use
+  `bg-bright-snow` + `rounded-chunky`, not `bg-white/80` / `rounded-xl`.
 - **Onboarding is a shared 5-step wizard.** `src/components/onboarding/wizard.tsx`
   exports `Wizard` (controlled `current` + `steps` array, numbered indicator,
   progress bar, Back/Next, per-step `isValid`/`onNext`), plus `WizardNotice`,
@@ -545,6 +554,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   press/ray/stamp tuning; tagline inside the h1. New sections: For creators /
   For brands, How it works, sample portfolio link (`/p/demo-sample`), FAQ.
   Share card `opengraph-image.tsx` + `SITE_URL` metadataBase.
+
+- 2026-12-05 — Page-by-page brand pass: per-page titles everywhere
+  (+ portfolio `generateMetadata`), branded 404/error pages, shared
+  `ui/field.ts` form styles, palette snow/chunky panels, stale Instagram
+  import copy removed from intros.
 
 ## 20. Open TODOs / next steps
 
