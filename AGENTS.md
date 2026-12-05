@@ -12,10 +12,11 @@
 
 ## 1. What this project is
 
-A creator ↔ local-brand-deal platform. Creators find warm intros through mutuals,
-discover local brands that already hire UGC creators, and build targeted UGC
-portfolios. Businesses paste an IG/TikTok handle, get their profile scraped +
-summarised, and are matched to local creators.
+A **creators-only** platform for landing local brand deals. Creators find warm
+intros through mutuals, discover local brands that already work with UGC
+creators, and build UGC portfolios to pitch them. **Businesses do not use the
+platform** (no business accounts since 2026-12-05); brands are off-platform
+`LocalBusiness` rows discovered from public data.
 
 Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
 
@@ -29,8 +30,8 @@ pnpm dev            # = `bun --bun next dev --turbo`
 pnpm typecheck      # the gate — do NOT run `next build` during development
 ```
 
-Demo logins (password `demo1234`): `demo` (creator), `naveini` (scraped creator),
-`brand` (business), `ygk` (Kingston, ON creator — sees local-brand recommendations).
+Demo logins (password `demo1234`), all creators: `demo`, `naveini` (scraped),
+`ygk` (Kingston, ON — sees local-brand recommendations).
 
 ## 3. NON-NEGOTIABLE: the app must run under Bun
 
@@ -57,12 +58,12 @@ src/
     ui/                # design-system primitives: Card, BrutalButton, Badge,
                        # SectionHeading, field.ts, loaders.tsx (flat neobrutalist)
     onboarding/        # shared multi-step wizard shell (progress, nav, validation)
-    creator/ business/ portfolio/  # feature client components
+    creator/ portfolio/ landing/  # feature client components
   lib/
     json.ts            # zod schemas + JSON string parse helpers (SQLite has no Json)
     utils.ts           # cn() (clsx + tailwind-merge)
   server/
-    api/routers/       # tRPC: auth, creator, business, portfolio, connection
+    api/routers/       # tRPC: auth, creator, portfolio, connection
     api/root.ts        # wire routers here
     auth/              # username/password (scrypt) + NextAuth credentials config
     agents/            # developer-authored agent prompts (brand-plan.md + loader)
@@ -96,18 +97,20 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - NextAuth **Credentials provider + JWT session** (`session: { strategy: "jwt" }`).
   PrismaAdapter is still installed but sessions are JWT.
 - `src/server/auth/config.ts` augments the `Session` type with
-  `user.id`, `user.username`, `user.role` (`CREATOR` | `BUSINESS`).
+  `user.id` and `user.username`. There is **no role**: every account is a
+  creator.
 - Registration is a tRPC mutation `auth.register` (not a NextAuth callback). It
-  creates the User plus an empty `CreatorProfile` or `BusinessProfile`.
-- Role is chosen at signup; `/dashboard` redirects to `/creator` or `/business`.
+  creates the User plus an empty `CreatorProfile`.
+- Sign-in (`authorize`) rejects users without a `CreatorProfile`.
+  `/dashboard` redirects to `/creator`.
 - `pages.signIn = "/sign-in"`.
 
 ## 7. Database / schema quirks
 
 - SQLite has **no native arrays or enums**. All list/JSON data is a **`String`**
   column containing JSON, validated through helpers in `src/lib/json.ts`
-  (`parseStringArray`, `parseJson`, `zPortfolioSections`, `businessSummarySchema`,
-  `scrapeResultSchema`, ...).
+  (`parseStringArray`, `parseJson`, `zPortfolioSections`, `scrapeResultSchema`,
+  ...).
 - Prisma client outputs to `generated/prisma` (gitignored). Regenerate with
   `pnpm prisma generate` or `prisma migrate dev`.
 - **The schema is effectively frozen after the foundation.** Feature work should
@@ -115,9 +118,12 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   `prisma migrate dev --name <change>` and commit the migration folder.
 - Never edit an already-applied migration. If two branches add migrations, the
   later one rebases and regenerates.
-- Seed order matters (FKs): match → dynamicPortfolio → portfolioItem →
-  connection → businessAnswer → knownDeal → job → creatorProfile →
-  businessProfile → session/account → user.
+- Seed order matters (FKs): dynamicPortfolio → portfolioItem → connection →
+  knownDeal → job → creatorProfile → session/account → user.
+- Migration `20261205190000_creators_only` was a deliberate **destructive**
+  exception: it deleted BUSINESS users and dropped `BusinessProfile`,
+  `BusinessAnswer`, `Match`, `DynamicPortfolio.businessId` and `User.role`.
+  `KnownDeal.businessHandle` stays: it names an off-platform brand.
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
 - `CreatorProfile.brandPlan` (nullable text) holds the creator's "Personal Brand
@@ -150,8 +156,8 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   // concatenate message.content[].text where type === "assistant"
   ```
 - **`runAgentPrompt`** wraps the whole thing in a timeout (default 120s) and is
-  still used by `portfolio.generateForBusiness`. Business summarisation and
-  social/file scraping use the streaming variant below.
+  used by `creator.brandPlanChat`. Social/file scraping uses the streaming
+  variant below.
 - **Live progress uses `runAgentPromptStream(prompt, { onProgress, timeoutMs })`**
   (`src/server/opencode/client.ts`). Same prompt → wait flow, but while `wait`
   is pending it **polls `sessions.context()` every ~1s** and derives steps from
@@ -258,8 +264,8 @@ Bloor; all of Toronto is several thousand spots).
   Jamaica** — always use the bbox. Chains (`brand` tag, plus the
   `CHAIN_NAME_KEYS` denylist for chains OSM leaves untagged, e.g. BeaverTails,
   KINTON, Columbus Café) and institutional kitchens are dropped; same-name
-  locations collapse via `nameKey`. Stored in `LocalBusiness` (not
-  `BusinessProfile`, which requires a User).
+  locations collapse via `nameKey`. Stored in `LocalBusiness` (brands are never
+  platform users).
 - **UGC check** (`ugc.ts`, deterministic, no LLM) via **ScrapeCreators**
   (`scrapecreators.ts`, `SCRAPECREATORS_API_KEY`): resolve IG handle (OSM tag →
   website social links → Google search; candidates ranked by name similarity
@@ -298,8 +304,7 @@ Bloor; all of Toronto is several thousand spots).
   discovered in the app after the last export is lost on re-seed, so run
   `pnpm discover:local <city>` (which re-exports) before committing.
 - **Recommendations**: `creator.localBusinesses` → CONFIRMED/LIKELY businesses
-  in the creator's city, excluding on-platform businesses (IG handle/name),
-  boosted by niche fit and by mutuals who already made content for them (warm
+  in the creator's city, boosted by niche fit and by mutuals who already made content for them (warm
   intro). Rendered by `src/components/creator/local-brands.tsx` on `/creator`.
   Optional input `{ cityKey?, search?, category?: cafe|dessert|food, take? }`:
   the toolbar has a **location picker** (supported `DISCOVERY_CITIES`, synced
@@ -324,12 +329,12 @@ Bloor; all of Toronto is several thousand spots).
 - **City inference**: a creator with no city is placed by caption hashtags
   (`DiscoveryCity.hashtags`, e.g. `#kingstonontario`, `#queensuniversity`).
 - Detail page: `/creator/local-brands/[id]` (`creator.localBusiness`).
-- **Creator dashboard (`/creator`) = the three ways to land a brand**, as
-  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local|
-  platform`, counts on each tab, opens the first non-empty one):
-  warm intros (`connection.suggestions`, now named/linked to local
-  businesses), local brands (`LocalBrands embedded`), brands on the platform
-  (`creator.platformBrands`: matched or same-city businesses only). Profile/
+- **Creator dashboard (`/creator`) = the two ways to land a brand**, as
+  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local`,
+  counts on each tab, opens the first non-empty one): warm intros
+  (`connection.suggestions`, named/linked to local businesses) and local
+  brands (`LocalBrands embedded`). The old "On Creator Circle" tab
+  (`creator.platformBrands`) was removed with business accounts. Profile/
   portfolio/mutual links live in a "pitch kit" side column; a setup strip
   shows only missing steps. Don't go back to a grid of equal nav cards.
 - Without `SCRAPECREATORS_API_KEY`, discovery still saves OSM businesses but
@@ -340,21 +345,20 @@ Bloor; all of Toronto is several thousand spots).
 - DB-backed `Job` table + an **in-process poller** started by
   `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
-  SUMMARIZE_BUSINESS|GENERATE_MATCHES|DISCOVER_LOCAL_BUSINESSES`.
+  DISCOVER_LOCAL_BUSINESSES`. Nothing enqueues the four scrape types right
+  now (the business flow did); the handlers stay for reuse.
   `DISCOVER_LOCAL_BUSINESSES` (`{ cityKey, limit?, force? }`) can run for
   minutes and blocks the single poller meanwhile.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
 - **Progress**: each job gets a `createJobProgressWriter(jobId)` in
   `processNextJob`. Handlers receive `ctx = { jobId, onProgress }`; the four
-  scrape handlers forward `ctx.onProgress` into `ScraperService`,
-  `SUMMARIZE_BUSINESS` streams the agent, and `GENERATE_MATCHES` emits synthetic
-  ranking steps. The writer accumulates steps in memory and writes
+  scrape handlers forward `ctx.onProgress` into `ScraperService` and discovery
+  forwards it to `discoverCity`. The writer accumulates steps in memory and writes
   `Job.progress` at most once per ~1.5s (serialized promise chain; capped at 80
   steps), then always flushes a final `Job completed` / `Job failed` result step
   before writing `DONE`/`FAILED`. Progress-write errors are swallowed and never
   fail the job.
-- **Single sequential poller**: a slow LLM/scrape job blocks later jobs. Ordering
-  matters — e.g. `startDiscovery` enqueues matches before summary.
+- **Single sequential poller**: a slow LLM/scrape job blocks later jobs.
 - Handlers live in `src/server/jobs/worker.ts`. Unknown type → job FAILS with a
   clear error.
 - Prisma query logs are OFF by default (the poller spams them). Set
@@ -362,7 +366,7 @@ Bloor; all of Toronto is several thousand spots).
 
 ## 11. tRPC routers
 
-Wired in `src/server/api/root.ts`: `auth`, `creator`, `business`, `portfolio`,
+Wired in `src/server/api/root.ts`: `auth`, `creator`, `portfolio`,
 `connection`. Procedures are `publicProcedure` or `protectedProcedure` (session
 required). All inputs validated with Zod. Use `ctx.db`.
 
@@ -375,15 +379,10 @@ Key mutations:
   Claude-style coach conversation; the agent proposes the plan in
   `<plan>...</plan>` and the app saves it on the creator's approval).
   Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
-  login) and auto-imports the latest videos as portfolio items. Instagram is
-  still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
+  login) and auto-imports the latest videos as portfolio items.
   `CreatorProfile.handleIg` stays in the schema for backward-compat but creators
   no longer set it.
-- business: `updateProfile`, `addAnswer`, `startDiscovery`, `enrichFromSocial`,
-  `listMatches`, `updateMatchStatus`, `discoveryStatus` (returns each job's
-  parsed `progress` steps alongside id/type/status/error/createdAt).
-- portfolio: `list`, `listBusinesses`, `getById`, `getBySlug`, `create`,
-  `update`, `remove`, `generateForBusiness`.
+- portfolio: `list`, `getById`, `getBySlug`, `create`, `update`, `remove`.
 - connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
@@ -492,12 +491,11 @@ Key mutations:
 
 ## 13. Routes
 
-- `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
+- `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (→ `/creator`)
 - `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
   TikTok handle exists) · `/creator/profile` (3 big tabs: Details · Videos ·
   Business Plan) · `/creator/intros` · `/creator/portfolios` ·
   `/creator/portfolios/[id]`
-- `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
 - API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
@@ -766,11 +764,22 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `BrutalButton`s, skeleton lists, scrape progress for TikTok imports and
   discovery, thinking blocks for portfolio generation and Nova. Renamed the
   hero's animation classes to `cc-hero-*`.
+- 2026-12-05 — **Creators-only.** Businesses no longer use the platform:
+  removed `/business` + onboarding, the business router and components, the
+  "On Creator Circle" dashboard tab (`creator.platformBrands`),
+  business-targeted portfolios (`portfolio.listBusinesses` /
+  `generateForBusiness`), the `SUMMARIZE_BUSINESS` / `GENERATE_MATCHES` jobs
+  and `businessSummarySchema`. Sign-up has no role picker; sign-in requires a
+  creator profile; the session has no role. Landing copy speaks to creators
+  only. Migration `creators_only` deletes business users and drops
+  `BusinessProfile`, `BusinessAnswer`, `Match`, `DynamicPortfolio.businessId`
+  and `User.role`; the seed no longer creates `brand`/`pulsefit`/`glowspa`.
 
 ## 20. Open TODOs / next steps
 
 - Durable thumbnails: download/generate poster frames for uploaded videos.
 - Instagram data-export importer for mutuals (real follower/following lists).
-- Improve matching with the LLM path (currently heuristic fallback when no model).
+- Brand-tailored portfolios: `generateForBusiness` targeted a business account
+  and was removed; re-add it against `LocalBusiness` if wanted.
 - Add error/loading/empty states and a mobile pass.
 - Optional: real PR flow via git worktrees + subagents for larger waves.
