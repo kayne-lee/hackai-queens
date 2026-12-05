@@ -218,8 +218,8 @@ export function BusinessDashboard() {
                       {match.creator.name}
                     </h4>
                     <p className="text-cool-sky-300 text-xs">
-                      {match.creator.handleIg ??
-                        match.creator.handleTiktok ??
+                      {match.creator.handleTiktok ??
+                        match.creator.handleIg ??
                         "no handle"}
                       {match.creator.city ? ` · ${match.creator.city}` : ""}
                     </p>

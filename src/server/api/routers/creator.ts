@@ -55,7 +55,6 @@ export const creatorRouter = createTRPCRouter({
     .input(
       z.object({
         name: z.string().min(1).max(80).optional(),
-        handleIg: z.string().max(120).optional(),
         handleTiktok: z.string().max(120).optional(),
         bio: z.string().max(2000).optional(),
         niche: z.array(z.string().min(1).max(40)).max(12).optional(),
@@ -113,18 +112,63 @@ export const creatorRouter = createTRPCRouter({
       return { ok: true };
     }),
 
-  /** Try to prefill the profile from a live Instagram/TikTok scrape. */
-  previewSocial: protectedProcedure
+  /**
+   * Bulk-import scraped TikTok videos into the portfolio. Dedupes by URL so
+   * re-running a scrape never creates duplicates. Videos are created as VIDEO
+   * items with the poster as the thumbnail (so the grid never loads the video).
+   */
+  importPortfolioItems: protectedProcedure
     .input(
       z.object({
-        platform: z.enum(["INSTAGRAM", "TIKTOK"]),
-        handle: z.string().min(1).max(120),
+        items: z
+          .array(
+            z.object({
+              url: z.string().min(1).max(2000),
+              thumbnailUrl: z.string().max(2000).optional(),
+              title: z.string().max(200).optional(),
+              caption: z.string().max(2000).optional(),
+              tags: z.array(z.string().max(40)).max(20).optional(),
+            }),
+          )
+          .max(20),
       }),
     )
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const existing = await ctx.db.portfolioItem.findMany({
+        where: { creatorId },
+        select: { url: true },
+      });
+      const seen = new Set(existing.map((item) => item.url));
+
+      const rows = [];
+      for (const item of input.items.slice(0, 10)) {
+        if (!item.url || seen.has(item.url)) continue;
+        seen.add(item.url);
+        const label = (item.title ?? item.caption ?? "").slice(0, 160);
+        rows.push({
+          creatorId,
+          type: "VIDEO" as const,
+          url: item.url,
+          thumbnailUrl: item.thumbnailUrl,
+          title: label || undefined,
+          description: item.caption,
+          tags: stringifyJson(item.tags ?? []),
+        });
+      }
+
+      if (!rows.length) return { imported: 0 };
+      await ctx.db.$transaction(
+        rows.map((data) => ctx.db.portfolioItem.create({ data })),
+      );
+      return { imported: rows.length };
+    }),
+
+  /** Try to prefill the profile from a live TikTok scrape. */
+  previewSocial: protectedProcedure
+    .input(z.object({ handle: z.string().min(1).max(120) }))
     .mutation(async ({ input }) => {
-      return input.platform === "INSTAGRAM"
-        ? scraperService.instagram(input.handle)
-        : scraperService.tiktok(input.handle);
+      return scraperService.tiktok(input.handle);
     }),
 
   addConnection: protectedProcedure

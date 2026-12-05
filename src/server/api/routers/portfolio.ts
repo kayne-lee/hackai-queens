@@ -207,7 +207,7 @@ export const portfolioRouter = createTRPCRouter({
         followers: creator.followerCount,
         avgViews: creator.avgViews,
         brands: [],
-        handle: creator.handleIg ?? creator.handleTiktok ?? creator.user.username,
+        handle: creator.handleTiktok ?? creator.handleIg ?? creator.user.username,
       });
 
       const portfolio = await ctx.db.dynamicPortfolio.create({
@@ -336,7 +336,7 @@ Respond with ONLY JSON: {"templateId":string,"palette":string,"about":string,"it
         followers: creator.followerCount,
         avgViews: creator.avgViews,
         brands,
-        handle: creator.handleIg ?? creator.handleTiktok ?? creator.user.username,
+        handle: creator.handleTiktok ?? creator.handleIg ?? creator.user.username,
       });
 
       const portfolio = await ctx.db.dynamicPortfolio.create({

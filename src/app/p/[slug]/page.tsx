@@ -93,9 +93,11 @@ export default async function PublicPortfolioPage({
           <p className="mt-2 text-sm font-medium opacity-70">
             {creatorName}
             {portfolio.creator.city ? ` · ${portfolio.creator.city}` : ""}
-            {portfolio.creator.handleIg
-              ? ` · ${portfolio.creator.handleIg}`
-              : ""}
+            {portfolio.creator.handleTiktok
+              ? ` · ${portfolio.creator.handleTiktok}`
+              : portfolio.creator.handleIg
+                ? ` · ${portfolio.creator.handleIg}`
+                : ""}
           </p>
         </header>
 

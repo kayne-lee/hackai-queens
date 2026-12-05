@@ -19,12 +19,10 @@ import { BrutalButton } from "~/components/ui/brutal-button";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
 
-type Social = "INSTAGRAM" | "TIKTOK";
 type PortfolioType = "VIDEO" | "IMAGE" | "PDF" | "LINK";
 
 type CreatorForm = {
   name: string;
-  handleIg: string;
   handleTiktok: string;
   city: string;
   followerCount: string;
@@ -35,7 +33,6 @@ type CreatorForm = {
 
 const EMPTY_FORM: CreatorForm = {
   name: "",
-  handleIg: "",
   handleTiktok: "",
   city: "",
   followerCount: "",
@@ -67,10 +64,11 @@ export function CreatorOnboardingForm() {
   const previewSocial = api.creator.previewSocial.useMutation();
   const addItem = api.creator.addPortfolioItem.useMutation();
   const removeItem = api.creator.removePortfolioItem.useMutation();
+  const importItems = api.creator.importPortfolioItems.useMutation();
 
   const [step, setStep] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [scraping, setScraping] = useState<Social | null>(null);
+  const [scraping, setScraping] = useState(false);
 
   const [form, setForm] = useState<CreatorForm>(EMPTY_FORM);
   const hydrated = useRef(false);
@@ -81,7 +79,6 @@ export function CreatorOnboardingForm() {
     hydrated.current = true;
     setForm({
       name: data.name ?? "",
-      handleIg: data.handleIg ?? "",
       handleTiktok: data.handleTiktok ?? "",
       city: data.city ?? "",
       followerCount: data.followerCount?.toString() ?? "",
@@ -111,7 +108,6 @@ export function CreatorOnboardingForm() {
   function profilePayload() {
     return {
       name: form.name.trim() || undefined,
-      handleIg: form.handleIg.trim() || undefined,
       handleTiktok: form.handleTiktok.trim() || undefined,
       city: form.city.trim() || undefined,
       bio: form.bio.trim() || undefined,
@@ -132,29 +128,24 @@ export function CreatorOnboardingForm() {
     setStep(next);
   }
 
-  async function onPrefill(platform: Social) {
-    const handle =
-      platform === "INSTAGRAM"
-        ? form.handleIg.trim()
-        : form.handleTiktok.trim();
+  async function onPrefill() {
+    const handle = form.handleTiktok.trim();
     if (!handle) {
       setNotice({
         tone: "warn",
-        text: `Add your ${platform === "INSTAGRAM" ? "Instagram" : "TikTok"} handle on the previous step first.`,
+        text: "Add your TikTok handle on the previous step first.",
       });
       return;
     }
 
-    setScraping(platform);
+    setScraping(true);
     setNotice({
       tone: "info",
-      text: "Reading your public profile… this can take a moment.",
+      text: "Reading your TikTok profile and importing your latest videos…",
     });
 
-    // NOTE(progress): when the scraper streams progress events, surface them
-    // here (replace the static notice above) instead of a single spinner.
     try {
-      const res = await previewSocial.mutateAsync({ platform, handle });
+      const res = await previewSocial.mutateAsync({ handle });
       setForm((prev) => ({
         ...prev,
         name: prev.name || res.displayName || "",
@@ -165,26 +156,49 @@ export function CreatorOnboardingForm() {
           (res.followerCount ? String(res.followerCount) : ""),
         avgViews: prev.avgViews || (res.avgViews ? String(res.avgViews) : ""),
       }));
-      setNotice(
-        res.degraded
-          ? {
-              tone: "warn",
-              text:
-                res.note ??
-                "Live scrape unavailable — fill in the fields manually.",
-            }
-          : {
-              tone: "success",
-              text: "Prefilled from your live profile. Review and continue.",
-            },
-      );
+
+      // Auto-import the latest videos (newest first) into the portfolio. The
+      // mutation dedupes by URL, so re-running this never creates duplicates.
+      const posts = (res.posts ?? []).filter((post) => Boolean(post.url));
+      let imported = 0;
+      if (posts.length) {
+        const result = await importItems.mutateAsync({
+          items: posts.map((post) => ({
+            url: post.url as string,
+            thumbnailUrl: post.thumbnail,
+            title: post.caption?.slice(0, 160),
+            caption: post.caption,
+            tags: post.taggedHandles?.map((tag) => tag.replace(/^@/, "")),
+          })),
+        });
+        imported = result.imported;
+        await utils.creator.getProfile.invalidate();
+      }
+
+      if (res.degraded) {
+        setNotice({
+          tone: "warn",
+          text:
+            res.note ??
+            "Live scrape was limited — review the fields and add videos manually.",
+        });
+      } else {
+        setNotice({
+          tone: "success",
+          text: imported
+            ? `Prefilled your profile and imported ${imported} TikTok video${
+                imported === 1 ? "" : "s"
+              }. Review and continue.`
+            : "Prefilled from your live TikTok profile. Review and continue.",
+        });
+      }
     } catch {
       setNotice({
         tone: "error",
         text: "Scrape failed — you can fill everything in manually.",
       });
     } finally {
-      setScraping(null);
+      setScraping(false);
     }
   }
 
@@ -262,16 +276,14 @@ export function CreatorOnboardingForm() {
       title: "Handle & socials",
       description: "Who you are and where we can find your content.",
       isValid: () =>
-        form.name.trim().length > 0 &&
-        (form.handleIg.trim().length > 0 ||
-          form.handleTiktok.trim().length > 0),
+        form.name.trim().length > 0 && form.handleTiktok.trim().length > 0,
       onNext: saveProfile,
     },
     {
       id: "prefill",
-      title: "Prefill from social",
+      title: "Import from TikTok",
       description:
-        "Pull your public bio and stats automatically — or skip and type them in yourself.",
+        "Pull your public bio and stats, and import your latest videos into your portfolio — or skip and add them yourself.",
       optional: true,
       onNext: saveProfile,
     },
@@ -344,16 +356,7 @@ export function CreatorOnboardingForm() {
                 autoComplete="name"
               />
             </label>
-            <label className={labelClass}>
-              Instagram handle
-              <input
-                className={fieldClass}
-                placeholder="@you"
-                value={form.handleIg}
-                onChange={(e) => setForm({ ...form, handleIg: e.target.value })}
-              />
-            </label>
-            <label className={labelClass}>
+            <label className={`${labelClass} sm:col-span-2`}>
               TikTok handle
               <input
                 className={fieldClass}
@@ -375,7 +378,7 @@ export function CreatorOnboardingForm() {
             </label>
           </div>
           <p className={hintClass}>
-            Add a display name and at least one social handle to continue.
+            Add a display name and your TikTok handle to continue.
           </p>
         </>
       ) : null}
@@ -383,34 +386,24 @@ export function CreatorOnboardingForm() {
       {step === 1 ? (
         <>
           <p className="text-cool-sky-200 text-sm leading-relaxed">
-            We&apos;ll read the public profile behind your handle and fill in
-            your name, bio, city, followers and average views. Live scraping can
-            hit a login wall — anything we can&apos;t read stays editable.
+            We&apos;ll read your public TikTok profile, fill in your name, bio,
+            city, followers and average views, and import your latest videos
+            into your portfolio. TikTok is viewable without logging in, so this
+            is the most reliable way to build your portfolio.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <BrutalButton
-              type="button"
-              variant="primary"
-              fullWidth
-              onClick={() => void onPrefill("INSTAGRAM")}
-              disabled={scraping !== null || previewSocial.isPending}
-            >
-              {scraping === "INSTAGRAM"
-                ? "Reading Instagram…"
-                : "Prefill from Instagram"}
-            </BrutalButton>
-            <BrutalButton
-              type="button"
-              variant="primary"
-              fullWidth
-              onClick={() => void onPrefill("TIKTOK")}
-              disabled={scraping !== null || previewSocial.isPending}
-            >
-              {scraping === "TIKTOK"
-                ? "Reading TikTok…"
-                : "Prefill from TikTok"}
-            </BrutalButton>
-          </div>
+          <BrutalButton
+            type="button"
+            variant="primary"
+            fullWidth
+            onClick={() => void onPrefill()}
+            disabled={
+              scraping || previewSocial.isPending || importItems.isPending
+            }
+          >
+            {scraping || importItems.isPending
+              ? "Importing from TikTok…"
+              : "Import from TikTok"}
+          </BrutalButton>
           <WizardSummary
             items={[
               { label: "Display name", value: form.name },
@@ -615,7 +608,6 @@ export function CreatorOnboardingForm() {
           <WizardSummary
             items={[
               { label: "Display name", value: form.name },
-              { label: "Instagram", value: form.handleIg },
               { label: "TikTok", value: form.handleTiktok },
               { label: "City", value: form.city },
               { label: "Followers", value: formatCount(form.followerCount) },

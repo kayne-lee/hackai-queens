@@ -18,7 +18,7 @@ export default async function CreatorDashboard() {
     },
   });
 
-  const hasProfile = Boolean(profile?.handleIg || profile?.handleTiktok);
+  const hasProfile = Boolean(profile?.handleTiktok);
   const hasPortfolio = (profile?._count.portfolioItems ?? 0) > 0;
 
   return (

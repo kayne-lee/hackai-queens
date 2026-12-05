@@ -236,8 +236,15 @@ Wired in `src/server/api/root.ts`: `auth`, `creator`, `business`, `portfolio`,
 required). All inputs validated with Zod. Use `ctx.db`.
 
 Key mutations:
-- creator: `updateProfile`, `addPortfolioItem` (supports `thumbnailUrl`),
-  `removePortfolioItem`, `previewSocial` (live scrape), `addConnection`.
+- creator: `updateProfile` (TikTok-only handle; no `handleIg` input),
+  `addPortfolioItem` (supports `thumbnailUrl`), `importPortfolioItems`
+  (bulk-import scraped TikTok videos, dedupes by URL), `removePortfolioItem`,
+  `previewSocial` (live **TikTok** scrape only), `addConnection`.
+  Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
+  login) and auto-imports the latest videos as portfolio items. Instagram is
+  still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
+  `CreatorProfile.handleIg` stays in the schema for backward-compat but creators
+  no longer set it.
 - business: `updateProfile`, `addAnswer`, `startDiscovery`, `enrichFromSocial`,
   `listMatches`, `updateMatchStatus`, `discoveryStatus` (returns each job's
   parsed `progress` steps alongside id/type/status/error/createdAt).
@@ -397,6 +404,14 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   summary streams too, ranking emits synthetic steps), exposed parsed steps via
   `business.discoveryStatus`, and added a live "Discovery progress" timeline to
   the business dashboard.
+- 2026-12-05 — Creators are now **TikTok-first**. Creator onboarding drops the
+  Instagram field and Instagram prefill; Step 1 requires a TikTok handle, Step 2
+  ("Import from TikTok") scrapes the profile and auto-imports the latest videos
+  as `PortfolioItem`s via the new `creator.importPortfolioItems` bulk mutation
+  (dedupes by URL). `creator.previewSocial` is TikTok-only, `creator.updateProfile`
+  no longer takes `handleIg`, the creator dashboard gates on `handleTiktok`, and
+  public/generated portfolios prefer the TikTok handle. Business-side Instagram
+  scraping is unchanged; warm-intro mutuals (`connection`) were left as-is.
 
 ## 20. Open TODOs / next steps
 
