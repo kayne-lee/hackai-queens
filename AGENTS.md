@@ -1350,6 +1350,14 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   missing/invalid snapshot throws with the refresh command instead of
   re-seeding placeholder data. The seed now imports **every** video in the
   snapshot (the old `slice(0, 10)` cap is gone), so a re-seed restores all 100.
+- 2026-12-05 — **Hero blocks are back** (user request). The four blocks from
+  `public/brand/intro.html` (rose, sky, gold, sky circle; `HERO_BLOCKS` in
+  `src/app/page.tsx`, lg+ only) pop in (`cc-blob`), bob like the intro
+  (`cc-blob-float`, `--r` = resting tilt) and drift at their own `--depth` on
+  scroll (`cc-parallax`, `data-progress="scroll"` restored in `motion.tsx`).
+  Reduced motion turns all three off. Header profile chip is the same 36px
+  height as Dashboard/Sign Out; the local brands tab loads with the same two
+  stacked skeleton cards as the dashboard (`WarmIntrosFeedSkeleton label`).
 
 ## 20. Open TODOs / next steps
 

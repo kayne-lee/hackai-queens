@@ -12,6 +12,8 @@ import { useEffect } from "react";
  *    (0 → 1), updated once per animation frame while scrolling:
  *    - `data-progress="view"`: 0 as the element's top enters the bottom of the
  *      viewport, 1 as its bottom leaves the top (orbit, portfolio deck).
+ *    - `data-progress="scroll"`: viewports scrolled from the page top, not
+ *      clamped (hero block parallax, so the resting frame is exactly 0).
  *    - `data-progress="pin"`: 0 when a tall pin track's top hits the viewport
  *      top, 1 when its bottom does (sticky scrollytelling). Tracks also get
  *      `data-step` = floor(p × data-steps), clamped, so CSS can switch scenes.
@@ -67,6 +69,11 @@ export function LandingMotion() {
         // Skip work for anything well off screen.
         if (r.bottom < -vh || r.top > vh * 2) continue;
         let p: number;
+        if (el.dataset.progress === "scroll") {
+          // Viewports scrolled since the page top (hero blocks: 0 at rest).
+          el.style.setProperty("--p", (window.scrollY / vh).toFixed(4));
+          continue;
+        }
         if (el.dataset.progress === "pin") {
           const travel = r.height - vh;
           p = travel > 0 ? -r.top / travel : 0;

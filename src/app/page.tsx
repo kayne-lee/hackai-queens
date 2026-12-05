@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import type { CSSProperties } from "react";
+
 import { BrandHero } from "~/components/brand-hero";
 import { CircleFlow } from "~/components/landing/circle-flow";
 import { CoachDemo } from "~/components/landing/coach-demo";
@@ -65,6 +67,38 @@ async function localScanStats(): Promise<LocalScanStats | null> {
   }
 }
 
+/** Hero blocks, from the brand intro (rose, sky, gold, sky circle). */
+const HERO_BLOCKS = [
+  {
+    pos: "left-2 top-6 h-24 w-24",
+    depth: 1.6,
+    rotate: "-10deg",
+    float: "5s",
+    tone: "rounded-[1.25rem] bg-rose-kiss-500 shadow-brutal",
+  },
+  {
+    pos: "right-4 top-36 h-16 w-16",
+    depth: 2.2,
+    rotate: "12deg",
+    float: "6s",
+    tone: "rounded-chunky bg-cool-sky-500 shadow-brutal",
+  },
+  {
+    pos: "right-[6%] top-[26rem] h-12 w-12",
+    depth: 2.8,
+    rotate: "-6deg",
+    float: "4.2s",
+    tone: "rounded-chunky bg-royal-gold-500 shadow-brutal-sm",
+  },
+  {
+    pos: "left-[38%] top-[37rem] h-10 w-10",
+    depth: 2.4,
+    rotate: "0deg",
+    float: "5.5s",
+    tone: "rounded-full bg-sky-blue-500 shadow-brutal-sm",
+  },
+];
+
 export default async function Home() {
   // Only link the sample if the seeded demo portfolio exists in this DB.
   const sample = await db.dynamicPortfolio
@@ -80,7 +114,33 @@ export default async function Home() {
     <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-16 sm:py-24">
       <LandingMotion />
 
-      <section className="relative">
+      <section data-progress="scroll" className="relative isolate">
+        {/* The brand intro's four blocks (public/brand/intro.html): they pop
+            in, bob gently, and drift at their own depth as you scroll. */}
+        {HERO_BLOCKS.map((b, i) => (
+          <div
+            key={i}
+            aria-hidden
+            className={`cc-parallax pointer-events-none absolute -z-10 hidden lg:block ${b.pos}`}
+            style={{ "--depth": b.depth } as CSSProperties}
+          >
+            <div
+              className="cc-blob h-full w-full"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              <div
+                className={`cc-blob-float border-ink h-full w-full border-[3px] ${b.tone}`}
+                style={
+                  {
+                    "--r": b.rotate,
+                    animationDuration: b.float,
+                  } as CSSProperties
+                }
+              />
+            </div>
+          </div>
+        ))}
+
         <BrandHero />
 
         <div className="relative mx-auto max-w-3xl text-center">
