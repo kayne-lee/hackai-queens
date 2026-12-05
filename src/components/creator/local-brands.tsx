@@ -10,11 +10,13 @@ import {
   useVideoModal,
   type UgcVideo,
 } from "~/components/creator/ugc-video";
+import { CopyButton } from "~/components/creator/copy-button";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
+import { hintClass, labelClass } from "~/components/ui/field";
 import type { UgcEvidence } from "~/lib/json";
-import { isPitchStatus, STATUS_LABEL } from "~/lib/pitch";
+import { isPitchStatus } from "~/lib/pitch";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 import { SkeletonList } from "~/components/ui/loaders";
@@ -116,28 +118,6 @@ function compact(value: number | null | undefined): string | null {
   return Intl.NumberFormat("en", { notation: "compact" }).format(value);
 }
 
-/** Copies a prepared intro message; the label confirms what happened. */
-function CopyIntroButton({ message }: { message: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <BrutalButton
-      size="sm"
-      variant="accent"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(message);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1800);
-        } catch {
-          setCopied(false);
-        }
-      }}
-    >
-      {copied ? "Copied!" : "Copy Intro Message"}
-    </BrutalButton>
-  );
-}
-
 const CATEGORY_FILTERS: Array<{ id: LocalCategory | null; label: string }> = [
   { id: null, label: "All" },
   { id: "food", label: "Restaurants" },
@@ -150,7 +130,7 @@ type LocalCategory = "cafe" | "dessert" | "food";
 const PAGE_SIZE = 40;
 
 const controlClass =
-  "h-11 rounded-chunky border-2 border-ink bg-white px-3 text-sm font-bold text-ink shadow-brutal-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-kiss-500";
+  "h-11 rounded-chunky border-2 border-ink bg-white px-3 text-sm font-bold text-ink shadow-brutal-sm outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /** Mirror the picked city into the URL so a reload / shared link keeps it. */
 function setUrlParam(key: string, value: string | null) {
@@ -244,10 +224,9 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
   }
 
   const cityPicker = (
-    <label className="text-ink flex min-w-0 flex-col gap-1.5 text-xs font-black tracking-wide uppercase">
-      Location
+    <label className={cn(labelClass, "min-w-0")}>
+      City
       <select
-        aria-label="Pick a city"
         value={data.city?.key ?? ""}
         onChange={(event) => pickCity(event.target.value)}
         className={cn(controlClass, "pr-8")}
@@ -259,8 +238,10 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
             {city.key === data.homeCityKey ? " (your city)" : ""}
           </option>
         ))}
-        <option disabled>More cities coming soon</option>
       </select>
+      {data.cityInferred && data.city?.key === data.homeCityKey ? (
+        <span className={hintClass}>Guessed from your video hashtags.</span>
+      ) : null}
     </label>
   );
 
@@ -268,10 +249,10 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
     return (
       <Card className="flex flex-col gap-4 p-6">
         <div>
-          <h2 className="text-ink text-2xl font-black">Brands to pitch</h2>
-          <p className="text-cool-sky-200 mt-2 max-w-prose text-sm">
-            Pick a city to see local cafés and restaurants that already work
-            with creators. We cover{" "}
+          <h2 className="text-ink text-lg font-black">Pick a City</h2>
+          <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
+            See local cafés and restaurants that already work with creators.
+            We cover{" "}
             {data.cities.map((city) => city.name).join(" and ")} so far.
           </p>
         </div>
@@ -305,16 +286,18 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         <div>
           {!embedded && (
             <h2 id="brands-heading" className="text-ink text-2xl font-black">
-              Brands to pitch in {city.name}
+              Brands to Pitch in {city.name}
             </h2>
           )}
           <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
-            Local spots creators already make videos for, so you know
-            they&apos;re open to working with you.
+            Local spots that creators already make videos for.
           </p>
         </div>
         {running ? (
-          <Badge tone="gold">Scanning {city.name}</Badge>
+          <Badge tone="gold">
+            Scanning {city.name}
+            {stats ? `: ${stats.checked} of ${stats.total} checked` : ""}
+          </Badge>
         ) : !searching && recommendations.length === 0 ? (
           <BrutalButton
             size="sm"
@@ -330,7 +313,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
       <Card className="flex flex-col gap-4 p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
           {cityPicker}
-          <label className="text-ink flex min-w-0 flex-col gap-1.5 text-xs font-black tracking-wide uppercase">
+          <label className={cn(labelClass, "min-w-0")}>
             Search
             <input
               type="search"
@@ -362,7 +345,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                 aria-pressed={selected}
                 onClick={() => setCategory(filter.id)}
                 className={cn(
-                  "border-ink text-ink focus-visible:outline-rose-kiss-500 rounded-full border-2 px-3 py-1 text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                  "border-ink text-ink focus-visible:outline-ink rounded-chunky min-h-10 border-2 px-3 py-1.5 text-sm font-black transition-colors focus-visible:outline-3 focus-visible:outline-offset-2",
                   selected
                     ? "bg-royal-gold-500 shadow-brutal-sm"
                     : "bg-bright-snow hover:bg-cool-sky-900",
@@ -384,7 +367,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                 if (viewingOther && data.homeCityKey)
                   pickCity(data.homeCityKey);
               }}
-              className="text-ink text-sm font-bold underline underline-offset-2"
+              className="text-ink min-h-10 px-1 text-sm font-bold underline underline-offset-2"
             >
               Clear
             </button>
@@ -416,10 +399,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
           {data.stats?.matches ?? 0}{" "}
           {data.stats?.matches === 1 ? "spot" : "spots"}
           {search ? ` matching “${search}”` : ""}
-          {data.stats && data.stats.matches > recommendations.length
-            ? ` (showing ${recommendations.length})`
-            : ""}
-          . Spots with creator videos come first.
+
         </p>
       )}
 
@@ -459,19 +439,24 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                       </Link>
                       <p className="text-cool-sky-200 text-sm">
                         {placeLine(business.category, business.address)}
+                        {business.nicheFit ? " · fits your niche" : ""}
+                        {business.igHandle && (
+                          <>
+                            {" · "}
+                            <a
+                              href={`https://www.instagram.com/${business.igHandle}/`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-ink font-bold underline-offset-2 hover:underline"
+                            >
+                              @{business.igHandle}
+                            </a>
+                            {followers ? ` (${followers} followers)` : ""}
+                          </>
+                        )}
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {pitchStatus && (
-                        <Badge tone="ink">
-                          Pitch: {STATUS_LABEL[pitchStatus]}
-                        </Badge>
-                      )}
-                      <Badge tone={badge.tone}>{badge.label}</Badge>
-                      {business.nicheFit && (
-                        <Badge tone="snow">Fits your niche</Badge>
-                      )}
-                    </div>
+                    <Badge tone={badge.tone}>{badge.label}</Badge>
                   </div>
 
                   {business.mutuals.length > 0 && (
@@ -499,7 +484,11 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
 
                   <div className="flex flex-wrap items-center gap-2">
                     {business.introMessage && (
-                      <CopyIntroButton message={business.introMessage} />
+                      <CopyButton
+                        text={business.introMessage}
+                        label="Copy Intro Message"
+                        variant="accent"
+                      />
                     )}
                     <BrutalButton
                       href={`${href}#pitch`}
@@ -515,19 +504,12 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                           : "Pitch Them"}
                     </BrutalButton>
                     {videos.length > 4 && (
-                      <BrutalButton href={href} size="sm" variant="ghost">
-                        See All {videos.length} Videos
-                      </BrutalButton>
-                    )}
-                    {business.igHandle && (
-                      <BrutalButton
-                        href={`https://www.instagram.com/${business.igHandle}/`}
-                        size="sm"
-                        variant="ghost"
+                      <Link
+                        href={href}
+                        className="text-ink px-1 text-sm font-bold underline underline-offset-2"
                       >
-                        @{business.igHandle}
-                        {followers ? ` (${followers})` : ""}
-                      </BrutalButton>
+                        See all {videos.length} videos
+                      </Link>
                     )}
                   </div>
                 </Card>
@@ -550,16 +532,6 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
             ? "Loading"
             : `Show More (${stats.matches - recommendations.length} left)`}
         </BrutalButton>
-      )}
-
-      {stats && (
-        <p className="text-cool-sky-300 text-xs">
-          {stats.checked} of {stats.total} {city.name} food spots checked so
-          far.
-          {data.cityInferred
-            ? ` We placed you in ${data.city.name} from your video hashtags.`
-            : ""}
-        </p>
       )}
 
       <VideoModal video={playing} onClose={close} />

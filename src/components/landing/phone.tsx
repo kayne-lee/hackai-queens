@@ -166,6 +166,19 @@ const Icon = {
   bookmark: <path d="M6 3h12v18l-6-4.5L6 21V3z" />,
 };
 
+/** Small filled play triangle for view counts on cover thumbs. */
+function PlayIcon() {
+  return (
+    <svg
+      viewBox="0 0 8 8"
+      aria-hidden
+      className="inline-block h-[0.85em] w-[0.85em] fill-current align-[-0.1em]"
+    >
+      <path d="M1.5 1v6l5-3z" />
+    </svg>
+  );
+}
+
 function RailButton({
   icon,
   label,
@@ -175,10 +188,12 @@ function RailButton({
 }) {
   return (
     <span className="flex flex-col items-center gap-0.5">
-      <svg viewBox="0 0 24 24" className="fill-bright-snow h-6 w-6 drop-shadow">
+      <svg viewBox="0 0 24 24" className="fill-bright-snow h-6 w-6 drop-shadow-[0_1px_2px_rgb(8_35_56/0.7)]">
         {Icon[icon]}
       </svg>
-      <span className="text-[9px] font-black">{label}</span>
+      <span className="text-[9px] font-black [text-shadow:0_1px_2px_rgb(8_35_56/0.7)]">
+        {label}
+      </span>
     </span>
   );
 }
@@ -273,11 +288,21 @@ export function TikTokProfileScreen({
           >
             <Cover i={i} />
             <span className="text-bright-snow absolute bottom-0.5 left-1 text-[8px] font-black drop-shadow">
-              ▷ {count(post(i).views)}
+              <PlayIcon /> {count(post(i).views)}
             </span>
             {importing ? (
-              <span className="cc-step-check border-ink bg-royal-gold-500 text-ink absolute top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border text-[7px] font-black">
-                ✓
+              <span className="cc-step-check border-ink bg-royal-gold-500 text-ink absolute top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border">
+                <svg
+                  viewBox="0 0 8 8"
+                  aria-hidden
+                  className="h-2 w-2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  strokeLinecap="square"
+                >
+                  <path d="M1.5 4.2 3.2 5.8 6.5 2.2" />
+                </svg>
               </span>
             ) : null}
           </div>
@@ -302,7 +327,7 @@ const MUTUAL_ROWS = [
 export function IntrosScreen() {
   return (
     <div className="flex flex-1 flex-col px-3.5 pt-9 pb-4">
-      <p className="text-cool-sky-300 text-[10px] font-black tracking-[0.14em] uppercase">
+      <p className="text-cool-sky-300 text-xs font-bold">
         Warm intros
       </p>
       <p className="mt-1 text-base leading-tight font-black">
@@ -359,7 +384,7 @@ export function PortfolioScreen({
           </p>
         </div>
       </div>
-      <span className="border-ink bg-royal-gold-500 mt-2.5 self-start rounded-md border-2 px-1.5 py-0.5 text-[9px] font-black tracking-wide uppercase">
+      <span className="border-ink bg-royal-gold-500 mt-2.5 self-start rounded-md border-2 px-1.5 py-0.5 text-[10px] font-black">
         Made for {brand}
       </span>
       <div className="mt-2.5 grid grid-cols-2 gap-1.5">
@@ -370,7 +395,7 @@ export function PortfolioScreen({
           >
             <Cover i={i} />
             <span className="bg-ink/80 text-bright-snow absolute bottom-1 left-1 rounded px-1 text-[8px] font-black">
-              ▷ {count(post(i).views)}
+              <PlayIcon /> {count(post(i).views)}
             </span>
           </div>
         ))}
@@ -427,7 +452,7 @@ export function PortfolioLinkCard({
           </div>
           <span
             className={cn(
-              "border-ink ml-auto shrink-0 rounded-md border-2 px-1.5 py-0.5 text-[9px] font-black uppercase",
+              "border-ink ml-auto shrink-0 rounded-md border-2 px-1.5 py-0.5 text-[10px] font-black",
               accent,
             )}
           >
@@ -442,7 +467,7 @@ export function PortfolioLinkCard({
             >
               <Cover i={offset + k} />
               <span className="text-bright-snow absolute bottom-0.5 left-1 text-[8px] font-black drop-shadow">
-                ▷ {count(post(offset + k).views)}
+                <PlayIcon /> {count(post(offset + k).views)}
               </span>
             </div>
           ))}

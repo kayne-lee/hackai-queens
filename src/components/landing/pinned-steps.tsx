@@ -19,17 +19,17 @@ import type { CSSProperties } from "react";
 
 const STEPS = [
   {
-    title: "Connect your socials",
+    title: "Connect Your Socials",
     body: "Add your TikTok handle and we import your 10 latest videos to start your portfolio.",
     accent: "var(--color-cool-sky-500)",
   },
   {
-    title: "Find your way in",
+    title: "Find Your Way In",
     body: "Add your mutuals. We spot the ones who've worked with local brands and draft the intro message for you to copy.",
     accent: "var(--color-royal-gold-500)",
   },
   {
-    title: "Pitch warm",
+    title: "Pitch Warm",
     body: "Ask for the intro and share a portfolio built for that brand. You send every message yourself.",
     accent: "var(--color-rose-kiss-500)",
   },
@@ -51,14 +51,11 @@ export function PinnedSteps() {
     >
       <div className="grid items-center gap-10 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:grid-cols-[1fr_auto] md:gap-16">
         <div>
-          <p className="text-rose-kiss-300 text-xs font-black tracking-[0.2em] uppercase">
-            How it works
-          </p>
           <h2
             id="how-heading"
-            className="text-ink mt-2 max-w-md text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
+            className="text-ink max-w-md text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
           >
-            From follower list to brand deal
+            From Follower List to Brand Deal
           </h2>
 
           <ol className="mt-8 flex flex-col gap-6">
@@ -102,7 +99,7 @@ export function PinnedSteps() {
           aria-hidden
           className="relative mx-auto hidden h-[min(36rem,calc(100vh-9rem))] md:block"
         >
-          <div className="cc-step-tilt h-full">
+          <div className="h-full -rotate-2">
             <PhoneFrame className="h-full w-auto">
               <div className="relative flex-1">
                 {SCREENS.map((screen, i) => (

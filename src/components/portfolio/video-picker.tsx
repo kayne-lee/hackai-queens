@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import { UgcVideoTile } from "~/components/creator/ugc-video";
 import { Badge } from "~/components/ui/badge";
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass, labelClass } from "~/components/ui/field";
+import { cn } from "~/lib/utils";
 
 export type PickerItem = {
   id: string;
@@ -147,16 +150,16 @@ export function VideoPicker({
   return (
     <div className="flex flex-col gap-3">
       {businesses && onBusinessChange ? (
-        <label className="flex flex-col gap-1 text-xs font-black uppercase tracking-wide text-ink">
+        <label className={labelClass}>
           What business is this for?
           <select
-            className="w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40"
+            className={fieldClass}
             value={businessId ?? ""}
             onChange={(event) =>
               onBusinessChange(event.target.value || null)
             }
           >
-            <option value="">None — most popular videos</option>
+            <option value="">No business (most popular videos)</option>
             {businesses.map((business) => (
               <option key={business.id} value={business.id}>
                 {business.name}
@@ -173,7 +176,7 @@ export function VideoPicker({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder={searchPlaceholder}
-          className="min-w-0 flex-1 rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40"
+          className={cn(fieldClass, "w-auto min-w-0 flex-1")}
         />
         <span className="text-xs font-bold text-cool-sky-300">
           {selectedIds.length} picked
@@ -183,10 +186,12 @@ export function VideoPicker({
 
       {recommendedIds.length ? (
         <p className="text-xs font-bold text-ink">
-          <span className="mr-1.5 rounded bg-royal-gold-500 px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+          <span className="mr-1.5 rounded-md border-2 border-ink bg-royal-gold-500 px-1.5 py-0.5 text-xs">
             Recommended
           </span>
-          Pre-selected from {businessId ? "this business" : "your most popular"} — change anything.
+          {businessId
+            ? "Pre-selected to match this business."
+            : "Pre-selected from your most popular videos."}
         </p>
       ) : null}
 
@@ -197,7 +202,7 @@ export function VideoPicker({
               {recommended.has(item.id) ? (
                 <span className="absolute -top-1.5 -left-1.5 z-10">
                   <Badge tone="gold" className="px-1.5 py-0.5 text-[10px]">
-                    ★
+                    Top
                   </Badge>
                 </span>
               ) : null}
@@ -219,20 +224,21 @@ export function VideoPicker({
             </div>
           ))}
           {filtered.length > visible ? (
-            <button
+            <BrutalButton
               type="button"
+              variant="ghost"
               onClick={() => setVisible((count) => count + 12)}
-              className="col-span-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-bold text-ink shadow-brutal-sm transition hover:bg-cool-sky-900 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="col-span-full"
             >
-              View more ({filtered.length - visible} left)
-            </button>
+              Show More Videos ({filtered.length - visible} left)
+            </BrutalButton>
           ) : null}
         </div>
       ) : (
         <p className="text-sm font-medium text-cool-sky-300">
           {videos.length
             ? "No videos match that search."
-            : "No videos yet — import your TikTok videos first."}
+            : "No videos yet. Import your TikTok videos from your profile."}
         </p>
       )}
     </div>

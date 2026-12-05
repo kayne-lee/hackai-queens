@@ -7,14 +7,13 @@ import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
 
-
 export const metadata: Metadata = { title: "Creator onboarding" };
 
 export default async function CreatorOnboardingPage() {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
 
-  // Once a creator has a handle, they've started onboarding — send them to the
+  // Once a creator has a handle, they've started onboarding, so send them to the
   // profile/portfolio editor instead of replaying the wizard.
   const profile = await db.creatorProfile.findUnique({
     where: { userId: session.user.id },
@@ -23,10 +22,9 @@ export default async function CreatorOnboardingPage() {
   if (profile?.handleTiktok) redirect("/creator/profile");
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12">
+    <main className="mx-auto max-w-3xl px-4 py-12">
       <SectionHeading
-        eyebrow="Creator onboarding"
-        title="Build your portfolio"
+        title="Build Your Portfolio"
         subtitle="Add your details and past work. We use this to find local brands for you and to build your pitch portfolios."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">

@@ -179,7 +179,7 @@ export function IntroDraft({
       />
       {draft && draft.hooks.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-cool-sky-300 text-xs font-bold tracking-wide uppercase">
+          <span className="text-cool-sky-300 text-xs font-bold">
             Based on
           </span>
           {draft.hooks.map((hook) => (

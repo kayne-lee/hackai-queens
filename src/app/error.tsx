@@ -18,21 +18,19 @@ export default function Error({
 
   return (
     <BrandMessage
-      eyebrow="Something broke"
-      title="We dropped the ball."
+      title="Something Went Wrong"
       actions={
         <>
           <BrutalButton onClick={reset} variant="primary">
             Try Again
           </BrutalButton>
-          <BrutalButton href="/" variant="ghost">
-            Back Home
+          <BrutalButton href="/dashboard" variant="ghost">
+            Go to Dashboard
           </BrutalButton>
         </>
       }
     >
-      Something went wrong on our side. Try again, and if it keeps happening,
-      head back home and start over.
+      This page failed to load. Try again, or go back to your dashboard.
     </BrandMessage>
   );
 }

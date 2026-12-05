@@ -6,8 +6,9 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { fieldClass } from "~/components/ui/field";
+import { fieldClass, labelClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
+import { WizardNotice } from "~/components/onboarding/wizard";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -41,18 +42,12 @@ export default function SignInPage() {
   return (
     <main className="mx-auto flex max-w-md flex-col px-4 py-16">
       <Card className="p-8">
-        <p className="text-rose-kiss-300 text-xs font-black tracking-[0.2em] uppercase">
-          Welcome back
-        </p>
-        <h1 className="text-ink mt-2 text-3xl font-black tracking-tight">
-          Sign in
+        <h1 className="text-ink text-3xl font-black tracking-tight">
+          Sign In
         </h1>
-        <p className="text-cool-sky-200 mt-1 text-sm">
-          Sign in with your username and password.
-        </p>
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-          <label className="text-ink flex flex-col gap-1.5 text-sm font-bold">
+          <label className={labelClass}>
             Username
             <input
               value={username}
@@ -63,7 +58,7 @@ export default function SignInPage() {
             />
           </label>
 
-          <label className="text-ink flex flex-col gap-1.5 text-sm font-bold">
+          <label className={labelClass}>
             Password
             <input
               type="password"
@@ -75,11 +70,7 @@ export default function SignInPage() {
             />
           </label>
 
-          {error ? (
-            <p className="rounded-chunky border-ink bg-rose-kiss-900 text-rose-kiss-200 shadow-brutal-sm border-2 px-3 py-2 text-sm font-medium">
-              {error}
-            </p>
-          ) : null}
+          {error ? <WizardNotice tone="error">{error}</WizardNotice> : null}
 
           <BrutalButton
             busy={loading}
@@ -95,7 +86,7 @@ export default function SignInPage() {
         </form>
 
         <p className="text-cool-sky-200 mt-6 text-center text-sm">
-          New here?{" "}
+          No account yet?{" "}
           <Link
             href="/sign-up"
             className="text-cool-sky-300 hover:text-ink font-bold underline decoration-2 underline-offset-2"

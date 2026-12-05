@@ -11,7 +11,6 @@ import {
   type Pitch,
 } from "~/components/creator/pitch-ui";
 import { IntroDraft } from "~/components/creator/intro-draft";
-import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
 import { fieldClass, hintClass, labelClass, textareaClass } from "~/components/ui/field";
@@ -28,6 +27,12 @@ import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 
 const LINK = "{link}";
+
+const SOURCE_LABEL: Record<"website" | "tiktok" | "google", string> = {
+  website: "their website",
+  tiktok: "their TikTok bio",
+  google: "Google",
+};
 
 function fill(text: string, link: string) {
   return text.split(LINK).join(link);
@@ -59,7 +64,7 @@ function Chips<T extends string>({
           disabled={disabled}
           onClick={() => onChange(option)}
           className={cn(
-            "rounded-chunky border-ink shadow-brutal-sm focus-visible:outline-rose-kiss-500 border-2 px-3 py-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50",
+            "rounded-chunky border-ink shadow-brutal-sm focus-visible:outline-ink min-h-10 border-2 px-3 py-1.5 text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50",
             value === option ? "bg-cool-sky-500 text-ink" : "bg-bright-snow text-ink hover:bg-cool-sky-900",
           )}
         >
@@ -78,7 +83,7 @@ function WarmIntro({ mutuals, businessId }: { mutuals: string[]; businessId: str
         {mutuals.map((m) => `@${m}`).join(", ")} from your circle already made a video for them.
       </p>
       <p className="text-ink text-sm">
-        A warm intro from them usually gets a faster yes than a cold message. Ask them first.
+        Ask them for an intro before pitching cold.
       </p>
       <IntroDraft personHandle={mutuals[0] ?? ""} localBusinessId={businessId} />
     </div>
@@ -186,6 +191,7 @@ function StartPitch({
       </div>
 
       {channel === "EMAIL" && (
+        <div className="flex flex-col gap-2">
         <label className={labelClass}>
           Their email
           <input
@@ -199,33 +205,25 @@ function StartPitch({
             {contact.isPending
               ? "Checking their website, TikTok bio and Google."
               : found.length > 0
-                ? `Found on their ${found[0]!.source}. Double-check it before sending.`
+                ? `Found on ${SOURCE_LABEL[found[0]!.source]}. Double-check it before sending.`
                 : contact.isSuccess
                   ? phones.length > 0
                       ? "We couldn't find an email, but we have their phone number. Switch to Phone, or paste an email you found."
                     : "We couldn't find an email. Paste one you found, or switch to another channel."
                   : null}
           </span>
-          {found.length > 1 && (
-            <span className="flex flex-wrap gap-2">
-              {found.map((item) => (
-                <button
-                  key={item.email}
-                  type="button"
-                  onClick={() => setEmail(item.email)}
-                  className={cn(
-                    "rounded-lg border-ink border-2 px-2 py-0.5 text-xs font-bold",
-                    item.email === email ? "bg-cool-sky-500" : "bg-bright-snow",
-                  )}
-                >
-                  {item.email}
-                </button>
-              ))}
-            </span>
-          )}
         </label>
+          {found.length > 1 && (
+            <Chips
+              options={found.map((item) => item.email)}
+              labels={Object.fromEntries(found.map((item) => [item.email, item.email]))}
+              value={email}
+              onChange={setEmail}
+              label="Emails we found"
+            />
+          )}
+        </div>
       )}
-
 
       {channel === "PHONE" && (
         <label className={labelClass}>
@@ -459,7 +457,7 @@ function SentPitch({ pitch }: { pitch: Pitch }) {
 
 /**
  * The cold-pitch panel on a local brand's page. Nudges a warm intro first
- * when a mutual already worked with them, warns when we found no UGC history,
+ * when a mutual already worked with them, notes when we found no UGC history,
  * then walks the creator from offer → draft → send → status.
  */
 export function PitchComposer({
@@ -485,12 +483,7 @@ export function PitchComposer({
       ) : (
         <>
           {!query.data.hasUgcHistory && !query.data.pitch && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="snow">No UGC history found</Badge>
-              <span className={hintClass}>
-                We haven&apos;t seen them work with creators yet, so expect a lower reply rate.
-              </span>
-            </div>
+            <p className={hintClass}>No creator videos found for them yet.</p>
           )}
 
           {query.data.pitch ? (

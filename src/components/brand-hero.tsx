@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 
 import { BRAND } from "~/components/brand";
-import { Badge } from "~/components/ui/badge";
 
 /**
  * Animated landing hero: a fast (~0.75s) take on `public/brand/intro.html`.
@@ -54,20 +53,10 @@ export function BrandHero() {
 
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
-      <div className="inline-block">
-        <Badge
-          tone="gold"
-          className="px-3 py-1.5 text-sm tracking-[0.02em] normal-case"
-        >
-          <span className="border-ink bg-rose-kiss-500 h-2.5 w-2.5 rounded-full border-2" />
-          {BRAND.promise}
-        </Badge>
-      </div>
-
       {/* The h1 carries both the name and the value prop, so heading
-          navigation and search read "Creator Circle: Turn your circle into
-          brand deals." The animated mark and letters are decorative. */}
-      <h1 className="mt-8">
+          navigation and search read "Creator Circle: Turn Your Circle Into
+          Brand Deals." The animated mark and letters are decorative. */}
+      <h1>
         <span className="sr-only">{BRAND.name}: </span>
         <span className="flex flex-col items-center justify-center gap-4 md:flex-row md:gap-6">
           <span
@@ -110,9 +99,9 @@ export function BrandHero() {
           className="cc-rise text-ink mt-6 block text-2xl font-bold tracking-tight sm:text-4xl"
           style={delay(150)}
         >
-          Turn your circle into{" "}
+          Turn Your Circle Into{" "}
           <span className="cc-highlight relative isolate inline-block px-2 whitespace-nowrap">
-            brand deals.
+            Brand Deals.
           </span>
         </span>
       </h1>

@@ -103,9 +103,16 @@ function buildSections(input: {
             id: "stats",
             type: "stats" as const,
             title: "Reach",
-            body: `${input.followers?.toLocaleString() ?? "—"} followers · ${
-              input.avgViews?.toLocaleString() ?? "—"
-            } avg views`,
+            body: [
+              input.followers != null
+                ? `${input.followers.toLocaleString()} followers`
+                : null,
+              input.avgViews != null
+                ? `${input.avgViews.toLocaleString()} avg views`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
             metrics,
           },
         ]
@@ -297,12 +304,13 @@ export const portfolioRouter = createTRPCRouter({
 
       const brandName = input.brandName?.trim();
       const niche = parseStringArray(creator.niche).join(" & ");
+      // Keep in sync with the preview copy in components/portfolio/build-portfolio.tsx.
+      const creatorName = creator.name ?? creator.user.username;
+      const where = creator.city ? ` in ${creator.city}` : "";
       const about = brandName
-        ? `Hi ${brandName}! I'm ${
-            creator.name ?? creator.user.username
-          }${niche ? `, a ${niche} creator` : ""}. Here's work that fits your brand.`
+        ? `${creatorName} makes ${niche || "UGC"} videos${where}. Videos picked for ${brandName}.`
         : (creator.bio ??
-          `Hi, I'm ${creator.name ?? creator.user.username}. I make short-form UGC for local brands.`);
+          `${creatorName} makes short-form UGC for local brands${where}.`);
 
       let brands: string[] = [];
       if (input.include?.brands) {

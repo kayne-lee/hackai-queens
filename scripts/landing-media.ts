@@ -25,7 +25,15 @@ const MANIFEST = path.join(
   process.cwd(),
   "src/components/landing/tiktok-media.json",
 );
-const KEEP = 8;
+/**
+ * Enough distinct covers that no two landing mocks repeat: the hero/import
+ * screens use the first 9 and the "One portfolio per brand" deck gives each
+ * of its 10 cards its own 3 (see `DECK_START` in portfolio-deck.tsx).
+ */
+const KEEP = 40;
+/** The first cover fills the hero phone; the rest only show as small tiles. */
+const HERO_WIDTH = 540;
+const TILE_WIDTH = 360;
 
 /** Resize to `width` and save as JPEG: ImageMagick, else macOS `sips`. */
 async function toWebJpeg(src: string, dest: string, width: number) {
@@ -82,7 +90,9 @@ async function fetchAvatar(): Promise<string | null> {
 
 async function main() {
   if (!key) throw new Error("SCRAPECREATORS_API_KEY is not set.");
-  const result = await fetchTikTokProfileVideos(handle, key);
+  const result = await fetchTikTokProfileVideos(handle, key, {
+    maxPosts: KEEP + 10,
+  });
   if (result.degraded || !result.posts?.length) {
     throw new Error(`Scrape degraded: ${result.note ?? "no posts"}`);
   }
@@ -90,16 +100,21 @@ async function main() {
   await rm(OUT_DIR, { recursive: true, force: true });
   await mkdir(OUT_DIR, { recursive: true });
 
-  const posts = [];
-  for (const [i, post] of result.posts.entries()) {
+  const posts: {
+    src: string;
+    caption: string;
+    views: number | null;
+    likes: number | null;
+  }[] = [];
+  for (const post of result.posts) {
     if (posts.length >= KEEP) break;
     // Covers land in public/uploads via the scraper; skip remote fallbacks.
     if (!post.thumbnail?.startsWith("/uploads/")) continue;
-    const file = `cover-${i + 1}.jpg`;
+    const file = `cover-${posts.length + 1}.jpg`;
     await toWebJpeg(
       path.join(process.cwd(), "public", post.thumbnail),
       path.join(OUT_DIR, file),
-      540,
+      posts.length === 0 ? HERO_WIDTH : TILE_WIDTH,
     );
     posts.push({
       src: `/landing/tiktok/${file}`,

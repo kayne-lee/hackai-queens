@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { PortfolioLinkCard } from "~/components/landing/phone";
 
 /**
- * "A portfolio for every pitch": two rows of the same creator's portfolio
+ * "One portfolio per brand": two rows of the same creator's portfolio
  * link cards, each tailored to a different local brand (different covers
  * up front), sliding in opposite directions as the section scrolls past
  * (`--p` via `data-progress="view"`). At rest they sit centred. Decorative.
@@ -26,6 +26,14 @@ const ROWS = [
   ],
 ];
 
+/**
+ * The hero and How it works screens show covers 0–8, so the deck starts
+ * after them and gives each card its own 3 covers (10 cards → 30 videos).
+ * With fewer covers in the manifest, `post()` wraps around.
+ */
+const DECK_START = 9;
+const PER_CARD = 3;
+
 export function PortfolioDeck() {
   return (
     <div
@@ -43,16 +51,12 @@ export function PortfolioDeck() {
             style={{ "--dir": r === 0 ? 1 : -1 } as CSSProperties}
           >
             {row.map((card, i) => (
-              <div
+              <PortfolioLinkCard
                 key={card.brand}
-                className={i % 2 ? "rotate-2" : "-rotate-2"}
-              >
-                <PortfolioLinkCard
-                  brand={card.brand}
-                  accent={card.accent}
-                  offset={r * 5 + i * 2}
-                />
-              </div>
+                brand={card.brand}
+                accent={card.accent}
+                offset={DECK_START + (r * row.length + i) * PER_CARD}
+              />
             ))}
           </div>
         </div>

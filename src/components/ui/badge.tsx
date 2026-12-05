@@ -18,12 +18,12 @@ export type BadgeProps = {
   className?: string;
 };
 
-/** Small brutalist label: 2px ink border, chunky corners, hard shadow. */
+/** Small static label: 2px ink border, no shadow (shadows mean "pressable"). */
 export function Badge({ children, tone = "sky", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "border-ink shadow-brutal-sm inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1 text-xs font-bold tracking-wide uppercase",
+        "border-ink inline-flex items-center gap-1.5 rounded-md border-2 px-2.5 py-1 text-xs font-bold",
         TONES[tone],
         className,
       )}

@@ -14,13 +14,19 @@ import {
   type WizardNoticeTone,
   type WizardStep,
 } from "~/components/onboarding/wizard";
-import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { BusyDots, PageLoader, ScrapeProgress } from "~/components/ui/loaders";
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
 
 type PortfolioType = "VIDEO" | "IMAGE" | "PDF" | "LINK";
+
+const TYPE_LABEL: Record<string, string> = {
+  VIDEO: "Video",
+  IMAGE: "Image",
+  PDF: "PDF",
+  LINK: "Link",
+};
 
 type CreatorForm = {
   name: string;
@@ -118,7 +124,7 @@ export function CreatorOnboardingForm() {
     };
   }
 
-  /** Persist the whole profile — used as each step advances. */
+  /** Persist the whole profile; used as each step advances. */
   async function saveProfile() {
     await updateProfile.mutateAsync(profilePayload());
     await utils.creator.getProfile.invalidate();
@@ -178,7 +184,7 @@ export function CreatorOnboardingForm() {
           tone: "warn",
           text:
             res.note ??
-            "Live scrape was limited — review the fields and add videos manually.",
+            "TikTok only returned part of your profile. Check the fields and add any missing videos yourself.",
         });
       } else {
         setNotice({
@@ -193,7 +199,7 @@ export function CreatorOnboardingForm() {
     } catch {
       setNotice({
         tone: "error",
-        text: "Scrape failed — you can fill everything in manually.",
+        text: "Couldn't read your TikTok. Fill in the next steps yourself.",
       });
     } finally {
       setScraping(false);
@@ -227,7 +233,7 @@ export function CreatorOnboardingForm() {
       );
       setNotice({
         tone: "success",
-        text: "File uploaded — add it to your portfolio below.",
+        text: "File uploaded. Add it to your portfolio below.",
       });
     } catch {
       setNotice({ tone: "error", text: "Upload failed. Try a smaller file." });
@@ -271,7 +277,7 @@ export function CreatorOnboardingForm() {
   const steps: WizardStep[] = [
     {
       id: "socials",
-      title: "Handle & socials",
+      title: "Handle & Socials",
       description: "Who you are and where we can find your content.",
       isValid: () =>
         form.name.trim().length > 0 && form.handleTiktok.trim().length > 0,
@@ -281,7 +287,7 @@ export function CreatorOnboardingForm() {
       id: "prefill",
       title: "Import from TikTok",
       description:
-        "Pull your public bio and stats, and import your latest videos into your portfolio — or skip and add them yourself.",
+        "Pull your bio, stats and latest videos from TikTok.",
       optional: true,
       onNext: saveProfile,
     },
@@ -289,7 +295,7 @@ export function CreatorOnboardingForm() {
       id: "portfolio",
       title: "Portfolio",
       description:
-        "Upload past work, a PDF, or an image — or paste a link. Add as many as you like.",
+        "Upload a file or paste a link.",
       optional: true,
     },
     {
@@ -360,7 +366,7 @@ export function CreatorOnboardingForm() {
                 className={fieldClass}
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                placeholder="Austin, TX"
+                placeholder="Kingston, ON"
               />
             </label>
           </div>
@@ -370,10 +376,8 @@ export function CreatorOnboardingForm() {
       {step === 1 ? (
         <>
           <p className="text-cool-sky-200 text-sm leading-relaxed">
-            We&apos;ll read your public TikTok profile, fill in your name, bio,
-            city, followers and average views, and import your latest videos
-            into your portfolio. TikTok is viewable without logging in, so this
-            is the most reliable way to build your portfolio.
+            We&apos;ll fill in your bio and stats from your public TikTok and
+            import your latest videos.
           </p>
           <BrutalButton
             type="button"
@@ -406,9 +410,6 @@ export function CreatorOnboardingForm() {
               { label: "Average views", value: formatCount(form.avgViews) },
             ]}
           />
-          <p className={hintClass}>
-            Optional — skip this and fill the questionnaire in manually.
-          </p>
         </>
       ) : null}
 
@@ -501,9 +502,7 @@ export function CreatorOnboardingForm() {
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-cool-sky-300 text-sm font-black tracking-[0.14em] uppercase">
-                Your portfolio
-              </h3>
+              <h3 className="text-ink text-sm font-black">Your Portfolio</h3>
               <span className="text-cool-sky-300 text-xs font-bold">
                 {portfolioItems.length} item
                 {portfolioItems.length === 1 ? "" : "s"}
@@ -517,14 +516,11 @@ export function CreatorOnboardingForm() {
                     className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow flex items-start justify-between gap-3 border-2 p-3"
                   >
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone="ink">{item.type}</Badge>
-                        <p className="text-ink truncate text-sm font-bold">
-                          {item.title || item.url}
-                        </p>
-                      </div>
+                      <p className="text-ink truncate text-sm font-bold">
+                        {item.title || item.url}
+                      </p>
                       <p className="text-cool-sky-300 mt-1 truncate text-xs">
-                        {item.url}
+                        {TYPE_LABEL[item.type] ?? item.type} · {item.url}
                       </p>
                     </div>
                     <BrutalButton
@@ -541,15 +537,11 @@ export function CreatorOnboardingForm() {
                 ))
               ) : (
                 <li className="rounded-chunky border-ink/40 text-cool-sky-300 border-2 border-dashed px-3 py-4 text-sm">
-                  No items yet — add one above, or skip and add it later.
+                  No items yet.
                 </li>
               )}
             </ul>
           </div>
-          <p className={hintClass}>
-            Optional, but a portfolio makes your pitches to brands much
-            stronger.
-          </p>
         </>
       ) : null}
 
@@ -598,8 +590,7 @@ export function CreatorOnboardingForm() {
             />
           </label>
           <p className={`${hintClass} sm:col-span-2`}>
-            Your introduction is required — it&apos;s the first thing brands
-            read.
+            Brands read your introduction first, so it&apos;s required.
           </p>
         </div>
       ) : null}
@@ -627,9 +618,7 @@ export function CreatorOnboardingForm() {
           />
 
           <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
-            <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
-              Introduction
-            </p>
+            <h3 className="text-ink text-sm font-black">Introduction</h3>
             <p className="text-cool-sky-200 mt-1 text-sm whitespace-pre-line">
               {form.bio || "No introduction yet."}
             </p>
@@ -637,13 +626,13 @@ export function CreatorOnboardingForm() {
 
           {portfolioItems.length ? (
             <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
-              <p className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
-                Portfolio preview
-              </p>
+              <h3 className="text-ink text-sm font-black">Portfolio Preview</h3>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {portfolioItems.slice(0, 3).map((item) => (
-                  <li key={item.id} className="flex items-center gap-2 text-sm">
-                    <Badge tone="sky">{item.type}</Badge>
+                  <li key={item.id} className="flex min-w-0 items-baseline gap-2 text-sm">
+                    <span className="text-cool-sky-300 shrink-0 text-xs font-bold">
+                      {TYPE_LABEL[item.type] ?? item.type}
+                    </span>
                     <span className="text-ink truncate font-medium">
                       {item.title || item.url}
                     </span>
@@ -659,8 +648,7 @@ export function CreatorOnboardingForm() {
           ) : null}
 
           <p className={hintClass}>
-            Everything is saved as you go — you can edit it any time from your
-            dashboard.
+            Saved as you go. Edit any time from your dashboard.
           </p>
         </>
       ) : null}

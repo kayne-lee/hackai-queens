@@ -50,7 +50,7 @@ export function FollowerSync({ compact = false }: { compact?: boolean }) {
     <Card className={compact ? "p-5" : "p-6"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-prose">
-          <h2 className="text-ink text-lg font-black">Your TikTok followers</h2>
+          <h2 className="text-ink text-lg font-black">Your TikTok Followers</h2>
           <p className="text-cool-sky-200 mt-1 text-sm">
             {synced
               ? `${data.followers.toLocaleString()} followers imported from @${data.handle?.replace(/^@/, "")}. We check them against creators who've posted for local brands.`

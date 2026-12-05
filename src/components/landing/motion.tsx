@@ -6,13 +6,12 @@ import { useEffect } from "react";
  * The landing page's motion engine. Renders nothing; mount it once per page.
  *
  * 1. Reveals: every `[data-reveal]` gets `data-revealed` the first time it
- *    scrolls into view (IntersectionObserver, one-shot).
+ *    scrolls into view (IntersectionObserver, one-shot). Only the brand-plan chat
+ *    bubbles use this; don't add reveals to headings, cards or lists.
  * 2. Scroll progress: every `[data-progress]` gets a live `--p` CSS variable
  *    (0 → 1), updated once per animation frame while scrolling:
  *    - `data-progress="view"`: 0 as the element's top enters the bottom of the
- *      viewport, 1 as its bottom leaves the top (parallax, fans).
- *    - `data-progress="scroll"`: viewports scrolled from the page top, not
- *      clamped (hero parallax, so the resting frame is exactly 0).
+ *      viewport, 1 as its bottom leaves the top (orbit, portfolio deck).
  *    - `data-progress="pin"`: 0 when a tall pin track's top hits the viewport
  *      top, 1 when its bottom does (sticky scrollytelling). Tracks also get
  *      `data-step` = floor(p × data-steps), clamped, so CSS can switch scenes.
@@ -68,11 +67,6 @@ export function LandingMotion() {
         // Skip work for anything well off screen.
         if (r.bottom < -vh || r.top > vh * 2) continue;
         let p: number;
-        if (el.dataset.progress === "scroll") {
-          // Viewports scrolled since the page top (hero parallax: 0 at rest).
-          el.style.setProperty("--p", (window.scrollY / vh).toFixed(4));
-          continue;
-        }
         if (el.dataset.progress === "pin") {
           const travel = r.height - vh;
           p = travel > 0 ? -r.top / travel : 0;

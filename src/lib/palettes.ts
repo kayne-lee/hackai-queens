@@ -48,19 +48,21 @@ export const PALETTES: Record<string, PaletteDef> = {
     foreground: "#460015",
     accent: "#ff6392",
   },
-  // ── Figma theme modes (from the UGC Portfolio Builder file) ──────────────
+  // ── Studio theme modes ──────────────────────────────────────────────────
+  // "figma" is a legacy key (was violet); it now renders on the brand palette
+  // so older portfolios keep working without any violet.
   figma: {
     key: "figma",
-    name: "Studio · Grape",
-    background: "#f5f1ff",
-    foreground: "#1b1530",
-    accent: "#7c5cfc",
+    name: "Studio · Snow",
+    background: "#f9f9f9",
+    foreground: "#082338",
+    accent: "#5aa9e6",
     surface: "#ffffff",
-    muted: "#6b6585",
-    accent2: "#ff8a5b",
-    accentSoft: "#ece6ff",
-    border: "#e4ddf7",
-    font: "poppins",
+    muted: "#4f6b82",
+    accent2: "#ff6392",
+    accentSoft: "#deeefa",
+    border: "#d4e5f3",
+    font: "geist",
   },
   verde: {
     key: "verde",
@@ -83,8 +85,8 @@ export const PALETTES: Record<string, PaletteDef> = {
     accent: "#ff5c8a",
     surface: "#1c1e29",
     muted: "#a2a5b9",
-    accent2: "#6c7bff",
-    accentSoft: "#2a2238",
+    accent2: "#5aa9e6",
+    accentSoft: "#2a2a2f",
     border: "#2e3142",
     font: "space-grotesk",
   },
