@@ -366,7 +366,7 @@ export function CreatorOnboardingForm() {
                 className={fieldClass}
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                placeholder="Austin, TX"
+                placeholder="Kingston, ON"
               />
             </label>
           </div>

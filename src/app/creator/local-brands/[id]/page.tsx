@@ -9,7 +9,7 @@ export default async function LocalBrandPage({ params }: { params: Promise<{ id:
   const { id } = await params;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12">
+    <main className="mx-auto max-w-6xl px-4 py-12">
       <LocalBrandDetail id={id} />
     </main>
   );

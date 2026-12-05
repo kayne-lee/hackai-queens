@@ -13,7 +13,7 @@ export default async function CreatorProfilePage() {
   if (!session?.user) redirect("/sign-in");
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12">
+    <main className="mx-auto max-w-6xl px-4 py-12">
       <SectionHeading
         title="Your profile & portfolio"
         subtitle="Edit your details, manage your videos and write your brand plan."

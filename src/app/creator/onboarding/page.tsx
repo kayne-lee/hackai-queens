@@ -22,7 +22,7 @@ export default async function CreatorOnboardingPage() {
   if (profile?.handleTiktok) redirect("/creator/profile");
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12">
+    <main className="mx-auto max-w-3xl px-4 py-12">
       <SectionHeading
         title="Build your portfolio"
         subtitle="Add your details and past work. We use this to find local brands for you and to build your pitch portfolios."

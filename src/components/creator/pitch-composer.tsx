@@ -28,6 +28,12 @@ import { api } from "~/trpc/react";
 
 const LINK = "{link}";
 
+const SOURCE_LABEL: Record<"website" | "tiktok" | "google", string> = {
+  website: "their website",
+  tiktok: "their TikTok bio",
+  google: "Google",
+};
+
 function fill(text: string, link: string) {
   return text.split(LINK).join(link);
 }
@@ -199,7 +205,7 @@ function StartPitch({
             {contact.isPending
               ? "Checking their website, TikTok bio and Google."
               : found.length > 0
-                ? `Found on their ${found[0]!.source}. Double-check it before sending.`
+                ? `Found on ${SOURCE_LABEL[found[0]!.source]}. Double-check it before sending.`
                 : contact.isSuccess
                   ? phones.length > 0
                       ? "We couldn't find an email, but we have their phone number. Switch to Phone, or paste an email you found."

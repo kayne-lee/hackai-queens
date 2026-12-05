@@ -249,10 +249,10 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
     return (
       <Card className="flex flex-col gap-4 p-6">
         <div>
-          <h2 className="text-ink text-2xl font-black">Brands to pitch</h2>
-          <p className="text-cool-sky-200 mt-2 max-w-prose text-sm">
-            Pick a city to see local cafés and restaurants that already work
-            with creators. We cover{" "}
+          <h2 className="text-ink text-lg font-black">Pick a city</h2>
+          <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
+            See local cafés and restaurants that already work with creators.
+            We cover{" "}
             {data.cities.map((city) => city.name).join(" and ")} so far.
           </p>
         </div>

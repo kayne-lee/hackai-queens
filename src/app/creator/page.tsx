@@ -96,16 +96,13 @@ export default async function CreatorDashboard({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header>
         <div>
           <h1 className="text-ink text-4xl font-black tracking-tight sm:text-5xl">
             Hi, {name.split(" ")[0]}
           </h1>
           <p className="text-cool-sky-200 mt-2 text-base">{summary}</p>
         </div>
-        <BrutalButton href="/creator/profile" variant="ghost" size="sm">
-          Edit Profile
-        </BrutalButton>
       </header>
 
       {setup.length > 0 && (

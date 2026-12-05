@@ -74,7 +74,11 @@ export function IntrosClient() {
               className="border-ink bg-bright-snow text-ink shadow-brutal-sm rounded-chunky flex items-center gap-2 border-2 py-1 pr-1 pl-3 text-sm font-bold"
             >
               {connection.displayName ?? connection.otherHandle}
-              {connection.isMutual ? " · mutual" : ""}
+              {connection.isMutual ? null : (
+                <span className="text-cool-sky-300 font-semibold">
+                  · not mutual yet
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => remove.mutate({ id: connection.id })}
