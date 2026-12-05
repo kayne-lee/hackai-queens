@@ -22,7 +22,7 @@ const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 function Arc({ d, fill, id }: { d: string; fill: string; id: "a" | "b" }) {
   return (
     <svg
-      viewBox="-3 -3 145 145"
+      viewBox="-2 -2 145 145"
       className={`cc-arc cc-arc-${id} absolute inset-0 h-full w-full overflow-visible`}
     >
       <path
@@ -54,7 +54,7 @@ export function BrandHero() {
 
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
-      <div className="cc-pop-down inline-block" style={delay(950)}>
+      <div className="cc-pop-down inline-block" style={delay(1050)}>
         <Badge tone="gold">
           <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
           {BRAND.promise}
@@ -111,7 +111,7 @@ export function BrandHero() {
 
       <p
         className="cc-rise mt-6 text-2xl font-bold tracking-tight text-ink sm:text-4xl"
-        style={delay(600)}
+        style={delay(700)}
       >
         Turn your circle into{" "}
         <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">
