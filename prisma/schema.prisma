@@ -232,6 +232,7 @@ model Job {
   type       String // SCRAPE_INSTAGRAM | SCRAPE_TIKTOK | SCRAPE_WEBSITE | PARSE_FILE | SUMMARIZE_BUSINESS | GENERATE_MATCHES | ...
   payload    String    @default("{}") // JSON
   status     String    @default("PENDING") // PENDING | RUNNING | DONE | FAILED
+  progress   String? // JSON: live progress steps
   result     String? // JSON
   error      String?
   attempts   Int       @default(0)

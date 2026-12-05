@@ -7,16 +7,88 @@ import {
   parseStringArray,
   stringifyJson,
   type BusinessSummary,
+  type JobProgressStep,
 } from "~/lib/json";
 import { db } from "~/server/db";
-import { runAgentPrompt } from "~/server/opencode/client";
+import {
+  runAgentPromptStream,
+  type ProgressUpdate,
+} from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
 import type { JobType } from "./queue";
 
 type Payload = Record<string, unknown>;
-type Handler = (payload: Payload) => Promise<unknown>;
+type HandlerContext = {
+  jobId: string;
+  onProgress: (update: ProgressUpdate) => void;
+};
+type Handler = (payload: Payload, ctx: HandlerContext) => Promise<unknown>;
 
 const zPayload = z.record(z.string(), z.unknown());
+
+const PROGRESS_FLUSH_MS = 1_500;
+const MAX_PROGRESS_STEPS = 80;
+
+/**
+ * Accumulates progress steps and persists them to `Job.progress`, throttled to
+ * at most one write per ~1.5s. Every write is best-effort: a failed progress
+ * update must never fail the job itself.
+ */
+function createJobProgressWriter(jobId: string) {
+  const steps: JobProgressStep[] = [];
+  let dirty = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let lastWrite = 0;
+  let chain: Promise<void> = Promise.resolve();
+
+  const flush = (): Promise<void> => {
+    if (!dirty) return chain;
+    dirty = false;
+    if (timer) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+
+    const payload = stringifyJson({ steps: [...steps], updatedAt: Date.now() });
+    chain = chain.then(async () => {
+      try {
+        await db.job.update({
+          where: { id: jobId },
+          data: { progress: payload },
+        });
+      } catch {
+        // Progress is advisory; ignore write failures.
+      } finally {
+        lastWrite = Date.now();
+      }
+    });
+    return chain;
+  };
+
+  const schedule = () => {
+    if (timer) return;
+    const delay = Math.max(0, PROGRESS_FLUSH_MS - (Date.now() - lastWrite));
+    timer = setTimeout(() => {
+      timer = undefined;
+      void flush();
+    }, delay);
+  };
+
+  const add = (step: JobProgressStep) => {
+    steps.push(step);
+    if (steps.length > MAX_PROGRESS_STEPS) {
+      steps.splice(0, steps.length - MAX_PROGRESS_STEPS);
+    }
+    dirty = true;
+    schedule();
+  };
+
+  const push = (update: ProgressUpdate) => {
+    for (const step of update.steps) add(step);
+  };
+
+  return { push, add, flush };
+}
 
 function summarizePrompt(business: {
   name: string;
@@ -62,22 +134,31 @@ function distanceKm(
 }
 
 const handlers: Record<JobType, Handler> = {
-  SCRAPE_INSTAGRAM: (payload) =>
-    scraperService.instagram(String(payload.handle ?? "")),
-
-  SCRAPE_TIKTOK: (payload) =>
-    scraperService.tiktok(String(payload.handle ?? "")),
-
-  SCRAPE_WEBSITE: (payload) =>
-    scraperService.website(String(payload.url ?? "")),
-
-  PARSE_FILE: (payload) =>
-    scraperService.file({
-      url: String(payload.url ?? ""),
-      kind: payload.kind === "IMAGE" ? "IMAGE" : "PDF",
+  SCRAPE_INSTAGRAM: (payload, ctx) =>
+    scraperService.instagram(String(payload.handle ?? ""), {
+      onProgress: ctx.onProgress,
     }),
 
-  SUMMARIZE_BUSINESS: async (payload) => {
+  SCRAPE_TIKTOK: (payload, ctx) =>
+    scraperService.tiktok(String(payload.handle ?? ""), {
+      onProgress: ctx.onProgress,
+    }),
+
+  SCRAPE_WEBSITE: (payload, ctx) =>
+    scraperService.website(String(payload.url ?? ""), {
+      onProgress: ctx.onProgress,
+    }),
+
+  PARSE_FILE: (payload, ctx) =>
+    scraperService.file(
+      {
+        url: String(payload.url ?? ""),
+        kind: payload.kind === "IMAGE" ? "IMAGE" : "PDF",
+      },
+      { onProgress: ctx.onProgress },
+    ),
+
+  SUMMARIZE_BUSINESS: async (payload, ctx) => {
     const businessId = String(payload.businessId ?? "");
     const business = await db.businessProfile.findUnique({
       where: { id: businessId },
@@ -94,7 +175,9 @@ const handlers: Record<JobType, Handler> = {
 
     let summary = fallback;
     try {
-      const text = await runAgentPrompt(summarizePrompt(business));
+      const text = await runAgentPromptStream(summarizePrompt(business), {
+        onProgress: ctx.onProgress,
+      });
       const parsed = extractJson(text, businessSummarySchema);
       if (parsed) summary = { ...fallback, ...parsed };
     } catch {
@@ -108,12 +191,23 @@ const handlers: Record<JobType, Handler> = {
     return summary;
   },
 
-  GENERATE_MATCHES: async (payload) => {
+  GENERATE_MATCHES: async (payload, ctx) => {
     const businessId = String(payload.businessId ?? "");
     const business = await db.businessProfile.findUnique({
       where: { id: businessId },
     });
     if (!business) throw new Error("Business not found");
+
+    ctx.onProgress({
+      steps: [
+        {
+          at: Date.now(),
+          label: "Ranking creators by niche and location",
+          kind: "info",
+        },
+      ],
+      updatedAt: Date.now(),
+    });
 
     const answers = await db.businessAnswer.findMany({
       where: { businessId },
@@ -178,6 +272,17 @@ const handlers: Record<JobType, Handler> = {
       });
     }
 
+    ctx.onProgress({
+      steps: [
+        {
+          at: Date.now(),
+          label: `Ranked ${ranked.length} creator${ranked.length === 1 ? "" : "s"}`,
+          kind: "result",
+        },
+      ],
+      updatedAt: Date.now(),
+    });
+
     return { count: ranked.length };
   },
 };
@@ -208,12 +313,22 @@ export async function processNextJob(): Promise<boolean> {
 
     const payload = parseJson<Payload>(job.payload, zPayload, {});
     const handler = handlers[job.type as JobType];
+    const progress = createJobProgressWriter(job.id);
 
     try {
       if (!handler) {
         throw new Error(`No handler registered for job type "${job.type}"`);
       }
-      const result = await handler(payload);
+      const result = await handler(payload, {
+        jobId: job.id,
+        onProgress: progress.push,
+      });
+      progress.add({
+        at: Date.now(),
+        label: "Job completed",
+        kind: "result",
+      });
+      await progress.flush();
       await db.job.update({
         where: { id: job.id },
         data: {
@@ -224,11 +339,18 @@ export async function processNextJob(): Promise<boolean> {
         },
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      progress.add({
+        at: Date.now(),
+        label: `Job failed: ${message}`.slice(0, 200),
+        kind: "result",
+      });
+      await progress.flush();
       await db.job.update({
         where: { id: job.id },
         data: {
           status: "FAILED",
-          error: error instanceof Error ? error.message : String(error),
+          error: message,
           finishedAt: new Date(),
         },
       });

@@ -1,7 +1,12 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { businessSummarySchema, parseJson, stringifyJson } from "~/lib/json";
+import {
+  businessSummarySchema,
+  parseJobProgress,
+  parseJson,
+  stringifyJson,
+} from "~/lib/json";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { enqueueJob } from "~/server/jobs/queue";
 
@@ -98,7 +103,12 @@ export const businessRouter = createTRPCRouter({
   enrichFromSocial: protectedProcedure.mutation(async ({ ctx }) => {
     const profile = await ctx.db.businessProfile.findUnique({
       where: { userId: ctx.session.user.id },
-      select: { id: true, igHandle: true, tiktokHandle: true, websiteUrl: true },
+      select: {
+        id: true,
+        igHandle: true,
+        tiktokHandle: true,
+        websiteUrl: true,
+      },
     });
     if (!profile) throw new TRPCError({ code: "NOT_FOUND" });
 
@@ -149,7 +159,10 @@ export const businessRouter = createTRPCRouter({
       status: match.status,
       creator: {
         id: match.creator.id,
-        name: match.creator.name ?? match.creator.user.name ?? match.creator.user.username,
+        name:
+          match.creator.name ??
+          match.creator.user.name ??
+          match.creator.user.username,
         handleIg: match.creator.handleIg,
         handleTiktok: match.creator.handleTiktok,
         city: match.creator.city,
@@ -182,7 +195,7 @@ export const businessRouter = createTRPCRouter({
 
   discoveryStatus: protectedProcedure.query(async ({ ctx }) => {
     const businessId = await requireBusinessId(ctx.db, ctx.session.user.id);
-    const jobs = await ctx.db.job.findMany({
+    const rows = await ctx.db.job.findMany({
       where: { payload: { contains: businessId } },
       orderBy: { createdAt: "desc" },
       take: 8,
@@ -191,9 +204,18 @@ export const businessRouter = createTRPCRouter({
         type: true,
         status: true,
         error: true,
+        progress: true,
         createdAt: true,
       },
     });
+    const jobs = rows.map((job) => ({
+      id: job.id,
+      type: job.type,
+      status: job.status,
+      error: job.error,
+      createdAt: job.createdAt,
+      progress: parseJobProgress(job.progress),
+    }));
     const running = jobs.some(
       (job) => job.status === "PENDING" || job.status === "RUNNING",
     );

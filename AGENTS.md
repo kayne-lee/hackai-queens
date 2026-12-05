@@ -118,6 +118,11 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   businessProfile → session/account → user.
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
+- `Job.progress` is a nullable JSON string holding live progress steps
+  (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
+  updatedAt?: number }`). Parse only via `parseJobProgress()` from
+  `src/lib/json.ts` (null/`{}`/malformed → `{ steps: [] }`). Migration:
+  `20261205150231_job_progress`.
 
 ## 8. OpenCode SDK integration (the biggest set of quirks)
 
@@ -136,7 +141,28 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   const messages = await host.sessions.context({ sessionID: session.id });
   // concatenate message.content[].text where type === "assistant"
   ```
-- `runAgentPrompt` wraps the whole thing in a timeout (default 120s).
+- **`runAgentPrompt`** wraps the whole thing in a timeout (default 120s) and is
+  still used by `portfolio.generateForBusiness`. Business summarisation and
+  social/file scraping use the streaming variant below.
+- **Live progress uses `runAgentPromptStream(prompt, { onProgress, timeoutMs })`**
+  (`src/server/opencode/client.ts`). Same prompt → wait flow, but while `wait`
+  is pending it **polls `sessions.context()` every ~1s** and derives steps from
+  newly seen content parts:
+  - `type: "tool"` parts → friendly label from `name` (`Opening the page`,
+    `Reading the page`, …) plus a short `state.input` summary (`url`, `query`,
+    path, …; streaming input is a partial JSON *string*).
+  - `type: "text"` parts → a one-line narration (truncated; raw JSON/arrays are
+    skipped).
+  - Steps are deduped by `messageID:partID` + status, and consecutive identical
+    labels are dropped. Progress callbacks are try/caught and can never break a
+    run.
+  - On timeout it throws `AgentTimeoutError` carrying `partialText`, so scrapers
+    can keep partial results.
+  - **We chose polling over the Effect-Stream `sessions.log({ follow: true })`
+    API** for simplicity/robustness; `context()` is already the final source of
+    truth. `sessions.log` remains the fallback if polling ever proves unreliable.
+  - `Job.progress` stores the accumulated steps (see §10); `ProgressStep` /
+    `ProgressUpdate` types are aliased to the Zod types in `src/lib/json.ts`.
 - **`server-only` was removed** from the client. The `server-only` package throws
   outside Next's `react-server` condition, which broke the Bun seed script.
 - **Provider config lives in `opencode.json` (project root).** It registers a
@@ -158,14 +184,23 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
 ## 9. Scraping quirks (`src/server/scrape`)
 
 - Contract: `ScraperService` with `instagram`, `tiktok`, `website`, `file`.
-- Every method returns a normalized `ScrapeResult` and **must degrade gracefully**
-  (`degraded: true` + `note`) rather than throw.
+  Every method takes an optional `options: { onProgress?: ProgressHandler }`
+  second arg and returns a normalized `ScrapeResult`; implementations **must
+  degrade gracefully** (`degraded: true` + `note`) rather than throw.
+- **Instagram / TikTok / file** use `runAgentPromptStream` and forward
+  `onProgress`. Social/file results recover partial output from
+  `AgentTimeoutError.partialText`: full JSON first, then truncated-object retry,
+  then individual complete `posts[]` objects (regex + Zod). Those recoveries
+  return `degraded: true` with the captured posts/text intact.
 - **Instagram / TikTok**: OpenCode agent + `browse` MCP against the real browser.
   Prompts ask for the **10 latest videos, newest first**, each with `thumbnail`
   (og:image/poster), `postedAt`, and `taggedHandles`.
 - **Website**: `playwright-core`, headless, using system Chromium
   (`/bin/chromium-browser`, override with `CHROME_PATH`). Reads rendered
   `body.innerText` + `document.images` (NOT raw HTML). 30s nav timeout.
+  Emits synthetic progress (`Launching the browser`, `Loading the page`,
+  `Reading text and images`, `Captured N images`). A navigation timeout still
+  reads whatever rendered and returns `degraded: true` + partial content.
   `playwright-core` is in `serverExternalPackages`.
 - **PDF / image**: sent to the agent to extract text/links/pictures. Degrades.
 - Live IG/TikTok is fragile (login walls, bot checks). Always keep the manual
@@ -178,6 +213,15 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
   SUMMARIZE_BUSINESS|GENERATE_MATCHES`.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
+- **Progress**: each job gets a `createJobProgressWriter(jobId)` in
+  `processNextJob`. Handlers receive `ctx = { jobId, onProgress }`; the four
+  scrape handlers forward `ctx.onProgress` into `ScraperService`,
+  `SUMMARIZE_BUSINESS` streams the agent, and `GENERATE_MATCHES` emits synthetic
+  ranking steps. The writer accumulates steps in memory and writes
+  `Job.progress` at most once per ~1.5s (serialized promise chain; capped at 80
+  steps), then always flushes a final `Job completed` / `Job failed` result step
+  before writing `DONE`/`FAILED`. Progress-write errors are swallowed and never
+  fail the job.
 - **Single sequential poller**: a slow LLM/scrape job blocks later jobs. Ordering
   matters — e.g. `startDiscovery` enqueues matches before summary.
 - Handlers live in `src/server/jobs/worker.ts`. Unknown type → job FAILS with a
@@ -195,7 +239,8 @@ Key mutations:
 - creator: `updateProfile`, `addPortfolioItem` (supports `thumbnailUrl`),
   `removePortfolioItem`, `previewSocial` (live scrape), `addConnection`.
 - business: `updateProfile`, `addAnswer`, `startDiscovery`, `enrichFromSocial`,
-  `listMatches`, `updateMatchStatus`, `discoveryStatus`.
+  `listMatches`, `updateMatchStatus`, `discoveryStatus` (returns each job's
+  parsed `progress` steps alongside id/type/status/error/createdAt).
 - portfolio: `list`, `listBusinesses`, `getById`, `getBySlug`, `create`,
   `update`, `remove`, `generateForBusiness`.
 - connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
@@ -301,6 +346,10 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   upload the image or generate a poster frame.
 - The portfolio public URL is `/p/<username>-<short>`, not `/<name>/<slug>`
   (safer routing vs. catching auth routes).
+- **Ad-hoc Bun scripts that call `runAgentPrompt*` keep the process alive** —
+  the embedded OpenCode host holds event-loop handles. Call
+  `closeOpenCodeHost()` (from the client) or `process.exit()` when the script is
+  done.
 - `public/uploads/*` are runtime files — don't commit them (`.gitkeep` only).
 
 ## 18. Standing instructions (keep doing these)
@@ -339,6 +388,15 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   Business steps: info/URLs → enrich → questions → budget → review. Answers are
   deduped against fresh `getProfile` before `addAnswer`; wizard uses
   `GlassCard`/`BrutalButton`/`Badge` + shared field consts.
+- 2026-12-05 — Live scrape/discovery progress. Added
+  `runAgentPromptStream` (polls `sessions.context()` ~1s, friendly tool labels +
+  narration, `AgentTimeoutError.partialText`), threaded `onProgress` through
+  `ScraperService` with partial-result recovery, added nullable `Job.progress`
+  (migration `20261205150231_job_progress`) + `parseJobProgress`, throttled
+  progress persistence in the worker (`handler(payload, { jobId, onProgress })`,
+  summary streams too, ranking emits synthetic steps), exposed parsed steps via
+  `business.discoveryStatus`, and added a live "Discovery progress" timeline to
+  the business dashboard.
 
 ## 20. Open TODOs / next steps
 

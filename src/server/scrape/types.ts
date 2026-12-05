@@ -1,10 +1,16 @@
 import type { ScrapeResult } from "~/lib/json";
+import type { ProgressHandler } from "~/server/opencode/client";
 
 export type FileKind = "PDF" | "IMAGE";
 
 export type FileScrapeInput = {
   url: string;
   kind: FileKind;
+};
+
+/** Optional live-progress hook; scraping still works when omitted. */
+export type ScrapeOptions = {
+  onProgress?: ProgressHandler;
 };
 
 /**
@@ -15,8 +21,8 @@ export type FileScrapeInput = {
  * working when a live scrape fails (login wall, bot check, missing browser).
  */
 export interface ScraperService {
-  instagram(handle: string): Promise<ScrapeResult>;
-  tiktok(handle: string): Promise<ScrapeResult>;
-  website(url: string): Promise<ScrapeResult>;
-  file(input: FileScrapeInput): Promise<ScrapeResult>;
+  instagram(handle: string, options?: ScrapeOptions): Promise<ScrapeResult>;
+  tiktok(handle: string, options?: ScrapeOptions): Promise<ScrapeResult>;
+  website(url: string, options?: ScrapeOptions): Promise<ScrapeResult>;
+  file(input: FileScrapeInput, options?: ScrapeOptions): Promise<ScrapeResult>;
 }

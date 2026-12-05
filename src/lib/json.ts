@@ -70,6 +70,30 @@ export const scrapeResultSchema = z.object({
 });
 export type ScrapeResult = z.infer<typeof scrapeResultSchema>;
 
+/**
+ * Live job progress. Stored as a JSON string on `Job.progress` because SQLite
+ * has no JSON column. `steps` is append-only and ordered oldest → newest.
+ */
+export const jobProgressStepSchema = z.object({
+  at: z.number(),
+  label: z.string(),
+  kind: z.enum(["tool", "text", "info", "result"]).optional(),
+});
+export type JobProgressStep = z.infer<typeof jobProgressStepSchema>;
+
+export const jobProgressSchema = z.object({
+  steps: z.array(jobProgressStepSchema),
+  updatedAt: z.number().optional(),
+});
+export type JobProgress = z.infer<typeof jobProgressSchema>;
+
+/** Backward-compatible: null / `{}` / malformed → `{ steps: [] }`. */
+export function parseJobProgress(
+  value: string | null | undefined,
+): JobProgress {
+  return parseJson(value, jobProgressSchema, { steps: [] });
+}
+
 /** Safely parse a JSON string against a schema, returning `fallback` on any failure. */
 export function parseJson<T>(
   value: string | null | undefined,
