@@ -4,24 +4,57 @@ import { BrandHero } from "~/components/brand-hero";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
 
-const capabilities = [
+type Audience = {
+  id: string;
+  label: string;
+  title: string;
+  accent: string;
+  cta: { label: string; href: string };
+  points: { title: string; body: string }[];
+};
+
+const audiences: Audience[] = [
   {
-    tag: "01",
-    title: "Warm intros through mutuals",
-    body: "Stop cold pitching. See which of your mutuals already work with the brands you want, and ask them for an intro.",
+    id: "creators",
+    label: "For creators",
+    title: "Your mutuals open doors.",
     accent: "bg-cool-sky-500",
+    cta: { label: "Join as a creator", href: "/sign-up?role=creator" },
+    points: [
+      {
+        title: "Warm intros through mutuals",
+        body: "Stop cold pitching. See which of your mutuals already work with the brands you want, and ask them for an intro.",
+      },
+      {
+        title: "Brands that already hire creators",
+        body: "Find local businesses and the UGC creators they've worked with, so you pitch the brands that say yes.",
+      },
+      {
+        title: "A portfolio for every pitch",
+        body: "We tailor a portfolio to each brand, leading with your most relevant videos, at a link with your name on it.",
+      },
+    ],
   },
   {
-    tag: "02",
-    title: "Local brands & their UGC creators",
-    body: "Discover local businesses and the creators they currently, recently, or previously partnered with — then reach the ones in your community.",
+    id: "brands",
+    label: "For brands",
+    title: "Drop a handle, meet your creators.",
     accent: "bg-rose-kiss-500",
-  },
-  {
-    tag: "03",
-    title: "Brands match with creators",
-    body: "Drop an Instagram handle and we study your business, ask what you're after, and match you with local creators — on-platform creators first.",
-    accent: "bg-royal-gold-500",
+    cta: { label: "I'm a business", href: "/sign-up?role=business" },
+    points: [
+      {
+        title: "We read your profile",
+        body: "Paste your Instagram or TikTok and your website. We sum up what you sell and the content you already post.",
+      },
+      {
+        title: "Tell us what you need",
+        body: "Answer a couple of quick questions and set a budget. No briefs, no agency.",
+      },
+      {
+        title: "Local creators who fit",
+        body: "Get a ranked list of creators near you whose niche matches your business, with the reason for each match.",
+      },
+    ],
   },
 ];
 
@@ -98,22 +131,51 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-20 grid gap-6 md:grid-cols-3">
-        {capabilities.map((item) => (
-          <GlassCard key={item.tag} brutal className="flex flex-col p-6">
-            <div className="flex items-center gap-3">
-              <span
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-chunky border-2 border-ink text-sm font-black text-ink shadow-brutal-sm ${item.accent}`}
-              >
-                {item.tag}
-              </span>
-              <h2 className="text-lg font-black leading-tight text-ink">
-                {item.title}
-              </h2>
-            </div>
-            <p className="mt-4 text-sm leading-relaxed text-cool-sky-200">
-              {item.body}
-            </p>
+      <section
+        aria-label="Who it's for"
+        className="mt-20 grid gap-6 md:grid-cols-2"
+      >
+        {audiences.map((audience) => (
+          <GlassCard
+            key={audience.id}
+            brutal
+            className="flex flex-1 flex-col p-6 sm:p-8"
+          >
+            <span
+              className={`self-start rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-black uppercase tracking-wide text-ink shadow-brutal-sm ${audience.accent}`}
+            >
+              {audience.label}
+            </span>
+            <h2 className="mt-4 text-2xl font-black tracking-tight text-ink">
+              {audience.title}
+            </h2>
+            <ol className="mt-6 flex flex-1 flex-col gap-5">
+              {audience.points.map((point, i) => (
+                <li key={point.title} className="flex gap-4">
+                  <span
+                    aria-hidden
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-chunky border-2 border-ink text-sm font-black text-ink shadow-brutal-sm ${audience.accent}`}
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="font-black leading-tight text-ink">
+                      {point.title}
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-cool-sky-200">
+                      {point.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <BrutalButton
+              href={audience.cta.href}
+              variant={audience.id === "creators" ? "primary" : "ghost"}
+              className="mt-8 self-start"
+            >
+              {audience.cta.label}
+            </BrutalButton>
           </GlassCard>
         ))}
       </section>
