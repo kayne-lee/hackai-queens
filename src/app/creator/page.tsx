@@ -41,7 +41,9 @@ export default async function CreatorDashboard() {
               : "Add your handles, intro and past work."}
           </p>
           <BrutalButton
-            href="/creator/onboarding"
+            href={
+              hasProfile || hasPortfolio ? "/creator/profile" : "/creator/onboarding"
+            }
             variant="primary"
             size="sm"
             className="mt-4 w-fit"

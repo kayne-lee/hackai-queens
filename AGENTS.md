@@ -118,6 +118,9 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   businessProfile → session/account → user.
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
+- `CreatorProfile.brandPlan` (nullable text) holds the creator's "Personal Brand
+  Plan", shown on the public portfolio. Migration
+  `20261205161304_creator_brand_plan`.
 - `Job.progress` is a nullable JSON string holding live progress steps
   (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
   updatedAt?: number }`). Parse only via `parseJobProgress()` from
@@ -256,7 +259,9 @@ Key mutations:
 - creator: `updateProfile` (TikTok-only handle; no `handleIg` input),
   `addPortfolioItem` (supports `thumbnailUrl`), `importPortfolioItems`
   (bulk-import scraped TikTok videos, dedupes by URL), `removePortfolioItem`,
-  `previewSocial` (live **TikTok** scrape only), `addConnection`.
+  `previewSocial` (live **TikTok** scrape only), `addConnection`,
+  `updateBrandPlan` / `brandPlanChat` / `generateBrandPlan` (Personal Brand
+  Plan: coach chat + LLM summary saved to `CreatorProfile.brandPlan`).
   Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
   login) and auto-imports the latest videos as portfolio items. Instagram is
   still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
@@ -313,8 +318,10 @@ Key mutations:
 ## 13. Routes
 
 - `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
-- `/creator` · `/creator/onboarding` · `/creator/intros` ·
-  `/creator/portfolios` · `/creator/portfolios/[id]`
+- `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
+  TikTok handle exists) · `/creator/profile` (edit details + manage videos +
+  Personal Brand Plan) · `/creator/intros` · `/creator/portfolios` ·
+  `/creator/portfolios/[id]`
 - `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
@@ -463,6 +470,13 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Documented macOS local setup (corepack pnpm, Bun installer,
   `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
   `.env.example`.
+
+- 2026-12-05 — Creator editing no longer replays onboarding: creators with a
+  TikTok handle are redirected from `/creator/onboarding` to a new
+  `/creator/profile` editor (details + video grid + TikTok import). Added a
+  "Personal Brand Plan" section: `CreatorProfile.brandPlan` +
+  `brandPlanChat` / `generateBrandPlan` (LLM coach + summary) and
+  `updateBrandPlan`, rendered on the public portfolio.
 
 ## 20. Open TODOs / next steps
 

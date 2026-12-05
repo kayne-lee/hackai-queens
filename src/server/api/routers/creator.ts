@@ -3,7 +3,19 @@ import { z } from "zod";
 
 import { parseStringArray, stringifyJson } from "~/lib/json";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { runAgentPrompt } from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
+
+const chatMessage = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().min(1).max(4000),
+});
+
+function transcript(messages: { role: string; content: string }[]): string {
+  return messages
+    .map((m) => `${m.role === "user" ? "Creator" : "Strategist"}: ${m.content}`)
+    .join("\n");
+}
 
 const portfolioInput = z.object({
   type: z.enum(["VIDEO", "IMAGE", "PDF", "LINK"]),
@@ -195,6 +207,86 @@ export const creatorRouter = createTRPCRouter({
     .input(z.object({ handle: z.string().min(1).max(120) }))
     .mutation(async ({ input }) => {
       return scraperService.tiktok(input.handle);
+    }),
+
+  /** Save the creator's Personal Brand Plan. */
+  updateBrandPlan: protectedProcedure
+    .input(z.object({ plan: z.string().max(4000) }))
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      await ctx.db.creatorProfile.update({
+        where: { id: creatorId },
+        data: { brandPlan: input.plan.trim() || null },
+      });
+      return { ok: true };
+    }),
+
+  /** One turn of the brand-plan coaching chat. */
+  brandPlanChat: protectedProcedure
+    .input(z.object({ messages: z.array(chatMessage).min(1).max(40) }))
+    .mutation(async ({ ctx, input }) => {
+      await requireCreatorId(ctx.db, ctx.session.user.id);
+      const profile = await ctx.db.creatorProfile.findUnique({
+        where: { userId: ctx.session.user.id },
+        select: {
+          name: true,
+          niche: true,
+          bio: true,
+          followerCount: true,
+          avgViews: true,
+        },
+      });
+      const niche = profile ? parseStringArray(profile.niche).join(", ") : "";
+      const prompt = `You are a warm, sharp brand strategist helping a UGC creator define their "Personal Brand Plan".
+Creator context: name=${profile?.name ?? "unknown"}; niche=${niche || "unknown"}; bio=${profile?.bio ?? "n/a"}; followers=${profile?.followerCount ?? "n/a"}; avg views=${profile?.avgViews ?? "n/a"}.
+Help them get clear on the direction they want to head in: their niche, the kinds of brands they want to work with, their content style, their audience, and their goals. Ask ONE good question at a time.
+Keep replies to 2-4 sentences, conversational. No markdown, no bullet lists, no headings.
+Conversation so far:
+${transcript(input.messages)}
+Reply now as the strategist. Do not repeat the transcript.`;
+      try {
+        const reply = await runAgentPrompt(prompt, 60_000);
+        return {
+          reply:
+            reply.trim() ||
+            "Tell me a bit more about the brands you'd love to work with.",
+        };
+      } catch {
+        return {
+          reply: "I couldn't reach the assistant just now — try again in a moment.",
+        };
+      }
+    }),
+
+  /** Summarise the conversation into a saved Personal Brand Plan. */
+  generateBrandPlan: protectedProcedure
+    .input(z.object({ messages: z.array(chatMessage).max(40).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const profile = await ctx.db.creatorProfile.findUnique({
+        where: { userId: ctx.session.user.id },
+        select: { name: true, niche: true, bio: true },
+      });
+      const niche = profile ? parseStringArray(profile.niche).join(", ") : "";
+      const conversation = input.messages?.length
+        ? `\nConversation:\n${transcript(input.messages)}`
+        : "";
+      const prompt = `Write a concise "Personal Brand Plan" for a UGC creator.
+Context: name=${profile?.name ?? "the creator"}; niche=${niche || "not set"}; bio=${profile?.bio ?? "n/a"}.${conversation}
+Write 4-6 sentences in the creator's own voice (first person), covering the niche/direction they're heading, the kinds of brands they want to work with, their content style, and their goal. Plain text only, no headings, no markdown. Output ONLY the plan text.`;
+      try {
+        const plan = (await runAgentPrompt(prompt, 60_000)).trim();
+        if (plan) {
+          await ctx.db.creatorProfile.update({
+            where: { id: creatorId },
+            data: { brandPlan: plan.slice(0, 4000) },
+          });
+          return { plan };
+        }
+      } catch {
+        // fall through to the null return
+      }
+      return { plan: null };
     }),
 
   addConnection: protectedProcedure

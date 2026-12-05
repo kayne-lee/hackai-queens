@@ -186,6 +186,21 @@ export default async function PublicPortfolioPage({
               </section>
             );
           })}
+
+          {portfolio.creator.brandPlan ? (
+            <section>
+              <div className="flex items-center gap-3">
+                <span
+                  className="h-5 w-1.5 rounded-sm"
+                  style={{ backgroundColor: accent }}
+                />
+                <h2 className="text-xl font-bold">Personal Brand Plan</h2>
+              </div>
+              <p className="mt-2 whitespace-pre-line leading-relaxed opacity-80">
+                {portfolio.creator.brandPlan}
+              </p>
+            </section>
+          ) : null}
         </div>
 
         <footer
