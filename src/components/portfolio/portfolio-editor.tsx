@@ -9,6 +9,11 @@ import type { PortfolioSection, PortfolioTheme } from "~/lib/json";
 import { api } from "~/trpc/react";
 import { PageLoader } from "~/components/ui/loaders";
 
+/** "cool sky" → "Cool Sky", for labels built from keys. */
+function titleCase(value: string): string {
+  return value.replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 const SECTION_TYPES: PortfolioSection["type"][] = [
   "about",
   "videos",
@@ -142,7 +147,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                   className="border-ink h-4 w-4 rounded-full border"
                   style={{ backgroundColor: palette.accent }}
                 />
-                {palette.key.replace("_", " ")}
+                {titleCase(palette.key.replace("_", " "))}
               </button>
             ))}
           </div>
@@ -154,7 +159,7 @@ export function PortfolioEditor({ id }: { id: string }) {
               key={key}
               className="text-ink flex flex-col gap-1 text-xs font-bold"
             >
-              {key}
+              {titleCase(key)}
               <input
                 type="color"
                 className="border-ink h-9 w-full rounded-lg border-2"
@@ -283,7 +288,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                 ])
               }
             >
-              + {type}
+              + {titleCase(type)}
             </BrutalButton>
           ))}
         </div>

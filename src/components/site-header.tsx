@@ -41,10 +41,10 @@ export async function SiteHeader() {
             ) : (
               <>
                 <BrutalButton href="/sign-in" variant="ghost" size="sm">
-                  Sign in
+                  Sign In
                 </BrutalButton>
                 <BrutalButton href="/sign-up" variant="primary" size="sm">
-                  Get started
+                  Get Started
                 </BrutalButton>
               </>
             )}

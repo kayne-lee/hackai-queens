@@ -84,7 +84,7 @@ export function businessVideos(business: {
 }
 
 const CATEGORY_LABEL: Record<string, string> = {
-  cafe: "Cafe",
+  cafe: "Café",
   dessert: "Dessert",
   food: "Restaurant",
 };
@@ -132,7 +132,7 @@ function CopyIntroButton({ message }: { message: string }) {
         }
       }}
     >
-      {copied ? "Intro message copied" : "Copy intro message"}
+      {copied ? "Copied!" : "Copy Intro Message"}
     </BrutalButton>
   );
 }
@@ -140,7 +140,7 @@ function CopyIntroButton({ message }: { message: string }) {
 const CATEGORY_FILTERS: Array<{ id: LocalCategory | null; label: string }> = [
   { id: null, label: "All" },
   { id: "food", label: "Restaurants" },
-  { id: "cafe", label: "Cafes" },
+  { id: "cafe", label: "Cafés" },
   { id: "dessert", label: "Desserts" },
 ];
 
@@ -268,7 +268,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         <div>
           <h2 className="text-ink text-2xl font-black">Brands to pitch</h2>
           <p className="text-cool-sky-200 mt-2 max-w-prose text-sm">
-            Pick a city to see local cafes and restaurants that already work
+            Pick a city to see local cafés and restaurants that already work
             with creators. We cover{" "}
             {data.cities.map((city) => city.name).join(" and ")} so far.
           </p>
@@ -280,7 +280,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
           variant="ghost"
           className="w-fit"
         >
-          Set your city on your profile
+          Set Your City on Your Profile
         </BrutalButton>
       </Card>
     );
@@ -307,8 +307,8 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
             </h2>
           )}
           <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
-            Local spots creators already make videos for. None of them are on
-            Creator Circle yet, so you&apos;d be first.
+            Local spots creators already make videos for, so you know
+            they&apos;re open to working with you.
           </p>
         </div>
         {running ? (
@@ -334,7 +334,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
               type="search"
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
-              placeholder={`Search ${city.name} restaurants, cafes, streets…`}
+              placeholder={`Search ${city.name} restaurants, cafés, streets…`}
               className={cn(
                 controlClass,
                 "placeholder:text-ink/40 w-full font-medium",
@@ -403,7 +403,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                 saveCity.mutate({ city: `${city.name}, ${city.region}` })
               }
             >
-              {saveCity.isPending ? "Saving" : `Make ${city.name} my city`}
+              {saveCity.isPending ? "Saving" : `Make ${city.name} My City`}
             </BrutalButton>
           </div>
         )}
@@ -497,8 +497,8 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                       variant={business.introMessage ? "ghost" : "primary"}
                     >
                       {videos.length > 4
-                        ? `See all ${videos.length} videos`
-                        : "View brand"}
+                        ? `See All ${videos.length} videos`
+                        : "View Brand"}
                     </BrutalButton>
                     {business.igHandle && (
                       <BrutalButton
@@ -529,7 +529,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         >
           {query.isFetching
             ? "Loading"
-            : `Show more (${stats.matches - recommendations.length} left)`}
+            : `Show More (${stats.matches - recommendations.length} left)`}
         </BrutalButton>
       )}
 

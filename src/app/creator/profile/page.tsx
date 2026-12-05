@@ -18,10 +18,10 @@ export default async function CreatorProfilePage() {
       <SectionHeading
         eyebrow="Creator profile"
         title="Your profile & portfolio"
-        subtitle="Edit your details, manage your videos, and shape your Personal Brand Plan with the strategist."
+        subtitle="Edit your details, manage your videos, and shape your Personal Brand Plan with Nova."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
-            Back to dashboard
+            Back to Dashboard
           </BrutalButton>
         }
       />

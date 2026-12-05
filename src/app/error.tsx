@@ -23,10 +23,10 @@ export default function Error({
       actions={
         <>
           <BrutalButton onClick={reset} variant="primary">
-            Try again
+            Try Again
           </BrutalButton>
           <BrutalButton href="/" variant="ghost">
-            Back home
+            Back Home
           </BrutalButton>
         </>
       }

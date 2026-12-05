@@ -16,7 +16,7 @@ export default async function PortfoliosPage() {
     <main className="mx-auto max-w-6xl px-4 py-12">
       <SectionHeading
         eyebrow="UGC portfolios"
-        title="Portfolios"
+        title="Pitch portfolios"
         subtitle="Build a short, name-branded portfolio of your best UGC and share the link when you pitch a brand."
         className="mb-8"
       />

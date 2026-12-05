@@ -488,6 +488,17 @@ Key mutations:
   brand-plan chat (live stream, proposed plan, saved plan) and the public
   portfolio's Personal Brand Plan. The agent prompt (`brand-plan.md`) may use
   bold / short lists / links.
+- **Copy casing:** buttons, nav actions and CTA links are **Title Case**
+  ("Join as a Creator", "Copy Intro Message"; short words a/an/the/as/to/for/
+  on/in/of/with stay lowercase). Headings, labels and body copy stay sentence
+  case. Section kickers are `text-xs font-black tracking-[0.2em] uppercase`
+  in rose. Labels built from keys go through a `titleCase()` helper.
+- **Text wrapping:** the base layer sets `text-wrap: balance` on h1–h4 and
+  `pretty` on p/li, so avoid hand-placed `<br>`s to fix orphans.
+- **How it works rail** (`pinned-steps.tsx` + "Pinned steps" CSS): one rail
+  segment per step, filled by `clamp(0, p*3 - i, 1)` at md+ only. Only
+  `.cc-step-text` fades/nudges; dots stay solid on the rail (upcoming dots go
+  blank). The `3` in the CSS must match `STEPS.length`.
 
 ## 13. Routes
 
@@ -774,6 +785,14 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   only. Migration `creators_only` deletes business users and drops
   `BusinessProfile`, `BusinessAnswer`, `Match`, `DynamicPortfolio.businessId`
   and `User.role`; the seed no longer creates `brand`/`pulsefit`/`glowspa`.
+- 2026-12-05 — **UI polish pass.** How it works: dots no longer go
+  see-through or drift off the rail, and the rail fills dot-to-dot per step.
+  Every button/CTA is Title Case. Global balanced/pretty text wrapping, a
+  consistent "Meet Nova" kicker, and curly FAQ quotes. App: first-name greeting,
+  "Brand Plan" tab, intros show Recent/Past and real-case handles, local
+  brands hide scan diagnostics and say "Café", editor labels are title case,
+  new portfolios skip an unknown Reach section, auth pages drop the duplicate
+  logo, and sign-up saves the display name so onboarding prefills it.
 
 ## 20. Open TODOs / next steps
 

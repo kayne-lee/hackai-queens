@@ -63,7 +63,7 @@ export function IntrosClient() {
             onChange={(e) => setHandle(e.target.value)}
           />
           <BrutalButton type="submit" variant="primary" className="shrink-0">
-            Add mutual
+            Add Mutual
           </BrutalButton>
         </form>
 
@@ -115,9 +115,11 @@ export function IntrosClient() {
                   .
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Badge tone="gold">{suggestion.stage}</Badge>
-                  <span className="text-cool-sky-300 text-xs font-medium tracking-wide uppercase">
-                    {suggestion.creatorHandle}
+                  <Badge tone="gold">
+                    {suggestion.stage === "ACTIVE" ? "Recent" : "Past"}
+                  </Badge>
+                  <span className="text-cool-sky-300 text-xs font-medium">
+                    via {suggestion.creatorHandle}
                   </span>
                 </div>
                 <p className="rounded-chunky border-ink bg-cool-sky-900 text-ink mt-3 flex-1 border-2 p-3 text-sm">
@@ -132,14 +134,14 @@ export function IntrosClient() {
                   >
                     {copied === suggestion.id
                       ? "Copied!"
-                      : "Copy intro message"}
+                      : "Copy Intro Message"}
                   </BrutalButton>
                   <BrutalButton
                     href="/creator/portfolios"
                     variant="ghost"
                     size="sm"
                   >
-                    Attach a portfolio
+                    Attach a Portfolio
                   </BrutalButton>
                 </div>
               </Card>

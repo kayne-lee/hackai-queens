@@ -34,7 +34,7 @@ export function WarmIntrosFeed() {
           variant="primary"
           className="mt-4 w-fit"
         >
-          Add mutuals
+          Add Mutuals
         </BrutalButton>
       </Card>
     );
@@ -78,12 +78,12 @@ export function WarmIntrosFeed() {
                 }}
               >
                 {copied === item.id
-                  ? "Intro message copied"
-                  : "Copy intro message"}
+                  ? "Copied!"
+                  : "Copy Intro Message"}
               </BrutalButton>
               {item.postUrl && (
                 <BrutalButton href={item.postUrl} size="sm" variant="ghost">
-                  See their post
+                  See Their Post
                 </BrutalButton>
               )}
               {item.localBusinessId && (
@@ -92,7 +92,7 @@ export function WarmIntrosFeed() {
                   size="sm"
                   variant="ghost"
                 >
-                  View brand
+                  View Brand
                 </BrutalButton>
               )}
             </div>
