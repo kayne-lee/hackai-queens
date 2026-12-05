@@ -7,10 +7,9 @@ import { useState } from "react";
 
 import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -69,7 +68,7 @@ export default function SignInPage() {
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
               required
-              className={inputClass}
+              className={fieldClass}
             />
           </label>
 
@@ -81,12 +80,12 @@ export default function SignInPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
               required
-              className={inputClass}
+              className={fieldClass}
             />
           </label>
 
           {error ? (
-            <p className="rounded-xl border-2 border-ink bg-rose-kiss-900 px-3 py-2 text-sm font-medium text-rose-kiss-200 shadow-brutal-sm">
+            <p className="rounded-chunky border-2 border-ink bg-rose-kiss-900 px-3 py-2 text-sm font-medium text-rose-kiss-200 shadow-brutal-sm">
               {error}
             </p>
           ) : null}

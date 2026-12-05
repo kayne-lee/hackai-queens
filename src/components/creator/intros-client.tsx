@@ -4,11 +4,10 @@ import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 export function IntrosClient() {
   const utils = api.useUtils();
@@ -59,7 +58,7 @@ export function IntrosClient() {
           }}
         >
           <input
-            className={inputClass}
+            className={fieldClass}
             placeholder="@mutual"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}

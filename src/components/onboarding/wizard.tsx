@@ -4,19 +4,17 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { hintClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 import { cn } from "~/lib/utils";
 
-/**
- * Shared neobrutalist form styling for the onboarding wizards. Kept here (as
- * plain consts) instead of editing the design primitives so the wizard shell
- * and both flows stay visually identical.
- */
-export const fieldClass =
-  "w-full rounded-chunky border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40 disabled:cursor-not-allowed disabled:bg-cool-sky-900 disabled:text-cool-sky-300";
-export const textareaClass = cn(fieldClass, "min-h-24 resize-y");
-export const labelClass = "flex flex-col gap-1.5 text-sm font-bold text-ink";
-export const hintClass = "text-xs font-medium text-cool-sky-300";
+// Form field styles live in ui/field; re-exported for existing imports.
+export {
+  fieldClass,
+  hintClass,
+  labelClass,
+  textareaClass,
+} from "~/components/ui/field";
 
 export type WizardStep = {
   id: string;

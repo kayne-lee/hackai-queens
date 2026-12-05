@@ -7,13 +7,12 @@ import { use, useState } from "react";
 
 import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass } from "~/components/ui/field";
 import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
 type Role = "CREATOR" | "BUSINESS";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 /** `?role=business` / `?role=creator` preselects the account type (landing CTAs). */
 function roleFromParam(value: string | string[] | undefined): Role {
@@ -105,7 +104,7 @@ export default function SignUpPage({
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className={inputClass}
+              className={fieldClass}
             />
           </label>
 
@@ -117,7 +116,7 @@ export default function SignUpPage({
               autoComplete="username"
               required
               pattern="[a-zA-Z0-9_]+"
-              className={inputClass}
+              className={fieldClass}
             />
           </label>
 
@@ -130,12 +129,12 @@ export default function SignUpPage({
               autoComplete="new-password"
               required
               minLength={6}
-              className={inputClass}
+              className={fieldClass}
             />
           </label>
 
           {error ? (
-            <p className="rounded-xl border-2 border-ink bg-rose-kiss-900 px-3 py-2 text-sm font-medium text-rose-kiss-200 shadow-brutal-sm">
+            <p className="rounded-chunky border-2 border-ink bg-rose-kiss-900 px-3 py-2 text-sm font-medium text-rose-kiss-200 shadow-brutal-sm">
               {error}
             </p>
           ) : null}
