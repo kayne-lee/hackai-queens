@@ -107,7 +107,7 @@ export function CircleFlow() {
               {intro.brand[0]}
             </span>
             <div className="min-w-0 flex-1 p-3.5">
-              <p className="text-cool-sky-300 text-[10px] font-black tracking-[0.14em] uppercase">
+              <p className="text-cool-sky-300 text-xs font-bold">
                 Warm intro via {intro.via}
               </p>
               <p className="mt-0.5 text-lg leading-tight font-black">

@@ -188,10 +188,12 @@ function RailButton({
 }) {
   return (
     <span className="flex flex-col items-center gap-0.5">
-      <svg viewBox="0 0 24 24" className="fill-bright-snow h-6 w-6 drop-shadow">
+      <svg viewBox="0 0 24 24" className="fill-bright-snow h-6 w-6 drop-shadow-[0_1px_2px_rgb(8_35_56/0.7)]">
         {Icon[icon]}
       </svg>
-      <span className="text-[9px] font-black">{label}</span>
+      <span className="text-[9px] font-black [text-shadow:0_1px_2px_rgb(8_35_56/0.7)]">
+        {label}
+      </span>
     </span>
   );
 }
@@ -325,7 +327,7 @@ const MUTUAL_ROWS = [
 export function IntrosScreen() {
   return (
     <div className="flex flex-1 flex-col px-3.5 pt-9 pb-4">
-      <p className="text-cool-sky-300 text-[10px] font-black tracking-[0.14em] uppercase">
+      <p className="text-cool-sky-300 text-xs font-bold">
         Warm intros
       </p>
       <p className="mt-1 text-base leading-tight font-black">
@@ -382,7 +384,7 @@ export function PortfolioScreen({
           </p>
         </div>
       </div>
-      <span className="border-ink bg-royal-gold-500 mt-2.5 self-start rounded-md border-2 px-1.5 py-0.5 text-[9px] font-black tracking-wide uppercase">
+      <span className="border-ink bg-royal-gold-500 mt-2.5 self-start rounded-md border-2 px-1.5 py-0.5 text-[10px] font-black">
         Made for {brand}
       </span>
       <div className="mt-2.5 grid grid-cols-2 gap-1.5">
@@ -450,7 +452,7 @@ export function PortfolioLinkCard({
           </div>
           <span
             className={cn(
-              "border-ink ml-auto shrink-0 rounded-md border-2 px-1.5 py-0.5 text-[9px] font-black uppercase",
+              "border-ink ml-auto shrink-0 rounded-md border-2 px-1.5 py-0.5 text-[10px] font-black",
               accent,
             )}
           >

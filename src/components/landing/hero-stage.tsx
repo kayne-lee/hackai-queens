@@ -64,7 +64,7 @@ export function HeroStage() {
             className="cc-march"
           />
           <path
-            d="M204 40 L 226 60 L 198 70"
+            d="M218 38.5 L 222 58 L 202 59"
             fill="none"
             stroke="var(--color-ink)"
             strokeWidth={4}
@@ -93,7 +93,7 @@ export function HeroStage() {
         className="bottom-10 left-1/2 hidden -translate-x-1/2 sm:block"
       >
         <div className="rounded-chunky border-ink bg-rose-kiss-500 text-ink shadow-brutal border-2 px-3 py-2">
-          <p className="text-[10px] font-black tracking-[0.14em] uppercase">
+          <p className="text-xs font-bold">
             Warm intro found
           </p>
           <p className="text-sm font-black">Corner Bakery, via @jules.k</p>

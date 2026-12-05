@@ -66,7 +66,7 @@ export function CoachDemo() {
               <BrandMark variant="flat" className="h-5 w-5" />
               Creator Circle
             </span>
-            <span className="border-ink bg-royal-gold-500 text-ink rounded-md border-2 px-1.5 text-[10px] font-black uppercase">
+            <span className="border-ink bg-royal-gold-500 text-ink rounded-md border-2 px-1.5 text-[11px] font-black">
               Brand plan
             </span>
           </div>

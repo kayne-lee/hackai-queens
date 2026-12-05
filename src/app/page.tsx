@@ -32,11 +32,11 @@ const faqs = [
   },
   {
     q: "Which platforms do you support?",
-    a: "You connect with TikTok. To find brands that work with creators, we also check local businesses' Instagram and TikTok posts.",
+    a: "You connect with TikTok. To find brands that work with creators, we also check local businesses’ Instagram and TikTok posts.",
   },
   {
-    q: "What if you can't read my profile?",
-    a: "Social profiles can't always be read automatically. When that happens you can add your details and videos by hand and keep going.",
+    q: "What if you can’t read my profile?",
+    a: "Social profiles can’t always be read automatically. When that happens you can add your details and videos by hand and keep going.",
   },
 ];
 
