@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { FollowerSync } from "~/components/creator/follower-sync";
+import { IntroDraft } from "~/components/creator/intro-draft";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
@@ -29,17 +30,6 @@ export function IntrosClient() {
   });
 
   const [handle, setHandle] = useState("");
-  const [copied, setCopied] = useState<string | null>(null);
-
-  async function copy(id: string, text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(id);
-      setTimeout(() => setCopied(null), 1500);
-    } catch {
-      setCopied(null);
-    }
-  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -127,20 +117,15 @@ export function IntrosClient() {
                     via {suggestion.creatorHandle}
                   </span>
                 </div>
-                <p className="rounded-chunky border-ink bg-cool-sky-900 text-ink mt-3 flex-1 border-2 p-3 text-sm">
-                  {suggestion.message}
-                </p>
+                <div className="mt-3 flex-1">
+                  <IntroDraft
+                    personHandle={suggestion.creatorHandle}
+                    localBusinessId={suggestion.localBusinessId}
+                    businessHandle={suggestion.businessHandle}
+                    initialDraft={suggestion.draft}
+                  />
+                </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <BrutalButton
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => void copy(suggestion.id, suggestion.message)}
-                  >
-                    {copied === suggestion.id
-                      ? "Copied!"
-                      : "Copy Intro Message"}
-                  </BrutalButton>
                   <BrutalButton
                     href="/creator/portfolios"
                     variant="ghost"

@@ -468,6 +468,42 @@ every food spot.
   loads all snapshots. @naveini's (7,673 followers, 8 brand-creator matches →
   10 intros) is committed.
 
+## 9e. Agent-written warm intro messages (`src/server/intros/draft.ts`)
+
+Warm intros are a personal DM to the follower/mutual who made content for the
+brand, written by an agent that researches first. No templates in the UI.
+
+- `draftWarmIntro({ creatorId, personHandle, localBusinessId | businessHandle,
+  force?, onStep })` research steps (each streamed as a step):
+  1. the person's TikTok bio + latest ~10 captions (`tiktokProfileFeed`,
+     `/v3/tiktok/profile/videos`, 1 credit, cached 7d),
+  2. their posts about the brand (`LocalBusiness.ugcEvidence` for that handle
+     + `KnownDeal` captions),
+  3. common ground (`findCommonGround`: city terms/hashtags from
+     `DiscoveryCity`, shared non-generic hashtags, niche words),
+  4. `runAgentPrompt` (60s) → JSON `{ message, hooks }`. `hooks` are the
+     details it used, shown as "Based on" chips.
+- Prompt rules that mattered in testing: open with one concrete detail from
+  *their* content; never invent shared history **or the creator's own
+  experiences** (the model claimed "the first time I went" until told not to);
+  no follower counts/views/sponsorship, no "I researched you"; no em dashes;
+  hooks use they/their. `withSignOff` puts the creator's first name on its own
+  line (models run it into the last sentence or drop it).
+- Creator context is `creatorContext()` (profile, niche, bio, brand plan,
+  city, portfolio captions). **New onboarding answers go there** so every
+  draft uses them.
+- Drafts are cached in `ScrapeCache` (`intro-draft:v1:<creatorId>:<person>:
+  <businessId|handle>`, 30d; `force` rewrites). Only AI drafts are cached;
+  without the model it returns a template built from the same research
+  (`ai: false`, the UI says so). `connection.suggestions` attaches cached
+  drafts (`draft`), and still returns the template `message`.
+- Route: `POST /api/intros/draft` streams NDJSON `{step}` … `{done, draft}` /
+  `{error}`. UI: `src/components/creator/intro-draft.tsx` (`IntroDraft`:
+  "Write a Personal Message" → live steps → editable draft, Copy, Open on
+  TikTok, Rewrite), used on `/creator/intros`, the dashboard intros feed and
+  the warm-intro box in `PitchComposer`. About 15–20s and about 1 credit per new
+  person.
+
 ## 10. Job worker quirks
 
 - DB-backed `Job` table + an **in-process poller** started by
@@ -672,7 +708,8 @@ Key mutations:
   includes the creator's name)
 - `/r/[token]` tracked pitch link (logs a view, redirects; see §9c)
 - API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
-  (NDJSON token stream for the brand-plan chat), `/api/upload` (saves to
+  (NDJSON token stream for the brand-plan chat), `/api/intros/draft` (NDJSON
+  warm-intro research steps + draft), `/api/upload` (saves to
   `public/uploads`, 25 MB limit, images/pdf/mp4)
 
 ## 14. Env & secrets
@@ -997,6 +1034,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `connection_follows_you`), `SYNC_TIKTOK_FOLLOWERS` job, `FollowerSync` card,
   `pnpm sync:followers`. Followers are snapshotted to
   `prisma/data/tiktok-followers.<handle>.json` and loaded by the seed.
+- 2026-12-05 — Warm intro messages are **agent-written** (§9e): research the
+  person's TikTok, their video about the brand and common ground, then draft a
+  personal DM with "Based on" hooks. `POST /api/intros/draft` (NDJSON steps),
+  `IntroDraft` component replaces the template on all intro surfaces,
+  `tiktokProfileFeed` (cached), drafts cached 30d.
 
 ## 20. Open TODOs / next steps
 

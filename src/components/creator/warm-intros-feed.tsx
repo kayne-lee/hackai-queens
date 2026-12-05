@@ -1,18 +1,16 @@
 "use client";
 
-import { useState } from "react";
-
 import { FollowerSync } from "~/components/creator/follower-sync";
+import { IntroDraft } from "~/components/creator/intro-draft";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
 import { SkeletonList } from "~/components/ui/loaders";
 
-/** Mutuals who already made content for a brand, with a ready intro message. */
+/** Followers/mutuals who already made content for a brand, with an agent-written intro. */
 export function WarmIntrosFeed() {
   const suggestions = api.connection.suggestions.useQuery();
-  const [copied, setCopied] = useState<string | null>(null);
 
   if (suggestions.isLoading) {
     return (
@@ -69,25 +67,13 @@ export function WarmIntrosFeed() {
                   {item.stage === "ACTIVE" ? "Recent" : "Past"}
                 </Badge>
               </div>
-              <p className="rounded-chunky border-ink bg-bright-snow text-ink border-2 border-dashed px-3 py-2 text-sm">
-                {item.message}
-              </p>
+              <IntroDraft
+                personHandle={item.creatorHandle}
+                localBusinessId={item.localBusinessId}
+                businessHandle={item.businessHandle}
+                initialDraft={item.draft}
+              />
               <div className="flex flex-wrap gap-2">
-                <BrutalButton
-                  size="sm"
-                  variant="accent"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(item.message);
-                      setCopied(item.id);
-                      setTimeout(() => setCopied(null), 1800);
-                    } catch {
-                      setCopied(null);
-                    }
-                  }}
-                >
-                  {copied === item.id ? "Copied!" : "Copy Intro Message"}
-                </BrutalButton>
                 {item.postUrl && (
                   <BrutalButton href={item.postUrl} size="sm" variant="ghost">
                     See Their Post

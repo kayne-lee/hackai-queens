@@ -456,6 +456,60 @@ export async function tiktokFollowers(
   return { followers: all, total };
 }
 
+const tiktokFeedSchema = z
+  .object({
+    aweme_list: z
+      .array(
+        awemeSchema.extend({
+          author: z
+            .object({
+              unique_id: z.string().optional(),
+              nickname: z.string().optional(),
+              signature: z.string().optional(),
+              follower_count: z.number().optional(),
+            })
+            .partial()
+            .optional(),
+        }),
+      )
+      .optional(),
+  })
+  .partial();
+
+export type TikTokProfileFeed = {
+  handle: string;
+  nickname?: string;
+  bio?: string;
+  followers?: number;
+  videos: { url?: string; caption: string; postedAt?: string; views?: number; paidPartnership: boolean }[];
+};
+
+/**
+ * A TikTok account's bio + latest ~10 videos in one call (the profile fields
+ * ride along on each video's `author`). 1 credit, cached 7 days. Used to
+ * research a follower before drafting a warm intro.
+ */
+export async function tiktokProfileFeed(handle: string): Promise<TikTokProfileFeed | null> {
+  const clean = handle.replace(/^@/, "").trim().toLowerCase();
+  const raw = await scGet("/v3/tiktok/profile/videos", { handle: clean, trim: "true" }, 7 * DAY, tiktokFeedSchema);
+  const list = tiktokFeedSchema.safeParse(raw).data?.aweme_list ?? [];
+  const author = list.find((item) => item.author?.unique_id)?.author;
+  if (!list.length && !author) return null;
+  return {
+    handle: author?.unique_id?.toLowerCase() ?? clean,
+    nickname: author?.nickname,
+    bio: author?.signature,
+    followers: author?.follower_count,
+    videos: list.map((item) => ({
+      url: item.aweme_id ? `https://www.tiktok.com/@${clean}/video/${item.aweme_id}` : undefined,
+      caption: item.desc ?? "",
+      postedAt: toIso(item.create_time),
+      views: item.statistics?.play_count,
+      paidPartnership: Boolean(item.is_paid_partnership ?? item.is_ad),
+    })),
+  };
+}
+
 /**
  * Rewrite already-cached ScrapeCreators responses to just the fields we read
  * (see scGet). Run `bun scripts/compact-cache.ts` before committing the DB.
@@ -468,6 +522,7 @@ export async function compactScrapeCache(): Promise<{ rows: number; before: numb
     ["sc:/v1/google/search?", googleSchema],
     ["sc:/v1/tiktok/profile?", tiktokProfileSchema],
     ["sc:/v1/tiktok/user/followers?", tiktokFollowersSchema],
+    ["sc:/v3/tiktok/profile/videos?", tiktokFeedSchema],
   ];
   let rows = 0;
   let before = 0;

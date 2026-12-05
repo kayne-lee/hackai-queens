@@ -4,6 +4,7 @@ import { parseJobProgress, parseJson, parseStringArray } from "~/lib/json";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { followerDealHandles } from "~/server/connections/tiktok-followers";
 import { scrapeCreatorsKey } from "~/server/discovery/scrapecreators";
+import { cachedIntroDrafts, introDraftKey } from "~/server/intros/draft";
 import { enqueueJob } from "~/server/jobs/queue";
 
 type Db = typeof import("~/server/db").db;
@@ -224,9 +225,17 @@ export const connectionRouter = createTRPCRouter({
         relation: connection.isMutual ? ("MUTUAL" as const) : ("FOLLOWER" as const),
         stage: deal.stage,
         postUrl: deal.postUrl,
+        /** Instant template; the agent's personal draft replaces it once written. */
         message,
+        draftKey: introDraftKey(creator.id, deal.creatorHandle, local?.id ?? normalize(deal.businessHandle)),
       });
     }
-    return suggestions;
+
+    // Attach any personal drafts the agent already wrote (no research here).
+    const drafts = await cachedIntroDrafts(suggestions.map((s) => s.draftKey));
+    return suggestions.map(({ draftKey, ...suggestion }) => ({
+      ...suggestion,
+      draft: drafts.get(draftKey) ?? null,
+    }));
   }),
 });
