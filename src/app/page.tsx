@@ -79,6 +79,29 @@ const steps = [
   },
 ];
 
+const faqs = [
+  {
+    q: "Do you message my contacts?",
+    a: "No. We find the mutuals who can introduce you and draft the message. You copy it and send it yourself, whenever you want.",
+  },
+  {
+    q: "Is it free?",
+    a: "Yes, Creator Circle is free for now, for creators and brands.",
+  },
+  {
+    q: "What does \"local\" mean?",
+    a: "We match on city and distance. Creators and brands in the same city rank higher, and closer ranks higher still.",
+  },
+  {
+    q: "Which platforms do you support?",
+    a: "Instagram and TikTok. Brands can also add their website so we get the full picture of what they sell.",
+  },
+  {
+    q: "What if you can't read my profile?",
+    a: "Instagram and TikTok sometimes block automated reads. When that happens you can add your details by hand and keep going.",
+  },
+];
+
 export default async function Home() {
   // Only link the sample if the seeded demo portfolio exists in this DB.
   const sample = await db.dynamicPortfolio
@@ -255,6 +278,39 @@ export default async function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section
+        aria-labelledby="faq-heading"
+        className="mx-auto mt-24 max-w-3xl"
+      >
+        <h2
+          id="faq-heading"
+          className="text-center text-3xl font-black tracking-tight text-ink sm:text-4xl"
+        >
+          Questions, answered
+        </h2>
+        <div className="mt-8 flex flex-col gap-3">
+          {faqs.map((faq) => (
+            <details
+              key={faq.q}
+              className="group rounded-chunky border-2 border-ink bg-bright-snow shadow-brutal-sm open:shadow-brutal"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-chunky px-5 py-4 font-black text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden">
+                {faq.q}
+                <span
+                  aria-hidden
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-royal-gold-500 text-base leading-none transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="px-5 pb-5 text-sm leading-relaxed text-cool-sky-200">
+                {faq.a}
+              </p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <GlassCard
