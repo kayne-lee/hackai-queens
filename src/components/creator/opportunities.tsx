@@ -3,13 +3,12 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 
 import { LocalBrands } from "~/components/creator/local-brands";
-import { PlatformBrandsFeed } from "~/components/creator/platform-brands-feed";
 import { WarmIntrosFeed } from "~/components/creator/warm-intros-feed";
 import { MarkSpinner, SkeletonList } from "~/components/ui/loaders";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 
-type Path = "intros" | "local" | "platform";
+type Path = "intros" | "local";
 
 const PATHS: Array<{ id: Path; label: string; desc: string }> = [
   {
@@ -22,19 +21,14 @@ const PATHS: Array<{ id: Path; label: string; desc: string }> = [
     label: "Local brands",
     desc: "Spots creators already post about",
   },
-  {
-    id: "platform",
-    label: "On Creator Circle",
-    desc: "Brands here looking for creators",
-  },
 ];
 
 function isPath(value: string | null): value is Path {
-  return value === "intros" || value === "local" || value === "platform";
+  return value === "intros" || value === "local";
 }
 
 /**
- * The three ways a creator lands a brand, side by side. Each tab shows how
+ * The ways a creator lands a brand, side by side. Each tab shows how
  * many brands it has; with no `?path=` in the URL we open the first path that
  * has something in it, in the order a warm path beats a cold one.
  */
@@ -45,14 +39,12 @@ export function Opportunities({
 }) {
   const intros = api.connection.suggestions.useQuery();
   const local = api.creator.localBusinesses.useQuery();
-  const platform = api.creator.platformBrands.useQuery();
 
   const introCount = intros.data?.length;
   const localCount = local.data?.recommendations.length;
-  const platformCount = platform.data?.length;
   const counts: Record<Path, number | undefined> = useMemo(
-    () => ({ intros: introCount, local: localCount, platform: platformCount }),
-    [introCount, localCount, platformCount],
+    () => ({ intros: introCount, local: localCount }),
+    [introCount, localCount],
   );
 
   const [path, setPath] = useState<Path | null>(() => {
@@ -61,7 +53,7 @@ export function Opportunities({
   });
 
   // Pick a sensible default once the counts are in.
-  const loaded = !intros.isLoading && !local.isLoading && !platform.isLoading;
+  const loaded = !intros.isLoading && !local.isLoading;
   useEffect(() => {
     if (path || !loaded) return;
     setPath(PATHS.find((item) => (counts[item.id] ?? 0) > 0)?.id ?? "local");
@@ -104,7 +96,7 @@ export function Opportunities({
       <div
         role="tablist"
         aria-label="Ways to land a brand"
-        className="grid grid-cols-3 gap-2 sm:gap-3"
+        className="grid grid-cols-2 gap-2 sm:gap-3"
       >
         {PATHS.map((item, index) => {
           const selected = active === item.id;
@@ -159,10 +151,8 @@ export function Opportunities({
           />
         ) : active === "intros" ? (
           <WarmIntrosFeed />
-        ) : active === "local" ? (
-          <LocalBrands embedded />
         ) : (
-          <PlatformBrandsFeed />
+          <LocalBrands embedded />
         )}
       </div>
     </section>

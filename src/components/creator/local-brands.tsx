@@ -170,7 +170,7 @@ function useDebounced<T>(value: T, ms: number): T {
 
 /**
  * "Brands to pitch": local businesses in a city that creators already make
- * videos for and that aren't on the platform yet. Creators can pick another
+ * videos for. Creators can pick another
  * supported city, search every food spot we know there, and filter by type.
  */
 export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
@@ -213,7 +213,6 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
       setUrlParam("city", null);
       await Promise.all([
         utils.creator.localBusinesses.invalidate(),
-        utils.creator.platformBrands.invalidate(),
         utils.creator.getProfile.invalidate(),
       ]);
     },
