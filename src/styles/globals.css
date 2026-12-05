@@ -383,15 +383,22 @@
   opacity: 1;
   scale: 1;
 }
+/* Rail segments are full by default. With motion on (md+) segment i fills
+   from p = i/3 to (i+1)/3, so the ink reaches the next dot exactly as that
+   step lights up. The 3 matches STEPS.length in pinned-steps.tsx. */
 .cc-rail-fill {
   transform-origin: top;
-  transform: scaleY(var(--p, 1));
-}
-.cc-step {
-  transition: opacity 350ms var(--cc-out), translate 450ms var(--cc-out);
 }
 .cc-step-dot {
-  transition: scale 350ms cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 300ms;
+  background-color: var(--dot);
+  transition:
+    scale 350ms cubic-bezier(0.34, 1.6, 0.64, 1),
+    box-shadow 300ms,
+    background-color 300ms,
+    color 300ms;
+}
+.cc-step-text {
+  transition: opacity 350ms var(--cc-out), translate 450ms var(--cc-out);
 }
 .cc-step-tilt {
   transition: rotate 700ms var(--cc-out);
@@ -409,13 +416,23 @@
     opacity: 1;
     scale: 1;
   }
-  /* Steps other than the current one dim back. */
-  .cc-motion-on .cc-pin[data-step] .cc-step { opacity: 0.35; }
-  .cc-motion-on .cc-pin[data-step="0"] [data-at="0"],
-  .cc-motion-on .cc-pin[data-step="1"] [data-at="1"],
-  .cc-motion-on .cc-pin[data-step="2"] [data-at="2"] {
+  .cc-motion-on .cc-pin .cc-rail-fill {
+    transform: scaleY(clamp(0, calc(var(--p, 1) * 3 - var(--i, 0)), 1));
+  }
+  /* Steps other than the current one dim back. Only the text fades and
+     nudges: dots stay solid and centred on the rail. Upcoming dots are
+     blank; done and current ones keep their colour. */
+  .cc-motion-on .cc-pin[data-step] .cc-step-text { opacity: 0.35; }
+  .cc-motion-on .cc-pin[data-step="0"] [data-at="0"] .cc-step-text,
+  .cc-motion-on .cc-pin[data-step="1"] [data-at="1"] .cc-step-text,
+  .cc-motion-on .cc-pin[data-step="2"] [data-at="2"] .cc-step-text {
     opacity: 1;
     translate: 6px 0;
+  }
+  .cc-motion-on .cc-pin[data-step="0"] :is([data-at="1"], [data-at="2"]) .cc-step-dot,
+  .cc-motion-on .cc-pin[data-step="1"] [data-at="2"] .cc-step-dot {
+    background-color: var(--color-bright-snow);
+    color: color-mix(in srgb, var(--color-ink) 45%, transparent);
   }
   .cc-motion-on .cc-pin[data-step="0"] [data-at="0"] .cc-step-dot,
   .cc-motion-on .cc-pin[data-step="1"] [data-at="1"] .cc-step-dot,
@@ -457,7 +474,7 @@
   [data-reveal],
   [data-reveal] .cc-pop,
   .cc-screen,
-  .cc-step,
+  .cc-step-text,
   .cc-step-dot,
   .cc-step-tilt {
     transition: none !important;
