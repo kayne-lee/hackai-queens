@@ -119,10 +119,11 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
 - `CreatorProfile.brandPlan` (nullable text) holds the creator's "Personal Brand
-  Plan", shown on the public portfolio. `brandPlanAgentName` /
-  `brandPlanAgentInstructions` configure the coach agent (display name + custom
-  system instructions). Migrations `20261205161304_creator_brand_plan` and
-  `20261205161842_brand_plan_agent`.
+  Plan", shown on the public portfolio. The brand-plan coach's persona and
+  instructions are **developer-authored in code** (`BRAND_PLAN_AGENT` in
+  `src/server/api/routers/creator.ts`) — never creator-editable. Migrations
+  `20261205161304_creator_brand_plan` and
+  `20261205162606_drop_brand_plan_agent_fields`.
 - `Job.progress` is a nullable JSON string holding live progress steps
   (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
   updatedAt?: number }`). Parse only via `parseJobProgress()` from
@@ -262,10 +263,9 @@ Key mutations:
   `addPortfolioItem` (supports `thumbnailUrl`), `importPortfolioItems`
   (bulk-import scraped TikTok videos, dedupes by URL), `removePortfolioItem`,
   `previewSocial` (live **TikTok** scrape only), `addConnection`,
-  `updateBrandPlan` / `brandPlanChat` / `generateBrandPlan` / `editBrandPlan`
-  / `updateBrandPlanAgent` (Personal Brand Plan: a **named** coach with
-  **editable instructions**; chat, generate, revise, and save to
-  `CreatorProfile.brandPlan`).
+  `brandPlanChat` / `updateBrandPlan` (Personal Brand Plan: a single
+  Claude-style coach conversation; the agent proposes the plan in
+  `<plan>...</plan>` and the app saves it on the creator's approval).
   Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
   login) and auto-imports the latest videos as portfolio items. Instagram is
   still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
@@ -323,8 +323,8 @@ Key mutations:
 
 - `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
 - `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
-  TikTok handle exists) · `/creator/profile` (edit details + manage videos +
-  Personal Brand Plan) · `/creator/intros` · `/creator/portfolios` ·
+  TikTok handle exists) · `/creator/profile` (3 big tabs: Details · Videos ·
+  Business Plan) · `/creator/intros` · `/creator/portfolios` ·
   `/creator/portfolios/[id]`
 - `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
@@ -481,11 +481,13 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   "Personal Brand Plan" section: `CreatorProfile.brandPlan` +
   `brandPlanChat` / `generateBrandPlan` (LLM coach + summary) and
   `updateBrandPlan`, rendered on the public portfolio.
-- 2026-12-05 — Personal Brand Plan coach is now **named and configurable**:
-  `CreatorProfile.brandPlanAgentName` / `brandPlanAgentInstructions` (migration
-  `20261205161842_brand_plan_agent`), `updateBrandPlanAgent`, and
-  `editBrandPlan` (revise an existing plan from an instruction). The UI has an
-  agent-settings panel (name + instructions) and a "Revise" box.
+- 2026-12-05 — Reworked the Personal Brand Plan into a **single Claude-style
+  coach chat** (agent "Nova"): the agent proposes the plan inside
+  `<plan>...</plan>` and the creator approves it to save — no separate
+  generate/revise bots and no creator-facing agent settings. Instructions are
+  **developer-authored in code** (`BRAND_PLAN_AGENT`). Dropped the agent-config
+  columns (migration `20261205162606_drop_brand_plan_agent_fields`). Redesigned
+  `/creator/profile` into 3 big tabs: **Details · Videos · Business Plan**.
 
 ## 20. Open TODOs / next steps
 

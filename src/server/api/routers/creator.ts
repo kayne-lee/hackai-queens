@@ -17,16 +17,26 @@ function transcript(messages: { role: string; content: string }[]): string {
     .join("\n");
 }
 
-function agentGuidance(
-  name: string | null | undefined,
-  instructions: string | null | undefined,
-): string {
-  const agentName = name?.trim() || "Nova";
-  const extra = instructions?.trim();
-  return `You are ${agentName}, the creator's brand strategist. Speak in first person as ${agentName}.${
-    extra ? `\nThe creator's custom instructions for you:\n${extra}` : ""
-  }`;
-}
+// Developer-authored persona for the Personal Brand Plan coach. This lives in
+// code on purpose: creators never see or edit these instructions.
+const BRAND_PLAN_AGENT = {
+  name: "Nova",
+  instructions: `You are Nova, a warm but decisive brand strategist for a UGC creator. You help them define a "Personal Brand Plan": the niche/direction they're heading, the kinds of brands they want to work with, their content style, their audience, and their goals.
+
+How you work:
+- This is one continuous conversation. Be curious first: ask ONE focused question at a time and react to what they say.
+- Keep each reply short (2-4 sentences). No markdown headings, bold, or bullet lists.
+- Never invent facts about the creator; use what they tell you and the profile context.
+
+When you have enough to write a solid plan, OR when the creator asks you to change/edit their current plan:
+- Write the COMPLETE plan in the creator's own first-person voice (4-6 sentences).
+- Wrap ONLY the plan in <plan> and </plan> tags, e.g. "<plan>I make ...</plan>". Never put anything else inside the tags.
+- After the closing tag, ask them to approve it (e.g. "Does this feel right? Approve it and I'll save it to your portfolio.").
+- Never claim the plan is already saved — the app saves it when they approve.
+- If they want changes after you proposed, propose a new <plan>...</plan> with the revisions.
+
+If you don't have enough yet, do NOT propose a plan — just keep the conversation going.`,
+} as const;
 
 const portfolioInput = z.object({
   type: z.enum(["VIDEO", "IMAGE", "PDF", "LINK"]),
@@ -232,26 +242,6 @@ export const creatorRouter = createTRPCRouter({
       return { ok: true };
     }),
 
-  /** Save the brand-plan agent's name + custom instructions. */
-  updateBrandPlanAgent: protectedProcedure
-    .input(
-      z.object({
-        name: z.string().max(40).optional(),
-        instructions: z.string().max(2000).optional(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-      await ctx.db.creatorProfile.update({
-        where: { id: creatorId },
-        data: {
-          brandPlanAgentName: input.name?.trim() || null,
-          brandPlanAgentInstructions: input.instructions?.trim() || null,
-        },
-      });
-      return { ok: true };
-    }),
-
   /** One turn of the brand-plan coaching chat. */
   brandPlanChat: protectedProcedure
     .input(
@@ -270,28 +260,20 @@ export const creatorRouter = createTRPCRouter({
           bio: true,
           followerCount: true,
           avgViews: true,
-          brandPlanAgentName: true,
-          brandPlanAgentInstructions: true,
         },
       });
       const niche = profile ? parseStringArray(profile.niche).join(", ") : "";
       const currentPlan = input.currentPlan?.trim();
-      const prompt = `${agentGuidance(
-        profile?.brandPlanAgentName,
-        profile?.brandPlanAgentInstructions,
-      )}
-You help a UGC creator shape their "Personal Brand Plan".
+      const prompt = `${BRAND_PLAN_AGENT.instructions}
+
+You are ${BRAND_PLAN_AGENT.name}. Speak in first person as ${BRAND_PLAN_AGENT.name}.
 Creator context: name=${profile?.name ?? "unknown"}; niche=${niche || "unknown"}; bio=${profile?.bio ?? "n/a"}; followers=${profile?.followerCount ?? "n/a"}; avg views=${profile?.avgViews ?? "n/a"}.
-${
-  currentPlan
-    ? `Their current plan:\n"""${currentPlan}"""\nIf they ask for changes, propose a tightened version inline.`
-    : "They don't have a plan yet — help them shape one."
-}
-Help them get clear on the direction they want to head in: their niche, the kinds of brands they want to work with, their content style, their audience, and their goals. Ask ONE good question at a time, or make a concrete suggestion/rewrite when asked.
-Keep replies to 2-4 sentences, conversational. No markdown, no bullet lists, no headings.
+${currentPlan ? `The creator's saved plan is:\n"""${currentPlan}"""` : "The creator has no saved plan yet."}
+
 Conversation so far:
 ${transcript(input.messages)}
-Reply now as ${profile?.brandPlanAgentName?.trim() || "Nova"}. Do not repeat the transcript.`;
+
+Reply now as ${BRAND_PLAN_AGENT.name}. Do not repeat the transcript.`;
       try {
         const reply = await runAgentPrompt(prompt, 60_000);
         return {
@@ -304,93 +286,6 @@ Reply now as ${profile?.brandPlanAgentName?.trim() || "Nova"}. Do not repeat the
           reply: "I couldn't reach the assistant just now — try again in a moment.",
         };
       }
-    }),
-
-  /** Generate a fresh plan from the conversation. */
-  generateBrandPlan: protectedProcedure
-    .input(z.object({ messages: z.array(chatMessage).max(40).optional() }))
-    .mutation(async ({ ctx, input }) => {
-      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-      const profile = await ctx.db.creatorProfile.findUnique({
-        where: { userId: ctx.session.user.id },
-        select: {
-          name: true,
-          niche: true,
-          bio: true,
-          brandPlanAgentName: true,
-          brandPlanAgentInstructions: true,
-        },
-      });
-      const niche = profile ? parseStringArray(profile.niche).join(", ") : "";
-      const conversation = input.messages?.length
-        ? `\nConversation:\n${transcript(input.messages)}`
-        : "";
-      const prompt = `${agentGuidance(
-        profile?.brandPlanAgentName,
-        profile?.brandPlanAgentInstructions,
-      )}
-Write a concise "Personal Brand Plan" for the creator.
-Context: name=${profile?.name ?? "the creator"}; niche=${niche || "not set"}; bio=${profile?.bio ?? "n/a"}.${conversation}
-Write 4-6 sentences in the creator's own voice (first person), covering the niche/direction they're heading, the kinds of brands they want to work with, their content style, and their goal. Plain text only, no headings, no markdown. Output ONLY the plan text.`;
-      try {
-        const plan = (await runAgentPrompt(prompt, 60_000)).trim();
-        if (plan) {
-          await ctx.db.creatorProfile.update({
-            where: { id: creatorId },
-            data: { brandPlan: plan.slice(0, 4000) },
-          });
-          return { plan };
-        }
-      } catch {
-        // fall through to the null return
-      }
-      return { plan: null };
-    }),
-
-  /** Edit/rewrite the existing plan with the agent's help. */
-  editBrandPlan: protectedProcedure
-    .input(
-      z.object({
-        currentPlan: z.string().min(1).max(4000),
-        instruction: z.string().min(1).max(1000),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-      const profile = await ctx.db.creatorProfile.findUnique({
-        where: { userId: ctx.session.user.id },
-        select: {
-          name: true,
-          niche: true,
-          bio: true,
-          brandPlanAgentName: true,
-          brandPlanAgentInstructions: true,
-        },
-      });
-      const niche = profile ? parseStringArray(profile.niche).join(", ") : "";
-      const prompt = `${agentGuidance(
-        profile?.brandPlanAgentName,
-        profile?.brandPlanAgentInstructions,
-      )}
-You are editing a UGC creator's existing "Personal Brand Plan".
-Context: name=${profile?.name ?? "the creator"}; niche=${niche || "not set"}; bio=${profile?.bio ?? "n/a"}.
-Current plan:
-"""${input.currentPlan}"""
-The creator's instruction: ${input.instruction}
-Rewrite the plan following the instruction. Keep it first-person, 4-6 sentences, plain text, no headings, no markdown. Output ONLY the revised plan.`;
-      try {
-        const plan = (await runAgentPrompt(prompt, 60_000)).trim();
-        if (plan) {
-          await ctx.db.creatorProfile.update({
-            where: { id: creatorId },
-            data: { brandPlan: plan.slice(0, 4000) },
-          });
-          return { plan };
-        }
-      } catch {
-        // fall through to the null return
-      }
-      return { plan: null };
     }),
 
   addConnection: protectedProcedure
