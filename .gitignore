@@ -21,6 +21,9 @@
 /public/seed/tiktok/*
 !/public/seed/tiktok/.gitkeep
 
+# tesseract.js cache artifact (the OCR script loads @tesseract.js-data/eng)
+*.traineddata
+
 # next.js
 /.next/
 /out/
