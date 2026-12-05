@@ -243,3 +243,50 @@ model Job {
 
   @@index([status, createdAt])
 }
+
+// ---------------------------------------------------------------------------
+// Local business discovery (off-platform businesses that hire UGC creators)
+// ---------------------------------------------------------------------------
+
+// A real local business discovered from public data (OpenStreetMap), NOT a
+// platform user. Recommended to creators in the same city when we find
+// evidence it already works with UGC creators. See src/server/discovery.
+model LocalBusiness {
+  id           String    @id @default(cuid())
+  cityKey      String // e.g. "kingston-on" (see src/server/discovery/cities.ts)
+  nameKey      String // normalized name, dedupes multi-location businesses
+  name         String
+  category     String? // normalized: cafe | food | drinks | fashion | beauty | fitness | lifestyle
+  rawCategory  String? // source tag, e.g. "amenity=cafe"
+  address      String?
+  lat          Float?
+  lng          Float?
+  websiteUrl   String?
+  igHandle     String?
+  tiktokHandle String?
+  igFollowers  Int?
+  source       String    @default("OSM")
+  sourceId     String?
+  ugcStatus    String    @default("UNCHECKED") // UNCHECKED | CONFIRMED | LIKELY | NONE_FOUND | ERROR
+  ugcScore     Float     @default(0)
+  ugcEvidence  String    @default("[]") // JSON UgcEvidence[]
+  ugcCreators  String    @default("[]") // JSON string[] of creator handles
+  ugcNote      String?
+  checkedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([cityKey, nameKey])
+  @@index([cityKey, ugcStatus])
+}
+
+// Response cache for third-party scrapes (ScrapeCreators, Overpass, websites)
+// so repeat runs don't burn credits or hit rate limits. See src/server/cache.ts.
+model ScrapeCache {
+  key       String   @id
+  value     String // JSON
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
