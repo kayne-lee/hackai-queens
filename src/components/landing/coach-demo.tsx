@@ -97,7 +97,7 @@ export function CoachDemo() {
           ))}
         </ul>
         <BrutalButton
-          href="/sign-up?role=creator"
+          href="/sign-up"
           variant="primary"
           className="mt-8"
         >

@@ -98,7 +98,7 @@ function placeLine(category: string | null, address: string | null): string {
 
 export function statusBadge(status: string, platformVideos: number) {
   if (status === "CONFIRMED")
-    return { tone: "rose" as const, label: "Hires creators" };
+    return { tone: "rose" as const, label: "Works with creators" };
   if (status === "LIKELY")
     return { tone: "sky" as const, label: "Creators post here" };
   if (platformVideos > 0)
