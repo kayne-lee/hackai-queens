@@ -529,6 +529,11 @@ brand, written by an agent that researches first. No templates in the UI.
   thumbnail) or the `KnownDeal` post URL and plays in `VideoModal`.
   `connection.suggestions` still returns `video` + `brand` facts (address,
   socials, creator count) for richer views; the card doesn't show them.
+  Layout: the message column stretches to the video tile's height
+  (`sm:items-stretch`, textarea `flex-1` + `field-sizing-content` so it
+  never cuts text on phones); Copy sits left, Rewrite right. The tile shows
+  the person's display name as the title and `@handle` as the subtitle
+  (`personName`, null when it equals the handle), both truncated.
 - **Brand brief** (`src/server/intros/brand-brief.ts`): the agent reads the
   brand's website (title/meta/visible text via `fetchPage` from
   `pitches/contact.ts`), IG bio + captions, TikTok bio and creators'
@@ -545,7 +550,7 @@ brand, written by an agent that researches first. No templates in the UI.
   the background (one per creator, `globalThis` in-flight map); until then
   `connection.suggestions` orders by `quickScore` (mutual, active, paid,
   recency) and sets `rankingPending`, and the lists poll every 3s and show
-  "Ranking your intros…". Cached `intro-rank:v1:<creatorId>:<hash of
+  "Ranking your intros…". Cached `intro-rank:v4:<creatorId>:<hash of
   candidate ids + profile updatedAt>` for 7 days (fallback scores 10 min), so
   new followers/brands or a profile edit re-rank. Max 30 candidates go to the
   model (top by `quickScore`). The card shows `fit.reason` under the brand
@@ -554,7 +559,11 @@ brand, written by an agent that researches first. No templates in the UI.
   also returns `skip`, and a brand whose brief matches `CLOSING_RE`
   ("temporarily closed", "announced it is closing", …) is **always** forced
   below the cutoff: in testing the model scored closing brands 25–29, just
-  over the line. Scores vary a few points run to run, and the 7-day cache keeps
+  over the line. **Off-niche people are hidden too**: the model returns
+  `similar: yes|partly|no` and `no` is a forced skip, as is a reason that
+  argues against the intro (`MISMATCH_RE`: "off your niche", "but
+  literature niche"; the model scored those 30–40). For naveini that leaves
+  2 of 10 (Atomica, Coffee Way Donuts). Scores vary a few points run to run, and the 7-day cache keeps
   them stable. Those
   at or above `RECOMMENDED_AT` (60) get `recommended: true` → a tilted green
   **#recommended** sticker on the card.
@@ -1153,6 +1162,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   by content similarity, brand fit, deal quality and whether the brand is
   open, with a one-line reason per card; cached per candidate set. Skipped
   intros are hidden; top picks get a green #recommended sticker.
+- 2026-12-05 — Ranking hides off-niche intros (`similar: "no"` or a
+  mismatch reason is a forced skip; cache `intro-rank:v4`).
+- 2026-12-05 — Intro cards: name/@handle title + subtitle on the video tile
+  (long handles truncate), message box aligned with the tile, Copy left /
+  Rewrite right.
 
 ## 20. Open TODOs / next steps
 

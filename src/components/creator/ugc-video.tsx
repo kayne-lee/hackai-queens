@@ -10,6 +10,8 @@ export type UgcVideo = {
   url?: string;
   thumbnail?: string | null;
   handle?: string | null;
+  /** Display name, shown as the title with the @handle under it. */
+  name?: string | null;
   caption?: string | null;
   views?: number;
   likes?: number;
@@ -151,7 +153,21 @@ export function UgcVideoTile({
       <div className="flex flex-col gap-1 px-0.5">
         {(video.handle || (size === "md" && badge)) && (
           <div className="flex flex-wrap items-center justify-between gap-1">
-            {video.handle && <span className="text-xs font-black text-ink">@{video.handle.replace(/^@/, "")}</span>}
+            {video.handle && (
+              // Long names/handles truncate instead of running out of the tile.
+              <span className="flex min-w-0 flex-1 flex-col" title={`@${video.handle.replace(/^@/, "")}`}>
+                {video.name ? (
+                  <>
+                    <span className="truncate text-xs font-black text-ink">{video.name}</span>
+                    <span className="truncate text-[11px] font-bold text-cool-sky-300">
+                      @{video.handle.replace(/^@/, "")}
+                    </span>
+                  </>
+                ) : (
+                  <span className="truncate text-xs font-black text-ink">@{video.handle.replace(/^@/, "")}</span>
+                )}
+              </span>
+            )}
             {size === "md" && badge && (
               <Badge tone={badge.tone} className="px-1.5 py-0.5 text-[10px]">
                 {badge.text}
@@ -233,8 +249,12 @@ export function VideoModal({ video, onClose }: { video: UgcVideo | null; onClose
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-black text-ink">
-            {video.handle ? `@${video.handle.replace(/^@/, "")}` : "Creator video"}
+          <span className="min-w-0 truncate text-sm font-black text-ink">
+            {video.name && video.handle
+              ? `${video.name} · @${video.handle.replace(/^@/, "")}`
+              : video.handle
+                ? `@${video.handle.replace(/^@/, "")}`
+                : "Creator video"}
           </span>
           <button
             ref={closeRef}

@@ -78,7 +78,7 @@ export function WarmIntroCard({ item }: { item: Suggestion }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
         {video && (
           <div className="w-28 shrink-0 sm:w-32">
             <UgcVideoTile
@@ -87,6 +87,7 @@ export function WarmIntroCard({ item }: { item: Suggestion }) {
                 url: video.url,
                 thumbnail: video.thumbnail,
                 handle: person,
+                name: item.personName,
                 caption: video.caption,
                 views: video.views,
               }}
@@ -95,7 +96,8 @@ export function WarmIntroCard({ item }: { item: Suggestion }) {
             />
           </div>
         )}
-        <div className="min-w-0 flex-1">
+        {/* Stretches to the video tile's height; the message box fills it. */}
+        <div className="flex min-w-0 flex-1 flex-col">
           <IntroDraft
             personHandle={item.creatorHandle}
             localBusinessId={item.localBusinessId}

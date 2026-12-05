@@ -37,7 +37,7 @@ import { runAgentPrompt } from "~/server/opencode/client";
 const RANK_TIMEOUT_MS = 90_000;
 const RANK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_CANDIDATES = 30;
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 
 /** Below this the ranker is saying "skip it" (closed, closing, no fit): hidden. */
 export const SKIP_BELOW = 25;
@@ -152,6 +152,10 @@ export function quickScore(candidate: IntroCandidate): number {
   return score;
 }
 
+/** A reason that is really a verdict against the intro. */
+const MISMATCH_RE =
+  /\b(off|outside|not) (your|the creator's) (niche|lane|style|content)|\bdifferent (niche|content|audience)|\bbut (a |an |their )?[\w-]+ (niche|content|account)\b|\bno (real )?(fit|overlap)\b/i;
+
 function researchedScore(item: Researched): IntroRank {
   let score = quickScore(item.candidate) + Math.min(item.common.length, 3) * 8;
   const closing = isClosing(item.brief);
@@ -174,6 +178,8 @@ const rankSchema = z.object({
         score: z.number().min(0).max(100),
         reason: z.string().max(120),
         skip: z.boolean().optional(),
+        /** Does the person make content like the creator's? "no" hides it. */
+        similar: z.enum(["yes", "partly", "no"]).optional(),
       }),
     )
     .min(1),
@@ -221,9 +227,11 @@ Rank them best first for THIS creator. Weigh, in order:
 4. The brand must still be operating. Anything closed or closing goes to the bottom with a low score.
 5. Relationship: a mutual is warmer than a follower.
 
-For each intro return a score 0-100, "skip": true if it isn't worth pursuing at all (closed or closing brand, no realistic fit), and a reason: under 10 words, concrete, addressed to the creator, no em dashes, and refer to the person as "they" (never he/she). Examples: "Both post Queen's campus life", "Paid collab last month, close to your style", "Closing soon, skip".
+Only show intros the creator should actually act on. For each intro first decide "similar": "yes" if the person makes the same kind of content as the creator, "partly" if they overlap on something real (same school/city lifestyle, same format), "no" if their content is in a different niche (e.g. a literature or food-review account for a tech/campus-life creator). Any "no" is skipped and hidden, however good the deal is.
 
-Reply with ONLY JSON: {"ranked": [{"id": string, "score": number, "skip": boolean, "reason": string}]} containing every id once.
+Then return a score 0-100, "skip": true if it isn't worth pursuing (similar "no", closed or closing brand, the brand doesn't suit the creator), and a reason: under 10 words, concrete, addressed to the creator, no em dashes, and refer to the person as "they" (never he/she). Examples: "Both post Queen's campus life", "Paid collab last month, close to your style". Never write a reason that argues against the intro ("off your niche", "but literature niche"); if that's your verdict, it's a skip.
+
+Reply with ONLY JSON: {"ranked": [{"id": string, "similar": "yes" | "partly" | "no", "score": number, "skip": boolean, "reason": string}]} containing every id once.
 
 Creator:
 ${describeCreator(creator)}
@@ -243,8 +251,14 @@ async function computeRanking(creator: CreatorContext, candidates: IntroCandidat
     const closing = new Set(items.filter((i) => isClosing(i.brief)).map((i) => i.candidate.id));
     for (const row of parsed.ranked) {
       if (!ranks[row.id]) continue;
-      // A closed/closing brand is always a skip, whatever the model scored it.
-      const skip = row.skip === true || closing.has(row.id);
+      // Closed/closing brands, off-niche people and reasons that argue
+      // against the intro are always skips, whatever the model scored them
+      // (in testing it scored "off your niche" intros 30-40, above the cutoff).
+      const skip =
+        row.skip === true ||
+        row.similar === "no" ||
+        MISMATCH_RE.test(row.reason) ||
+        closing.has(row.id);
       ranks[row.id] = {
         score: skip ? Math.min(row.score, SKIP_BELOW - 15) : row.score,
         reason: row.reason.trim().replace(/\s*[—–]\s*/g, ", "),

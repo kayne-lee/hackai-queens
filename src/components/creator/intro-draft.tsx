@@ -6,6 +6,7 @@ import { useCopy } from "~/components/creator/copy-button";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { textareaClass } from "~/components/ui/field";
 import { MarkSpinner } from "~/components/ui/loaders";
+import { cn } from "~/lib/utils";
 
 export type IntroDraftData = {
   message: string;
@@ -230,7 +231,7 @@ export function IntroDraft({
   }
 
   return (
-    <div ref={root} className="flex flex-col gap-3">
+    <div ref={root} className="flex flex-1 flex-col gap-3">
       <label
         className="sr-only"
         htmlFor={`intro-${handle}-${localBusinessId ?? businessHandle}`}
@@ -239,8 +240,10 @@ export function IntroDraft({
       </label>
       <textarea
         id={`intro-${handle}-${localBusinessId ?? businessHandle}`}
-        className={textareaClass}
-        rows={Math.min(10, Math.max(4, Math.ceil(text.length / 80) + 1))}
+        // Fills the column (so it lines up with the video tile) but never
+        // shrinks below the text, so nothing is cut off on phones.
+        className={cn(textareaClass, "field-sizing-content flex-1 resize-none")}
+        rows={Math.min(10, Math.max(4, Math.ceil(text.length / 60) + 1))}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
@@ -249,7 +252,7 @@ export function IntroDraft({
           Simple draft (our writer is offline). Add a personal touch.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <BrutalButton
           size="sm"
           variant="accent"

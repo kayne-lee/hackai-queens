@@ -304,6 +304,12 @@ export const connectionRouter = createTRPCRouter({
         localBusinessId: local?.id ?? null,
         creatorHandle: deal.creatorHandle,
         mutual: name,
+        /** Their display name (TikTok nickname), when it isn't just the handle. */
+        personName:
+          connection.displayName?.trim() &&
+          normalize(connection.displayName) !== normalize(connection.otherHandle)
+            ? connection.displayName.trim()
+            : null,
         /** How they know the creator: a mutual, or someone who follows them on TikTok. */
         relation: connection.isMutual ? ("MUTUAL" as const) : ("FOLLOWER" as const),
         stage: deal.stage,
