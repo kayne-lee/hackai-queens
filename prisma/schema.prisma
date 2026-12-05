@@ -130,6 +130,8 @@ model Connection {
   platform    String // INSTAGRAM | TIKTOK
   displayName String?
   isMutual    Boolean  @default(false)
+  /// They follow the creator (imported from the creator's TikTok follower list).
+  followsYou  Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)

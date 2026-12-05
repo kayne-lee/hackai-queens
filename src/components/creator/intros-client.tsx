@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { FollowerSync } from "~/components/creator/follower-sync";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
@@ -42,6 +43,8 @@ export function IntrosClient() {
 
   return (
     <div className="flex flex-col gap-8">
+      <FollowerSync />
+
       <Card className="p-6">
         <h2 className="text-ink text-lg font-black">Your mutual connections</h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
@@ -96,21 +99,23 @@ export function IntrosClient() {
           Warm intro opportunities
         </h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
-          Your mutuals have worked with these local businesses. Ask for an intro
-          instead of cold outreach.
+          People in your circle (mutuals and TikTok followers) have worked with
+          these local businesses. Ask for an intro instead of cold outreach.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {suggestions.data?.length ? (
             suggestions.data.map((suggestion) => (
               <Card key={suggestion.id} className="flex flex-col p-5">
                 <p className="text-cool-sky-200 text-sm">
-                  Your mutual{" "}
+                  {suggestion.relation === "MUTUAL"
+                    ? "Your mutual"
+                    : "Your follower"}{" "}
                   <span className="text-ink font-bold">
                     {suggestion.mutual}
                   </span>{" "}
                   worked with{" "}
                   <span className="text-ink font-bold">
-                    {suggestion.businessHandle}
+                    {suggestion.businessName ?? suggestion.businessHandle}
                   </span>
                   .
                 </p>
@@ -148,7 +153,8 @@ export function IntrosClient() {
             ))
           ) : (
             <p className="text-cool-sky-300 text-sm">
-              Add a mutual who has worked with a local brand to see suggestions.
+              Import your TikTok followers or add a mutual who has worked with a
+              local brand to see suggestions.
             </p>
           )}
         </div>

@@ -436,13 +436,45 @@ every food spot.
   on every seed, and a cascade would wipe pitches. `businessName` is
   snapshotted for the same reason.
 
+## 9d. Warm intros from TikTok followers (`src/server/connections`)
+
+- **TikTok following lists are not readable.** ScrapeCreators'
+  `/v1/tiktok/user/following` returns an empty list for every account (tested
+  2026-12-05 on @naveini, @charlidamelio, @mrbeast) and still charges 1 credit.
+  TikTok's official APIs don't expose the graph either. **Followers work**:
+  `/v1/tiktok/user/followers` (`tiktokFollowers()` in `scrapecreators.ts`),
+  50 per page via the `min_time` cursor, 1 credit per page, roughly 6s per
+  page (7.8k followers took about 15 minutes). Pages are cached 3 days per cursor.
+- `syncTikTokFollowers(creatorId)` stores **every** follower as a `Connection`
+  (`platform: TIKTOK`, `followsYou: true`, `isMutual: false`) so brands
+  discovered later match without a re-fetch. Bulk createMany/updateMany
+  (SQLite has no `skipDuplicates`). Unfollows are not removed yet.
+- Matching = followers ∩ `KnownDeal.creatorHandle` (filled from local-business
+  UGC evidence). `connection.suggestions` includes `isMutual OR followsYou` and
+  returns `relation: MUTUAL | FOLLOWER`; `connection.list` hides follower-only
+  rows (can be thousands); `connection.followerStatus` summarises them.
+- Triggered by the creator (button in `FollowerSync`, `/creator/intros` + the
+  dashboard intros tab) → `SYNC_TIKTOK_FOLLOWERS` job (`{ creatorId }`), or
+  `pnpm sync:followers <username> [--pages N]`. Not auto-run on onboarding
+  because it costs about followers/50 credits. Default cap 200 pages (10k followers).
+  It blocks the single job poller while running.
+- The full follower sync can take more than 10 minutes for a large account. Its
+  progress shows in the UI (follower count every 500).
+- **Committed snapshot**: `pnpm sync:followers <username>` also writes
+  `prisma/data/tiktok-followers.<tiktok-handle>.json` (handle + nickname,
+  one per line). The seed loads every such file onto the creator with that
+  TikTok handle (`importFollowerSnapshots`, no network, <1s), so **commit the
+  snapshot** after a re-sync. `--export` rewrites it from the DB, `--import`
+  loads all snapshots. @naveini's (7,673 followers, 8 brand-creator matches →
+  10 intros) is committed.
+
 ## 10. Job worker quirks
 
 - DB-backed `Job` table + an **in-process poller** started by
   `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
-  DISCOVER_LOCAL_BUSINESSES`. Nothing enqueues the four scrape types right
-  now (the business flow did); the handlers stay for reuse.
+  DISCOVER_LOCAL_BUSINESSES|SYNC_TIKTOK_FOLLOWERS`. Nothing enqueues the four
+  scrape types right now (the business flow did); the handlers stay for reuse.
   `DISCOVER_LOCAL_BUSINESSES` (`{ cityKey, limit?, force? }`) can run for
   minutes and blocks the single poller meanwhile.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
@@ -479,7 +511,8 @@ Key mutations:
   `CreatorProfile.handleIg` stays in the schema for backward-compat but creators
   no longer set it.
 - portfolio: `list`, `getById`, `getBySlug`, `create`, `update`, `remove`.
-- connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
+- connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros),
+  `syncTikTokFollowers` / `followerStatus` (see §9d).
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
 - pitch (§9c): `list`, `statuses`, `forBusiness`, `findContact`, `create`,
@@ -681,6 +714,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm typecheck` | the gate |
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
 | `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import --phones --thumbs`) |
+| `pnpm sync:followers <username>` | import a creator's TikTok followers, report warm-intro matches, write the seed snapshot (`--pages N`, `--export`, `--import`) |
 | `pnpm db:reset` | migrate reset + seed |
 | `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
 | `bun prisma/sample-pitches.ts` | (re)create `ygk`'s demo pitches without re-seeding |
@@ -957,6 +991,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `jwt` callback signs out sessions whose user no longer exists, and seeded
   users get stable ids, fixing `pitch.forBusiness` "Creator profile not
   found" after a re-seed.
+- 2026-12-05 — Warm intros from **TikTok followers** (§9d): following lists
+  aren't readable, so we import followers via ScrapeCreators and match them
+  against `KnownDeal` creators. `Connection.followsYou` (migration
+  `connection_follows_you`), `SYNC_TIKTOK_FOLLOWERS` job, `FollowerSync` card,
+  `pnpm sync:followers`. Followers are snapshotted to
+  `prisma/data/tiktok-followers.<handle>.json` and loaded by the seed.
 
 ## 20. Open TODOs / next steps
 

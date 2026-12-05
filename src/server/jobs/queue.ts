@@ -6,7 +6,8 @@ export type JobType =
   | "SCRAPE_TIKTOK"
   | "SCRAPE_WEBSITE"
   | "PARSE_FILE"
-  | "DISCOVER_LOCAL_BUSINESSES";
+  | "DISCOVER_LOCAL_BUSINESSES"
+  | "SYNC_TIKTOK_FOLLOWERS";
 
 export const JOB_TYPES: JobType[] = [
   "SCRAPE_INSTAGRAM",
@@ -14,6 +15,7 @@ export const JOB_TYPES: JobType[] = [
   "SCRAPE_WEBSITE",
   "PARSE_FILE",
   "DISCOVER_LOCAL_BUSINESSES",
+  "SYNC_TIKTOK_FOLLOWERS",
 ];
 
 export function isJobType(value: string): value is JobType {

@@ -1,6 +1,7 @@
 import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
+import { importFollowerSnapshots } from "../src/server/connections/tiktok-followers";
 import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
 import { seedSamplePitches } from "./sample-pitches";
 import { seedSamplePortfolio } from "./sample-portfolio";
@@ -417,6 +418,13 @@ async function main() {
   // Needs the Kingston businesses above (pitches reference them by id).
   console.log("Seeding sample pitches for ygk…");
   console.log(`  ${await seedSamplePitches(db)} pitches`);
+
+  // TikTok followers (warm intros) from prisma/data/tiktok-followers.<handle>.json,
+  // written by `pnpm sync:followers`. No network, no credits.
+  console.log("Loading TikTok follower snapshots…");
+  for (const { handle, count } of await importFollowerSnapshots()) {
+    console.log(`  @${handle}: ${count} followers`);
+  }
 
   console.log("\nSeed complete.");
   console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);

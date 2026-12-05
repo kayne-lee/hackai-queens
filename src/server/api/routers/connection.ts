@@ -1,7 +1,10 @@
 import { z } from "zod";
 
-import { parseStringArray } from "~/lib/json";
+import { parseJobProgress, parseJson, parseStringArray } from "~/lib/json";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { followerDealHandles } from "~/server/connections/tiktok-followers";
+import { scrapeCreatorsKey } from "~/server/discovery/scrapecreators";
+import { enqueueJob } from "~/server/jobs/queue";
 
 type Db = typeof import("~/server/db").db;
 
@@ -11,6 +14,8 @@ async function requireCreator(db: Db, userId: string) {
   return creator;
 }
 
+const zSyncResult = z.object({ total: z.number().optional() }).passthrough();
+
 function normalize(handle: string): string {
   return handle.replace(/^@/, "").trim().toLowerCase();
 }
@@ -18,8 +23,10 @@ function normalize(handle: string): string {
 export const connectionRouter = createTRPCRouter({
   list: protectedProcedure.query(async ({ ctx }) => {
     const creator = await requireCreator(ctx.db, ctx.session.user.id);
+    // Follower-only rows (imported from TikTok, often thousands) are summarised
+    // by `followerStatus` instead of listed.
     const connections = await ctx.db.connection.findMany({
-      where: { creatorId: creator.id },
+      where: { creatorId: creator.id, OR: [{ isMutual: true }, { followsYou: false }] },
       orderBy: { createdAt: "desc" },
     });
     return connections;
@@ -107,17 +114,71 @@ export const connectionRouter = createTRPCRouter({
       return { imported };
     }),
 
-  /** Warm-intro suggestions: mutuals who have worked with a known business. */
+  /** Import the creator's TikTok followers in the background (1 credit / 50). */
+  syncTikTokFollowers: protectedProcedure.mutation(async ({ ctx }) => {
+    const creator = await requireCreator(ctx.db, ctx.session.user.id);
+    if (!creator.handleTiktok) throw new Error("Add your TikTok handle first");
+    if (!scrapeCreatorsKey()) throw new Error("TikTok follower import isn't configured");
+    const pending = await ctx.db.job.findFirst({
+      where: {
+        type: "SYNC_TIKTOK_FOLLOWERS",
+        status: { in: ["PENDING", "RUNNING"] },
+        payload: { contains: creator.id },
+      },
+    });
+    if (pending) return { jobId: pending.id, alreadyQueued: true };
+    const job = await enqueueJob("SYNC_TIKTOK_FOLLOWERS", { creatorId: creator.id });
+    return { jobId: job.id, alreadyQueued: false };
+  }),
+
+  /** Follower import summary + latest sync job (status, live progress). */
+  followerStatus: protectedProcedure.query(async ({ ctx }) => {
+    const creator = await requireCreator(ctx.db, ctx.session.user.id);
+    const [followers, job, matched] = await Promise.all([
+      ctx.db.connection.count({ where: { creatorId: creator.id, followsYou: true } }),
+      ctx.db.job.findFirst({
+        where: { type: "SYNC_TIKTOK_FOLLOWERS", payload: { contains: creator.id } },
+        orderBy: { createdAt: "desc" },
+      }),
+      followerDealHandles(creator.id),
+    ]);
+    const result = parseJson(job?.result, zSyncResult, null);
+    return {
+      handle: creator.handleTiktok,
+      available: Boolean(scrapeCreatorsKey()),
+      followers,
+      total: result?.total ?? null,
+      matched: matched.length,
+      job: job
+        ? {
+            id: job.id,
+            status: job.status,
+            error: job.error,
+            finishedAt: job.finishedAt,
+            steps: parseJobProgress(job.progress).steps,
+          }
+        : null,
+    };
+  }),
+
+  /**
+   * Warm-intro suggestions: mutuals and TikTok followers who have worked with
+   * a known business.
+   */
   suggestions: protectedProcedure.query(async ({ ctx }) => {
     const creator = await requireCreator(ctx.db, ctx.session.user.id);
     const connections = await ctx.db.connection.findMany({
-      where: { creatorId: creator.id, isMutual: true },
+      where: { creatorId: creator.id, OR: [{ isMutual: true }, { followsYou: true }] },
     });
     if (!connections.length) return [];
 
-    const byHandle = new Map(
-      connections.map((connection) => [normalize(connection.otherHandle), connection]),
-    );
+    // Prefer the mutual row when someone is both a mutual and a follower.
+    const byHandle = new Map<string, (typeof connections)[number]>();
+    for (const connection of connections) {
+      const key = normalize(connection.otherHandle);
+      const prev = byHandle.get(key);
+      if (!prev || (connection.isMutual && !prev.isMutual)) byHandle.set(key, connection);
+    }
 
     const deals = await ctx.db.knownDeal.findMany({ orderBy: { seenAt: "desc" } });
 
@@ -149,7 +210,8 @@ export const connectionRouter = createTRPCRouter({
         nicheList.length > 1
           ? `${nicheList.slice(0, -1).join(", ")} and ${nicheList.at(-1)}`
           : (nicheList[0] ?? "UGC");
-      const message = `Hey ${connection.displayName ?? connection.otherHandle}! I saw you've made content for ${brand}. I make ${niche} content and would love to work with them. Would you be open to introducing me? Happy to share my portfolio.`;
+      const name = connection.displayName ?? connection.otherHandle;
+      const message = `Hey ${name}! I saw you've made content for ${brand}. I make ${niche} content and would love to work with them. Would you be open to introducing me? Happy to share my portfolio.`;
 
       suggestions.push({
         id: `${deal.id}`,
@@ -157,7 +219,9 @@ export const connectionRouter = createTRPCRouter({
         businessName: local?.name ?? null,
         localBusinessId: local?.id ?? null,
         creatorHandle: deal.creatorHandle,
-        mutual: connection.displayName ?? connection.otherHandle,
+        mutual: name,
+        /** How they know the creator: a mutual, or someone who follows them on TikTok. */
+        relation: connection.isMutual ? ("MUTUAL" as const) : ("FOLLOWER" as const),
         stage: deal.stage,
         postUrl: deal.postUrl,
         message,
