@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
@@ -5,6 +6,9 @@ import { GlassCard } from "~/components/ui/glass-card";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+
+
+export const metadata: Metadata = { title: "Creator dashboard" };
 
 export default async function CreatorDashboard() {
   const session = await auth();

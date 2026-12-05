@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CreatorOnboardingForm } from "~/components/creator/creator-onboarding-form";
@@ -5,6 +6,9 @@ import { BrutalButton } from "~/components/ui/brutal-button";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+
+
+export const metadata: Metadata = { title: "Creator onboarding" };
 
 export default async function CreatorOnboardingPage() {
   const session = await auth();

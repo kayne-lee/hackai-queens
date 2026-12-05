@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { BusinessOnboardingForm } from "~/components/business/business-onboarding-form";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
+
+
+export const metadata: Metadata = { title: "Brand onboarding" };
 
 export default async function BusinessOnboardingPage() {
   const session = await auth();
