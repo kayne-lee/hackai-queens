@@ -284,8 +284,35 @@ const store = globalThis as {
   __introRankCache?: Map<string, { value: IntroRanking; expiresAt: number }>;
 };
 const inflight = (store.__introRankInflight ??= new Map());
-/** In-memory ranking cache (HMR-safe). Lost on restart, which is fine: it re-ranks once. */
+/**
+ * Rankings are cached in memory (HMR-safe, fast path) and in `ScrapeCache`
+ * under the same key, so a server restart reads them back instead of
+ * re-ranking.
+ */
 const rankCache = (store.__introRankCache ??= new Map());
+
+async function readStoredRanking(key: string): Promise<{ value: IntroRanking; expiresAt: number } | null> {
+  try {
+    const row = await db.scrapeCache.findUnique({ where: { key } });
+    if (!row || row.expiresAt.getTime() <= Date.now()) return null;
+    return { value: JSON.parse(row.value) as IntroRanking, expiresAt: row.expiresAt.getTime() };
+  } catch {
+    return null; // corrupt row or DB hiccup: re-rank
+  }
+}
+
+async function storeRanking(creatorId: string, key: string, value: IntroRanking, expiresAt: number) {
+  try {
+    // Drop this creator's older rankings, then save the new one.
+    await db.scrapeCache.deleteMany({
+      where: { key: { startsWith: `intro-rank:${CACHE_VERSION}:${creatorId}:` }, NOT: { key } },
+    });
+    const data = { value: JSON.stringify(value), expiresAt: new Date(expiresAt) };
+    await db.scrapeCache.upsert({ where: { key }, update: { ...data, createdAt: new Date() }, create: { key, ...data } });
+  } catch {
+    // best-effort: the in-memory copy still serves this process
+  }
+}
 
 /**
  * The cached ranking for this creator's current intros, or `pending` while
@@ -303,6 +330,11 @@ export async function ensureRanking(creatorId: string, candidates: IntroCandidat
   const hit = rankCache.get(key);
   if (hit && hit.expiresAt > Date.now()) return hit.value;
   if (hit) rankCache.delete(key);
+  const stored = await readStoredRanking(key);
+  if (stored) {
+    rankCache.set(key, stored);
+    return stored.value;
+  }
 
   if (!inflight.has(creatorId)) {
     const run = (async () => {
@@ -313,7 +345,9 @@ export async function ensureRanking(creatorId: string, candidates: IntroCandidat
       const ttl = result.status === "ready" ? RANK_TTL_MS : 10 * 60 * 1000;
       // Drop this creator's older rankings so the map can't grow unbounded.
       for (const old of rankCache.keys()) if (old.startsWith(`intro-rank:${CACHE_VERSION}:${creatorId}:`)) rankCache.delete(old);
-      rankCache.set(key, { value: result, expiresAt: Date.now() + ttl });
+      const expiresAt = Date.now() + ttl;
+      rankCache.set(key, { value: result, expiresAt });
+      await storeRanking(creatorId, key, result, expiresAt);
     })()
       .catch((error: unknown) => {
         console.warn("[intro-rank] failed:", error instanceof Error ? error.message : error);

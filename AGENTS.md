@@ -591,8 +591,9 @@ brand, written by an agent that researches first. No templates in the UI.
   the background (one per creator, `globalThis` in-flight map); until then
   `connection.suggestions` orders by `quickScore` (mutual, active, paid,
   recency) and sets `rankingPending`, and the lists poll every 3s and show
-  "Ranking your intros…". Cached **in memory, not the DB** (`globalThis.__introRankCache`, HMR-safe;
-  a server restart re-ranks once), key `intro-rank:v4:<creatorId>:<hash of
+  "Ranking your intros…". Cached **in memory and in `ScrapeCache`**
+  (`globalThis.__introRankCache` is the fast path; the DB row survives
+  restarts and a creator's older rows are deleted on write), key `intro-rank:v4:<creatorId>:<hash of
   candidate ids + profile name/bio/niche/city/brandPlan>`, 7 days (fallback
   scores 10 min). New followers/brands or editing those fields re-rank; stat
   refreshes and other profile writes don't (keying on `updatedAt` re-ranked
@@ -1358,6 +1359,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   Reduced motion turns all three off. Header profile chip is the same 36px
   height as Dashboard/Sign Out; the local brands tab loads with the same two
   stacked skeleton cards as the dashboard (`WarmIntrosFeedSkeleton label`).
+- 2026-12-05 — Intro rankings are stored in `ScrapeCache` as well as memory
+  (same key, 7 days), so a server restart no longer re-ranks. Verified:
+  first load ranked for about 24s, after a restart it loaded in about 3s.
 
 ## 20. Open TODOs / next steps
 
