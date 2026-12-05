@@ -140,3 +140,136 @@
   flex-direction: column;
   min-height: 0;
 }
+
+/* ── Brand hero intro ────────────────────────────────────────────────────────
+   A faster (~1.7s) take on public/brand/intro.html, used by
+   src/components/brand-hero.tsx and the landing-page blobs. Every element's
+   resting style is its final frame (`animation-fill-mode: both`), so reduced
+   motion just turns the animations off. */
+:root {
+  --cc-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Background blobs pop in, then float gently. */
+.cc-blob {
+  animation: cc-blob-pop 450ms var(--cc-out) both;
+}
+.cc-blob > * {
+  animation: cc-float 5s ease-in-out 600ms infinite alternate both;
+}
+@keyframes cc-blob-pop {
+  from { transform: scale(0) rotate(-120deg); opacity: 0; }
+  70% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cc-float {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(8px); }
+}
+
+/* The two arcs fly in from opposite corners and land. */
+.cc-arc-a { animation: cc-arc-a 460ms var(--cc-out) 80ms both; }
+.cc-arc-b { animation: cc-arc-b 460ms var(--cc-out) 170ms both; }
+@keyframes cc-arc-a {
+  from { transform: translate(-260px, -200px) rotate(-75deg) scale(0.55); opacity: 0; }
+  25% { opacity: 1; }
+  72% { transform: translate(5px, 4px) rotate(5deg) scale(1.04); }
+  to { transform: none; opacity: 1; }
+}
+@keyframes cc-arc-b {
+  from { transform: translate(260px, 200px) rotate(75deg) scale(0.55); opacity: 0; }
+  25% { opacity: 1; }
+  72% { transform: translate(-5px, -4px) rotate(-5deg) scale(1.04); }
+  to { transform: none; opacity: 1; }
+}
+
+/* Hard ink shadows stamp out, then get pressed with the mark. */
+.cc-arc-shadow {
+  transform: translate(5px, 5px);
+  animation: cc-stamp 640ms var(--cc-out) 520ms both;
+}
+@keyframes cc-stamp {
+  from { transform: translate(0, 0); }
+  18% { transform: translate(7px, 7px); }
+  32%, 40% { transform: translate(5px, 5px); }
+  52% { transform: translate(0, 0); }
+  76% { transform: translate(6px, 6px); }
+  to { transform: translate(5px, 5px); }
+}
+
+/* The mark gets pressed like a BrutalButton and pops back. */
+.cc-mark { animation: cc-press 380ms ease-out 770ms both; }
+@keyframes cc-press {
+  from { transform: none; }
+  25% { transform: translate(5px, 5px); }
+  60% { transform: translate(-2px, -2px) scale(1.04); }
+  to { transform: none; }
+}
+
+/* Gold burst rays around the mark on the press. */
+.cc-ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 6px;
+  margin: -3px 0 0 -10px;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-royal-gold-500);
+  opacity: 0;
+  animation: cc-ray 380ms var(--cc-out) 800ms both;
+}
+@keyframes cc-ray {
+  from { transform: rotate(var(--a)) translateX(46px) scaleX(0.2); opacity: 0; }
+  35% { transform: rotate(var(--a)) translateX(64px) scaleX(1); opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(84px) scaleX(0.4); opacity: 0; }
+}
+
+/* Wordmark letters drop in one by one (delay set inline). */
+.cc-letter { animation: cc-drop 420ms var(--cc-out) both; }
+@keyframes cc-drop {
+  from { transform: translateY(-80px) rotate(var(--tilt, 0deg)); opacity: 0; }
+  30% { opacity: 1; }
+  70% { transform: translateY(6px) rotate(0deg); }
+  to { transform: none; opacity: 1; }
+}
+
+/* Badge drops from above; copy rises from below (delays set inline). */
+.cc-pop-down { animation: cc-pop-down 400ms var(--cc-out) both; }
+@keyframes cc-pop-down {
+  from { transform: translateY(-24px) scale(0.85); opacity: 0; }
+  70% { transform: translateY(4px) scale(1.02); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.cc-rise { animation: cc-rise 380ms var(--cc-out) both; }
+@keyframes cc-rise {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Gold highlight sweeps in under "brand deals." */
+.cc-highlight::before {
+  content: "";
+  position: absolute;
+  inset: 0.12em 0 0;
+  z-index: -1;
+  background: var(--color-royal-gold-500);
+  transform-origin: left;
+  animation: cc-sweep 340ms cubic-bezier(0.33, 1, 0.68, 1) 1360ms both;
+}
+@keyframes cc-sweep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-hero *,
+  .cc-hero *::before,
+  .cc-blob,
+  .cc-blob > *,
+  .cc-rise,
+  .cc-pop-down {
+    animation: none !important;
+  }
+}

@@ -1,5 +1,4 @@
-import { BRAND, BrandMark } from "~/components/brand";
-import { Badge } from "~/components/ui/badge";
+import { BrandHero } from "~/components/brand-hero";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
 
@@ -26,50 +25,48 @@ const capabilities = [
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+    <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-16 sm:py-24">
       <section className="relative isolate">
         {/* Crisp brutalist accents — also give the glass something to refract. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal md:block"
-        />
+          className="cc-blob pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 md:block"
+          style={{ animationDelay: "0ms" }}
+        >
+          <div className="h-full w-full rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal" />
+        </div>
         <div
           aria-hidden
-          className="pointer-events-none absolute right-0 top-32 hidden h-14 w-14 -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal md:block"
-        />
+          className="cc-blob pointer-events-none absolute right-0 top-32 hidden h-14 w-14 md:block"
+          style={{ animationDelay: "70ms" }}
+        >
+          <div className="h-full w-full -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal" />
+        </div>
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm md:block"
-        />
+          className="cc-blob pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 md:block"
+          style={{ animationDelay: "140ms" }}
+        >
+          <div className="h-full w-full rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm" />
+        </div>
+
+        <BrandHero />
 
         <div className="relative mx-auto max-w-3xl text-center">
-          <Badge tone="gold">
-            <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
-            {BRAND.promise}
-          </Badge>
-
-          <h1 className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
-            <BrandMark className="h-20 w-20 sm:h-28 sm:w-28" />
-            <span className="text-5xl font-black leading-none tracking-[-0.035em] text-ink sm:text-7xl">
-              {BRAND.name}
-            </span>
-          </h1>
-
-          <p className="mt-6 text-2xl font-bold tracking-tight text-ink sm:text-4xl">
-            Turn your circle into{" "}
-            <span className="bg-royal-gold-500 px-2 text-ink [box-decoration-break:clone]">
-              brand deals.
-            </span>
-          </p>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200">
+          <p
+            className="cc-rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200"
+            style={{ animationDelay: "1200ms" }}
+          >
             Your mutuals already know the brands you want to work with.
             Creator Circle turns those connections into warm intros, finds
             local businesses that already hire UGC creators, and builds a
             targeted portfolio for every pitch.
           </p>
 
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div
+            className="cc-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+            style={{ animationDelay: "1300ms" }}
+          >
             <BrutalButton
               href="/sign-up"
               size="lg"
@@ -87,25 +84,6 @@ export default function Home() {
               I&apos;m a business
             </BrutalButton>
           </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="intro-heading" className="mt-20">
-        <h2 id="intro-heading" className="sr-only">
-          Meet {BRAND.name}
-        </h2>
-        <div className="mx-auto max-w-4xl overflow-hidden rounded-chunky border-2 border-ink bg-bright-snow shadow-brutal-lg">
-          <video
-            src="/brand/intro.mp4"
-            className="block aspect-video w-full"
-            autoPlay
-            muted
-            loop
-            playsInline
-            controls
-            preload="metadata"
-            aria-label={`${BRAND.name} intro: ${BRAND.tagline}`}
-          />
         </div>
       </section>
 

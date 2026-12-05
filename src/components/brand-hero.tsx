@@ -1,0 +1,115 @@
+import type { CSSProperties } from "react";
+
+import { BRAND } from "~/components/brand";
+import { Badge } from "~/components/ui/badge";
+
+/**
+ * Animated landing hero: a faster (~1.7s) take on `public/brand/intro.html`.
+ * Pure CSS (keyframes in globals.css under "Brand hero intro"), so it stays a
+ * server component and re-plays whenever the hero mounts. Every animated
+ * element's resting style is its final frame, so `prefers-reduced-motion`
+ * simply switches the animations off.
+ */
+
+// Arc paths from public/brand/mark.svg (viewBox 0 0 136 136).
+const ARC_A =
+  "M0.5 80.5H26A58 58 0 0 0 84 22.5V4.5H56V22.5A30 30 0 0 1 26 52.5H0.5Z";
+const ARC_B =
+  "M135.5 55.5H109A58 58 0 0 0 51 113.5V131.5H79V113.5A30 30 0 0 1 109 83.5H135.5Z";
+
+const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
+
+function Arc({ d, fill, id }: { d: string; fill: string; id: "a" | "b" }) {
+  return (
+    <svg
+      viewBox="-3 -3 145 145"
+      className={`cc-arc cc-arc-${id} absolute inset-0 h-full w-full overflow-visible`}
+    >
+      <path
+        d={d}
+        className="cc-arc-shadow"
+        fill="#082338"
+        stroke="#082338"
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d={d}
+        fill={fill}
+        stroke="#082338"
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function BrandHero() {
+  const letters = [...BRAND.name];
+
+  return (
+    <div className="cc-hero relative mx-auto max-w-3xl text-center">
+      <div className="cc-pop-down inline-block" style={delay(950)}>
+        <Badge tone="gold">
+          <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
+          {BRAND.promise}
+        </Badge>
+      </div>
+
+      <h1 className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+        <span className="sr-only">{BRAND.name}</span>
+
+        <span
+          aria-hidden
+          className="cc-mark relative block h-20 w-20 shrink-0 sm:h-28 sm:w-28"
+        >
+          <span className="pointer-events-none absolute inset-0">
+            {Array.from({ length: 8 }, (_, i) => (
+              <span
+                key={i}
+                className="cc-ray"
+                style={{ "--a": `${i * 45}deg` } as CSSProperties}
+              />
+            ))}
+          </span>
+          <Arc d={ARC_A} fill="#5AA9E6" id="a" />
+          <Arc d={ARC_B} fill="#FF6392" id="b" />
+        </span>
+
+        <span
+          aria-hidden
+          className="flex text-5xl font-black leading-none tracking-[-0.035em] text-ink sm:text-7xl"
+        >
+          {letters.map((char, i) =>
+            char === " " ? (
+              <span key={i} className="w-[0.26em]" />
+            ) : (
+              <span
+                key={i}
+                className="cc-letter inline-block"
+                style={
+                  {
+                    ...delay(780 + i * 26),
+                    "--tilt": `${((i * 37) % 30) - 15}deg`,
+                  } as CSSProperties
+                }
+              >
+                {char}
+              </span>
+            ),
+          )}
+        </span>
+      </h1>
+
+      <p
+        className="cc-rise mt-6 text-2xl font-bold tracking-tight text-ink sm:text-4xl"
+        style={delay(1100)}
+      >
+        Turn your circle into{" "}
+        <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">
+          brand deals.
+        </span>
+      </p>
+    </div>
+  );
+}

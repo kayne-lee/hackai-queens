@@ -310,6 +310,12 @@ Key mutations:
   `/brand/favicon.svg` + `/favicon.ico`; apple icon `/brand/apple-icon.png`
   (PNG/ICO rendered from the SVGs with macOS `qlmanage` + `sips`). The brand
   wordmark font is Geist 900, which matches the app font.
+- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.7s
+  pure-CSS take on `intro.html` (keyframes under "Brand hero intro" in
+  globals.css, `cc-*` classes; per-element delays inline). Resting styles are
+  the final frame, so reduced motion just disables animations. Tailwind v4
+  `rotate-*` uses the `rotate` property, so it composes with keyframe
+  `transform`s; the blob's rotation lives on the inner div anyway.
 - **Onboarding is a shared 5-step wizard.** `src/components/onboarding/wizard.tsx`
   exports `Wizard` (controlled `current` + `steps` array, numbered indicator,
   progress bar, Back/Next, per-step `isValid`/`onNext`), plus `WizardNotice`,
@@ -478,6 +484,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   lockup + tagline + intro video, "Made with Creator Circle" footer on public
   portfolios, SVG favicon/apple icon/OG metadata, renamed remaining
   "UGC Connections" strings.
+- 2026-12-05 — Replaced the landing intro video with an animated CSS hero
+  (`BrandHero`): arcs fly in + stamp, mark press + burst, letters drop,
+  highlight sweep, ~1.7s, reduced-motion safe.
 
 ## 20. Open TODOs / next steps
 
