@@ -6,17 +6,13 @@ import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
-import { SkeletonList, ThinkingBlocks } from "~/components/ui/loaders";
+import { SkeletonList } from "~/components/ui/loaders";
 
 export function PortfolioList() {
   const utils = api.useUtils();
   const portfolios = api.portfolio.list.useQuery();
-  const businesses = api.portfolio.listBusinesses.useQuery();
 
   const create = api.portfolio.create.useMutation({
-    onSuccess: () => void utils.portfolio.list.invalidate(),
-  });
-  const generate = api.portfolio.generateForBusiness.useMutation({
     onSuccess: () => void utils.portfolio.list.invalidate(),
   });
   const remove = api.portfolio.remove.useMutation({
@@ -24,7 +20,6 @@ export function PortfolioList() {
   });
 
   const [title, setTitle] = useState("");
-  const [businessId, setBusinessId] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
 
   async function copy(slug: string) {
@@ -42,7 +37,7 @@ export function PortfolioList() {
     <div className="flex flex-col gap-8">
       <Card className="p-6">
         <h2 className="text-ink text-lg font-black">Create a portfolio</h2>
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
+        <div className="mt-4 max-w-md">
           <form
             className="flex flex-col gap-2"
             onSubmit={(e) => {
@@ -67,50 +62,7 @@ export function PortfolioList() {
               Create
             </BrutalButton>
           </form>
-
-          <form
-            className="flex flex-col gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!businessId) return;
-              generate.mutate({ businessId });
-            }}
-          >
-            <p className="text-ink text-sm font-bold">
-              Targeted for a business
-            </p>
-            <select
-              className={fieldClass}
-              value={businessId}
-              onChange={(e) => setBusinessId(e.target.value)}
-            >
-              <option value="">Pick a business…</option>
-              {businesses.data?.map((business) => (
-                <option key={business.id} value={business.id}>
-                  {business.name}
-                  {business.city ? ` — ${business.city}` : ""}
-                </option>
-              ))}
-            </select>
-            <BrutalButton
-              busy={generate.isPending}
-              type="submit"
-              variant="ghost"
-              size="sm"
-              disabled={!businessId || generate.isPending}
-              className="mt-1 w-fit"
-            >
-              {generate.isPending ? "Tailoring" : "Generate targeted"}
-            </BrutalButton>
-          </form>
         </div>
-        {generate.isPending ? (
-          <ThinkingBlocks
-            className="mt-6"
-            label="Tailoring a portfolio"
-            caption="Picking the videos this brand will care about most…"
-          />
-        ) : null}
       </Card>
 
       <section>
