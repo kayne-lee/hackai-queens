@@ -900,7 +900,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm sync:followers <username>` | import a creator's TikTok followers, report warm-intro matches, write the seed snapshot (`--pages N`, `--export`, `--import`) |
 | `pnpm db:reset` | migrate reset + seed |
 | `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
-| `pnpm ocr:captions` | backfill empty snapshot captions by OCR-ing cover frames (tesseract.js; `--dry-run`, `--frames N`) |
+| `pnpm ocr:captions` | backfill empty snapshot captions by having a vision model read the cover frames (`--dry-run`, `--frames N`, `--model`, `--only`) |
 | `bun prisma/sample-pitches.ts` | no-op on the current seed (targets the removed `ygk`); kept for re-adding demo pitches |
 | `bun scripts/compact-cache.ts` | shrink `prisma/db.sqlite` before committing it (stop `pnpm dev` first) |
 | `bun prisma/sample-portfolio.ts` | no-op on the current seed (targets the removed `demo`); the `/p/demo-sample` link hides |
@@ -1318,11 +1318,14 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   gitignored; the covers are committed as `prisma/data/seed-tiktok.zip`, which
   `pnpm db:seed` extracts (`ensureSeedCovers`, idempotent, system `unzip`) and
   `saveCreatorSnapshot` / `scripts/creator-snapshot.ts` re-zip on refresh
-  (system `zip`). Added `scripts/ocr-captions.ts` (`pnpm ocr:captions`,
-  tesseract.js) to backfill empty snapshot captions by OCR-ing cover frames;
-  the stray `eng.traineddata` cache is gitignored (the script loads
-  `@tesseract.js-data/eng`). Merged `origin/main` (de-template UI + curated
-  intro ranking) into the local pitch-portfolio work: kept the onboarding
+  (system `zip`). Added `scripts/ocr-captions.ts` (`pnpm ocr:captions`) to
+  backfill empty snapshot captions: it extracts the dynamic-cover frames with
+  ImageMagick and has a vision model (`minimax-m4` by default) transcribe them
+  through the OpenCode Go endpoint the app already uses (`EXTRACTOR_BASE_URL` +
+  `EXTRACTOR_API_KEY`, with the host session id as `x-opencode-session`). Plain
+  OCR was not good enough on the ~248x330 covers. Runs under Bun. Merged
+  `origin/main` (de-template UI + curated intro ranking) into the local
+  pitch-portfolio work: kept the onboarding
   wizard, pitch portfolios and brand-plan matching, adopted the shared
   `SectionHeading` (no `eyebrow`)/`field`/`Badge` primitives, and regenerated
   `db.sqlite`.

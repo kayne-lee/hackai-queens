@@ -1,46 +1,42 @@
 /**
- * Backfill empty TikTok captions in a committed creator snapshot by OCR-ing
- * the cached cover images (TikTok "dynamic covers", i.e. animated WebP).
+ * Backfill empty TikTok captions in a committed creator snapshot by having a
+ * vision model transcribe the cached cover frames (TikTok "dynamic covers",
+ * i.e. animated WebP) — far more accurate than OCR on those tiny ~248x330
+ * images.
  *
  *   pnpm ocr:captions                  # write captions into the snapshot
  *   pnpm ocr:captions --dry-run        # preview only (no writes)
- *   pnpm ocr:captions --frames 6       # OCR more frames per animated cover
+ *   pnpm ocr:captions --frames 5       # send more frames per video
  *   pnpm ocr:captions --only 77153...  # process a single video id
  *   pnpm ocr:captions --handle naveini # pick a different snapshot
+ *   pnpm ocr:captions --model qwen4-max
  *
- * Frame extraction + preprocessing use system ImageMagick (`magick`), already
- * required elsewhere in this project. OCR is tesseract.js (JS/WASM) with the
- * bundled `@tesseract.js-data/eng` traineddata, so there is no system OCR
- * install and no runtime download.
+ * Frames are extracted with system ImageMagick (`magick`). Transcription goes
+ * through the OpenCode Go endpoint the app already uses (`EXTRACTOR_BASE_URL`
+ * + `EXTRACTOR_API_KEY`, Bun auto-loads `.env`); we create an OpenCode host
+ * session and pass it as `x-opencode-session` so the gateway can route it.
  *
- * The covers are tiny (~248x330), so OCR is best-effort: for each video we OCR
- * several frames through a few preprocessing variants + page-segmentation
- * modes and keep the most word-like result. Empty captions stay empty when no
- * readable text is found.
+ * Runs under Bun (the SDK uses `await using`), like `pnpm db:seed`.
  */
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { createWorker, OEM, PSM, type Worker } from "tesseract.js";
+import { OpenCode } from "@opencode/sdk";
 
 const execFileAsync = promisify(execFile);
-const require = createRequire(import.meta.url);
-const engData = require("@tesseract.js-data/eng") as {
-  code: string;
-  gzip: boolean;
-  langPath: string;
-};
 
 const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, "prisma", "data");
 const PUBLIC_DIR = path.join(ROOT, "public");
 
-/** Preprocessing variants rendered for each frame (see `prepareFrames`). */
-const VARIANT_NAMES = ["raw", "gray", "sharp"] as const;
+const PROMPT =
+  "These are frames from a single TikTok video. Transcribe the on-screen " +
+  "caption/text exactly as it appears, preserving the original wording. If " +
+  "different frames show different text, combine them into the most complete " +
+  "caption. Output only the caption text — no quotes, labels, or commentary.";
 
 // ---------------------------------------------------------------------------
 // CLI
@@ -58,7 +54,8 @@ function hasFlag(name: string): boolean {
 const dryRun = hasFlag("--dry-run");
 const onlyId = flagValue("--only");
 const handle = (flagValue("--handle") ?? "naveini").replace(/^@/, "").toLowerCase();
-const maxFrames = Math.max(1, Number.parseInt(flagValue("--frames") ?? "4", 10) || 4);
+const model = flagValue("--model") ?? "minimax-m4";
+const maxFrames = Math.max(1, Number.parseInt(flagValue("--frames") ?? "3", 10) || 3);
 const concurrency = Math.max(1, Number.parseInt(flagValue("--concurrency") ?? "3", 10) || 3);
 
 const snapshotPath = path.join(DATA_DIR, `tiktok-creator.${handle}.json`);
@@ -84,26 +81,10 @@ type Snapshot = {
   [key: string]: unknown;
 };
 
-type OcrTask = {
-  postIndex: number;
-  frameIndex: number;
-  image: string;
-  psm: string;
-  variant: string;
-};
-
-type OcrResult = {
-  text: string;
-  score: number;
-  confidence: number;
-  variant: string;
-  psm: string;
-};
-
-type OcrWord = { text: string; confidence: number };
+type Target = { post: Post; index: number };
 
 // ---------------------------------------------------------------------------
-// Image helpers
+// Frames
 // ---------------------------------------------------------------------------
 
 async function magick(args: string[]): Promise<string> {
@@ -113,149 +94,127 @@ async function magick(args: string[]): Promise<string> {
   return stdout;
 }
 
-/** Number of frames in a (possibly animated) image. */
+/**
+ * Resolve a snapshot thumbnail to a real file. Committed covers live in
+ * `prisma/data/seed-tiktok.zip` and are extracted into `public/seed/tiktok/`;
+ * during local dev a cover may still be only in `public/uploads/`.
+ */
+async function resolveCover(thumb: string): Promise<string | null> {
+  const name = path.basename(thumb);
+  const candidates = [
+    path.join(PUBLIC_DIR, thumb.replace(/^\//, "")),
+    path.join(PUBLIC_DIR, "uploads", name),
+    path.join(PUBLIC_DIR, "seed", "tiktok", name),
+  ];
+  for (const candidate of candidates) {
+    try {
+      await access(candidate);
+      return candidate;
+    } catch {
+      // try the next location
+    }
+  }
+  return null;
+}
+
 async function frameCount(file: string): Promise<number> {
   const out = await magick(["identify", "-format", "%n\n", file]);
-  const first = out.trim().split("\n")[0];
-  const count = Number.parseInt(first ?? "1", 10);
+  const count = Number.parseInt(out.trim().split("\n")[0] ?? "1", 10);
   return Number.isFinite(count) && count > 0 ? count : 1;
 }
 
-/**
- * Extract `count` frames and render three preprocessed variants of each:
- *  - raw:   the untouched frame
- *  - gray:  4x Lanczos upscale + grayscale + normalize
- *  - sharp: gray + unsharp + white padding (helps tesseract on low-res text)
- */
-async function prepareFrames(
+/** Extract up to `limit` frames from a (possibly animated) cover to PNG files. */
+async function extractFrames(
   source: string,
-  count: number,
+  limit: number,
   workDir: string,
-): Promise<string[][]> {
-  const variants: string[][] = [];
-  for (let frame = 0; frame < count; frame += 1) {
-    const raw = path.join(workDir, `f${frame}_raw.png`);
-    const gray = path.join(workDir, `f${frame}_gray.png`);
-    const sharp = path.join(workDir, `f${frame}_sharp.png`);
-
-    await magick([`${source}[${frame}]`, raw]);
-    await magick([raw, "-resize", "400%", "-colorspace", "Gray", "-normalize", gray]);
-    await magick([
-      raw,
-      "-resize",
-      "400%",
-      "-colorspace",
-      "Gray",
-      "-normalize",
-      "-unsharp",
-      "0x2+0.8+0.02",
-      "-bordercolor",
-      "white",
-      "-border",
-      "20",
-      sharp,
-    ]);
-    variants.push([raw, gray, sharp]);
+): Promise<string[]> {
+  const count = await frameCount(source);
+  const frames: string[] = [];
+  for (let frame = 0; frame < Math.min(count, limit); frame += 1) {
+    const out = path.join(workDir, `f${frame}.png`);
+    await magick([`${source}[${frame}]`, out]);
+    frames.push(out);
   }
-  return variants;
+  return frames;
 }
 
 // ---------------------------------------------------------------------------
-// Text quality
+// Transcription
 // ---------------------------------------------------------------------------
 
-/** Parse tesseract's TSV output into per-word confidence pairs. */
-function parseWords(tsv: string | null): OcrWord[] {
-  if (!tsv) return [];
-  const words: OcrWord[] = [];
-  const rows = tsv.split("\n").slice(1); // drop the header row
-  for (const row of rows) {
-    const cols = row.split("\t");
-    if (cols.length < 12) continue;
-    if (Number(cols[0]) !== 5) continue; // level 5 = word
-    const confidence = Number(cols[10]);
-    const text = cols.slice(11).join(" ").trim();
-    if (text) words.push({ text, confidence });
+type ChatResponse = {
+  choices?: Array<{ message?: { content?: string | null } }>;
+};
+
+async function transcribe(
+  frames: string[],
+  sessionID: string,
+): Promise<string> {
+  // Retry once on an empty reply (occasional transient model hiccup).
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const text = await transcribeOnce(frames, sessionID);
+    if (text.trim()) return text;
   }
-  return words;
+  return "";
 }
 
-/** Drop low-confidence and symbol-only words that are usually cover noise. */
-function keepWord(word: OcrWord): boolean {
-  if (word.confidence < 65) return false;
-  const text = word.text;
-  if (!/^[A-Za-z0-9@#%'’,.!?&+-]+$/.test(text)) return false;
-  if (/^[0-9%+-]+$/.test(text)) return /\d/.test(text);
-  // Real words start with a letter (or an @/# handle) and contain a letter.
-  return /^[A-Za-z@#]/.test(text) && /[A-Za-z]/.test(text);
-}
-
-/** Rebuild a caption from confident words and score it by confidence×letters. */
-function buildCaption(words: OcrWord[]): { text: string; score: number } {
-  const kept = words.filter(keepWord);
-  const text = cleanText(kept.map((word) => word.text).join(" "));
-  let score = 0;
-  for (const word of kept) {
-    const letters = (word.text.match(/[A-Za-z]/g) ?? []).length;
-    score += letters * (word.confidence / 100);
+async function transcribeOnce(
+  frames: string[],
+  sessionID: string,
+): Promise<string> {
+  const base = (process.env.EXTRACTOR_BASE_URL ?? "").replace(/\/$/, "");
+  const key = process.env.EXTRACTOR_API_KEY ?? "";
+  if (!base || !key) {
+    throw new Error("EXTRACTOR_BASE_URL / EXTRACTOR_API_KEY are not set (.env).");
   }
-  return { text, score };
+
+  const content: unknown[] = [{ type: "text", text: PROMPT }];
+  for (const frame of frames) {
+    const base64 = (await readFile(frame)).toString("base64");
+    content.push({
+      type: "image_url",
+      image_url: { url: `data:image/png;base64,${base64}` },
+    });
+  }
+
+  const res = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${key}`,
+      "x-opencode-session": sessionID,
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: 2000,
+      messages: [{ role: "user", content }],
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`model ${res.status}: ${(await res.text()).slice(0, 180)}`);
+  }
+  const json = (await res.json()) as ChatResponse;
+  return json.choices?.[0]?.message?.content ?? "";
 }
 
-/** Trim obvious OCR noise but keep punctuation that reads like a caption. */
-function cleanText(text: string): string {
-  return text
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[|~^`_\\]+/g, " ")
-    .replace(/[ \t]+/g, " ")
+/** Normalize the model's reply into a one-line caption. */
+function cleanCaption(raw: string): string {
+  return raw
+    .replace(/```[a-z]*\n?/gi, "")
+    .replace(/\r/g, "")
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line.length > 0)
     .join(" ")
     .replace(/\s+/g, " ")
-    .replace(/^[^A-Za-z0-9@#]+/, "")
-    .replace(/[^A-Za-z0-9@#%'’,.!?&+-]+$/, "")
+    .replace(/^["'“”]+|["'“”]+$/g, "")
     .trim();
 }
 
 function letterCount(text: string): number {
   return (text.match(/[A-Za-z]/g) ?? []).length;
-}
-
-// ---------------------------------------------------------------------------
-// OCR
-// ---------------------------------------------------------------------------
-
-async function runOcr(workers: Worker[], tasks: OcrTask[]): Promise<OcrResult[]> {
-  const results: OcrResult[] = new Array(tasks.length);
-  let cursor = 0;
-
-  async function runOne(worker: Worker): Promise<void> {
-    while (true) {
-      const index = cursor;
-      cursor += 1;
-      const task = tasks[index];
-      if (!task) return;
-      await worker.setParameters({
-        tessedit_pageseg_mode: task.psm as PSM,
-        user_defined_dpi: "300",
-        preserve_interword_spaces: "1",
-      });
-      const { data } = await worker.recognize(task.image, {}, { tsv: true });
-      const built = buildCaption(parseWords(data.tsv));
-      results[index] = {
-        text: built.text,
-        score: built.score,
-        confidence: data.confidence ?? 0,
-        variant: task.variant,
-        psm: task.psm,
-      };
-    }
-  }
-
-  await Promise.all(workers.map((worker) => runOne(worker)));
-  return results;
 }
 
 // ---------------------------------------------------------------------------
@@ -267,7 +226,7 @@ async function main(): Promise<void> {
   const snapshot = JSON.parse(raw) as Snapshot;
   const posts = snapshot.posts ?? [];
 
-  const targets = posts
+  const targets: Target[] = posts
     .map((post, index) => ({ post, index }))
     .filter(({ post }) => !post.caption || post.caption.trim().length === 0)
     .filter(({ post, index }) => {
@@ -277,145 +236,103 @@ async function main(): Promise<void> {
 
   console.log(
     `Snapshot: ${path.relative(ROOT, snapshotPath)} · ${posts.length} posts · ` +
-      `${targets.length} empty caption(s) to OCR` +
+      `${targets.length} empty caption(s) · model ${model}` +
       (dryRun ? " · DRY RUN" : ""),
   );
-
   if (targets.length === 0) return;
 
   const work = await mkdtemp(path.join(os.tmpdir(), "ocr-captions-"));
-  const workers = await Promise.all(
-    Array.from({ length: Math.min(concurrency, targets.length) }, () =>
-      createWorker("eng", OEM.LSTM_ONLY, {
-        langPath: engData.langPath,
-        gzip: engData.gzip,
-        cacheMethod: "none",
-        logger: () => {},
-      }),
-    ),
-  );
+  const host = await OpenCode.create();
+  let sessionID: string;
+  try {
+    const session = await host.sessions.create({
+      title: "caption backfill",
+      location: { directory: ROOT },
+    });
+    sessionID = session.id;
+  } catch (error) {
+    await host.close();
+    await rm(work, { recursive: true, force: true });
+    throw error;
+  }
+
+  const results = new Map<number, string>();
+  const skipped: Array<{ index: number; reason: string }> = [];
 
   try {
-    const tasks: OcrTask[] = [];
-    const emptyThumb: Array<{ index: number; reason: string }> = [];
+    let cursor = 0;
+    async function worker(): Promise<void> {
+      while (true) {
+        const current = cursor;
+        cursor += 1;
+        const target = targets[current];
+        if (!target) return;
+        const { post, index } = target;
 
-    for (const { post, index } of targets) {
-      const thumb = post.thumbnail;
-      if (!thumb || thumb.startsWith("http")) {
-        emptyThumb.push({ index, reason: "no local thumbnail" });
-        continue;
-      }
-      const source = path.join(PUBLIC_DIR, thumb.replace(/^\//, ""));
-      let count: number;
-      try {
-        count = await frameCount(source);
-      } catch {
-        emptyThumb.push({ index, reason: `missing ${thumb}` });
-        continue;
-      }
-      const frames = await prepareFrames(source, Math.min(count, maxFrames), work);
-      frames.forEach((files, frameIndex) => {
-        VARIANT_NAMES.forEach((variant, variantIndex) => {
-          const image = files[variantIndex];
-          if (!image) return;
-          for (const psm of [PSM.SINGLE_BLOCK, PSM.SPARSE_TEXT]) {
-            tasks.push({ postIndex: index, frameIndex, image, psm, variant });
+        if (!post.thumbnail || post.thumbnail.startsWith("http")) {
+          skipped.push({ index, reason: "no local thumbnail" });
+          continue;
+        }
+        const source = await resolveCover(post.thumbnail);
+        if (!source) {
+          skipped.push({ index, reason: `missing ${post.thumbnail}` });
+          continue;
+        }
+
+        try {
+          const dir = await mkdtemp(path.join(work, "v-"));
+          const frames = await extractFrames(source, maxFrames, dir);
+          const caption = cleanCaption(await transcribe(frames, sessionID));
+          if (letterCount(caption) < 3) {
+            skipped.push({ index, reason: `empty transcription` });
+          } else {
+            results.set(index, caption);
           }
-        });
-      });
+        } catch (error) {
+          skipped.push({
+            index,
+            reason: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
     }
 
-    console.log(
-      `Prepared ${tasks.length} OCR job(s) across ${targets.length} video(s); ` +
-        `using ${workers.length} worker(s).`,
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, targets.length) }, () => worker()),
     );
-
-    const results = await runOcr(workers, tasks);
-
-    const better = (a: OcrResult, b: OcrResult | undefined): boolean => {
-      if (!b) return true;
-      if (a.text !== b.text) return a.score > b.score;
-      return a.confidence > b.confidence;
-    };
-
-    // Best result per (post, frame).
-    const byFrame = new Map<string, OcrResult>();
-    for (let i = 0; i < results.length; i += 1) {
-      const task = tasks[i];
-      const result = results[i];
-      if (!task || !result) continue;
-      const key = `${task.postIndex}:${task.frameIndex}`;
-      if (better(result, byFrame.get(key))) byFrame.set(key, result);
-    }
-
-    // Best frame per post.
-    const byPost = new Map<number, { result: OcrResult; frameIndex: number }>();
-    for (const [key, result] of byFrame) {
-      const [postIndexRaw, frameIndexRaw] = key.split(":");
-      const postIndex = Number.parseInt(postIndexRaw ?? "", 10);
-      const frameIndex = Number.parseInt(frameIndexRaw ?? "", 10);
-      const current = byPost.get(postIndex);
-      if (!current || better(result, current.result)) {
-        byPost.set(postIndex, { result, frameIndex });
-      }
-    }
-
-    let filled = 0;
-    let unchanged = 0;
-    const skipped = [...emptyThumb];
-
-    for (const { post, index } of targets) {
-      const best = byPost.get(index);
-      const caption = best ? cleanText(best.result.text) : "";
-      if (!best || letterCount(caption) < 3) {
-        skipped.push({
-          index,
-          reason: best ? `weak OCR: ${JSON.stringify(caption)}` : "no text found",
-        });
-        continue;
-      }
-
-      const taggedHandles = [
-        ...new Set(caption.match(/@[A-Za-z0-9_.]+/g) ?? []),
-      ];
-      post.caption = caption;
-      post.taggedHandles = taggedHandles;
-      filled += 1;
-
-      const meta = `conf ${best.result.confidence.toFixed(0)} · ${best.result.variant}/psm${best.result.psm} · frame ${best.frameIndex}`;
-      if (dryRun) {
-        console.log(`  [${index}] ${JSON.stringify(caption)}  (${meta})`);
-      }
-    }
-
-    if (!dryRun && filled > 0) {
-      await writeFile(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
-    }
-
-    unchanged = targets.length - filled - skipped.length;
-    console.log(
-      `\n${dryRun ? "Would fill" : "Filled"} ${filled} caption(s); ` +
-        `${skipped.length} skipped; ${unchanged} unchanged.`,
-    );
-    if (skipped.length) {
-      console.log("Skipped:");
-      for (const item of skipped.slice(0, 40)) {
-        console.log(`  [${item.index}] ${item.reason}`);
-      }
-      if (skipped.length > 40) {
-        console.log(`  …and ${skipped.length - 40} more`);
-      }
-    }
-    if (!dryRun && filled > 0) {
-      console.log(`\nWrote ${path.relative(ROOT, snapshotPath)}`);
-    }
   } finally {
-    await Promise.all(workers.map((worker) => worker.terminate()));
-    await rm(work, { recursive: true, force: true });
+    await Promise.allSettled([host.close(), rm(work, { recursive: true, force: true })]);
   }
+
+  for (const [index, caption] of [...results].sort((a, b) => a[0] - b[0])) {
+    const post = posts[index]!;
+    post.caption = caption;
+    post.taggedHandles = [...new Set(caption.match(/@[A-Za-z0-9_.]+/g) ?? [])];
+    if (dryRun) console.log(`  [${index}] ${JSON.stringify(caption)}`);
+  }
+
+  if (!dryRun && results.size > 0) {
+    await writeFile(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
+  }
+
+  console.log(
+    `\n${dryRun ? "Would fill" : "Filled"} ${results.size} caption(s); ` +
+      `${skipped.length} skipped.`,
+  );
+  if (skipped.length) {
+    console.log("Skipped:");
+    for (const item of skipped.slice(0, 40)) {
+      console.log(`  [${item.index}] ${item.reason.slice(0, 160)}`);
+    }
+    if (skipped.length > 40) console.log(`  …and ${skipped.length - 40} more`);
+  }
+  if (!dryRun && results.size > 0) {
+    console.log(`\nWrote ${path.relative(ROOT, snapshotPath)}`);
+  }
+  process.exit(0);
 }
 
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.stack ?? error.message : error);
-  process.exitCode = 1;
+  process.exit(1);
 });
