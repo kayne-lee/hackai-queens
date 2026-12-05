@@ -8,7 +8,7 @@ const capabilities = [
   {
     tag: "01",
     title: "Warm intros through mutuals",
-    body: "Stop cold-calling. See which people you follow follow you back, and ask them for an intro to the brands they already work with.",
+    body: "Stop cold pitching. See which of your mutuals already work with the brands you want, and ask them for an intro.",
     accent: "bg-cool-sky-500",
   },
   {
