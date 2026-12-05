@@ -304,7 +304,7 @@ export function CreatorProfileEditor() {
               onClick={() => void saveProfile()}
               disabled={updateProfile.isPending}
             >
-              {updateProfile.isPending ? "Saving" : "Save details"}
+              {updateProfile.isPending ? "Saving" : "Save Details"}
             </BrutalButton>
             <BrutalButton
               busy={importing}

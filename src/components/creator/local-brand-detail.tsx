@@ -34,7 +34,7 @@ export function LocalBrandDetail({ id }: { id: string }) {
         subtitle={business.note ?? undefined}
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
-            Back to dashboard
+            Back to Dashboard
           </BrutalButton>
         }
       />
@@ -65,7 +65,7 @@ export function LocalBrandDetail({ id }: { id: string }) {
           </BrutalButton>
         )}
         <BrutalButton href="/creator/portfolios" size="sm" variant="primary">
-          Build a pitch portfolio
+          Build a Pitch Portfolio
         </BrutalButton>
       </div>
 

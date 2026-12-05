@@ -132,7 +132,7 @@ function CopyIntroButton({ message }: { message: string }) {
         }
       }}
     >
-      {copied ? "Intro message copied" : "Copy intro message"}
+      {copied ? "Copied!" : "Copy Intro Message"}
     </BrutalButton>
   );
 }
@@ -140,7 +140,7 @@ function CopyIntroButton({ message }: { message: string }) {
 const CATEGORY_FILTERS: Array<{ id: LocalCategory | null; label: string }> = [
   { id: null, label: "All" },
   { id: "food", label: "Restaurants" },
-  { id: "cafe", label: "Cafes" },
+  { id: "cafe", label: "Cafés" },
   { id: "dessert", label: "Desserts" },
 ];
 
@@ -280,7 +280,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
           variant="ghost"
           className="w-fit"
         >
-          Set your city on your profile
+          Set Your City on Your Profile
         </BrutalButton>
       </Card>
     );
@@ -403,7 +403,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                 saveCity.mutate({ city: `${city.name}, ${city.region}` })
               }
             >
-              {saveCity.isPending ? "Saving" : `Make ${city.name} my city`}
+              {saveCity.isPending ? "Saving" : `Make ${city.name} My City`}
             </BrutalButton>
           </div>
         )}
@@ -497,8 +497,8 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
                       variant={business.introMessage ? "ghost" : "primary"}
                     >
                       {videos.length > 4
-                        ? `See all ${videos.length} videos`
-                        : "View brand"}
+                        ? `See All ${videos.length} videos`
+                        : "View Brand"}
                     </BrutalButton>
                     {business.igHandle && (
                       <BrutalButton
@@ -529,7 +529,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         >
           {query.isFetching
             ? "Loading"
-            : `Show more (${stats.matches - recommendations.length} left)`}
+            : `Show More (${stats.matches - recommendations.length} left)`}
         </BrutalButton>
       )}
 

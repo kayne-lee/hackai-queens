@@ -63,7 +63,7 @@ export function IntrosClient() {
             onChange={(e) => setHandle(e.target.value)}
           />
           <BrutalButton type="submit" variant="primary" className="shrink-0">
-            Add mutual
+            Add Mutual
           </BrutalButton>
         </form>
 
@@ -132,14 +132,14 @@ export function IntrosClient() {
                   >
                     {copied === suggestion.id
                       ? "Copied!"
-                      : "Copy intro message"}
+                      : "Copy Intro Message"}
                   </BrutalButton>
                   <BrutalButton
                     href="/creator/portfolios"
                     variant="ghost"
                     size="sm"
                   >
-                    Attach a portfolio
+                    Attach a Portfolio
                   </BrutalButton>
                 </div>
               </Card>

@@ -502,7 +502,7 @@ export function CreatorOnboardingForm() {
                 disabled={!url.trim() || addItem.isPending}
                 className="self-start"
               >
-                {addItem.isPending ? "Adding" : "Add portfolio item"}
+                {addItem.isPending ? "Adding" : "Add Portfolio Item"}
               </BrutalButton>
             </div>
           </div>

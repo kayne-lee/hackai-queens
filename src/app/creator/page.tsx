@@ -52,17 +52,17 @@ export default async function CreatorDashboard({
 
   const setup = [
     videos === 0 && {
-      label: "Import your TikTok videos",
+      label: "Import Your TikTok Videos",
       href: "/creator/onboarding",
     },
     !profile.city && {
       label: located
-        ? `Confirm you're in ${located.city.name}`
-        : "Add your city",
+        ? `Confirm You're in ${located.city.name}`
+        : "Add Your City",
       href: "/creator/profile",
     },
     mutuals === 0 && {
-      label: "Add mutuals for warm intros",
+      label: "Add Mutuals for Warm Intros",
       href: "/creator/intros",
     },
   ].filter((step): step is { label: string; href: string } => Boolean(step));
@@ -99,7 +99,7 @@ export default async function CreatorDashboard({
           <p className="text-cool-sky-200 mt-2 text-base">{summary}</p>
         </div>
         <BrutalButton href="/creator/profile" variant="ghost" size="sm">
-          Edit profile
+          Edit Profile
         </BrutalButton>
       </header>
 
@@ -151,7 +151,7 @@ export default async function CreatorDashboard({
               size="sm"
               className="mt-4 w-full"
             >
-              Build a pitch portfolio
+              Build a Pitch Portfolio
             </BrutalButton>
           </Card>
         </aside>

@@ -98,7 +98,7 @@ export default function SignInPage() {
             disabled={loading}
             className="mt-1"
           >
-            {loading ? "Signing in" : "Sign in"}
+            {loading ? "Signing In" : "Sign In"}
           </BrutalButton>
         </form>
 

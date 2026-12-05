@@ -188,7 +188,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
               onClick={() => void approve()}
               disabled={save.isPending}
             >
-              {save.isPending ? "Saving" : "Approve & save plan"}
+              {save.isPending ? "Saving" : "Approve & Save Plan"}
             </BrutalButton>
             <BrutalButton
               type="button"
@@ -196,7 +196,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
               size="sm"
               onClick={() => setProposed(null)}
             >
-              Keep chatting
+              Keep Chatting
             </BrutalButton>
           </div>
         </div>

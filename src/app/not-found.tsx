@@ -13,10 +13,10 @@ export default function NotFound() {
       actions={
         <>
           <BrutalButton href="/" variant="primary">
-            Back home
+            Back Home
           </BrutalButton>
           <BrutalButton href="/dashboard" variant="ghost">
-            Go to my dashboard
+            Go to My Dashboard
           </BrutalButton>
         </>
       }

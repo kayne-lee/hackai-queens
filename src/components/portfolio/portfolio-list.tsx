@@ -105,7 +105,7 @@ export function PortfolioList() {
                     size="sm"
                     onClick={() => void copy(portfolio.slug)}
                   >
-                    {copied === portfolio.slug ? "Copied!" : "Copy link"}
+                    {copied === portfolio.slug ? "Copied!" : "Copy Link"}
                   </BrutalButton>
                   <BrutalButton
                     type="button"

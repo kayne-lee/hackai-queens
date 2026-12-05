@@ -30,7 +30,7 @@ export default async function CreatorOnboardingPage() {
         subtitle="Add your details and past work. We use this to match you with local brand deals and to build targeted UGC portfolios."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
-            Back to dashboard
+            Back to Dashboard
           </BrutalButton>
         }
       />

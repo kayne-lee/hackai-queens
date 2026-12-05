@@ -21,7 +21,7 @@ export default async function CreatorProfilePage() {
         subtitle="Edit your details, manage your videos, and shape your Personal Brand Plan with the strategist."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
-            Back to dashboard
+            Back to Dashboard
           </BrutalButton>
         }
       />

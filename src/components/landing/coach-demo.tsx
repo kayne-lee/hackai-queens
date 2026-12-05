@@ -101,7 +101,7 @@ export function CoachDemo() {
           variant="primary"
           className="mt-8"
         >
-          Build my brand plan
+          Build My Brand Plan
         </BrutalButton>
       </div>
 

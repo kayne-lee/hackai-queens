@@ -29,7 +29,7 @@ const audiences: Audience[] = [
     label: "For creators",
     title: "Your mutuals open doors.",
     accent: "bg-cool-sky-500",
-    cta: { label: "Join as a creator", href: "/sign-up" },
+    cta: { label: "Join as a Creator", href: "/sign-up" },
     points: [
       {
         title: "Warm intros through mutuals",
@@ -154,7 +154,7 @@ export default async function Home() {
               variant="primary"
               className="w-full sm:w-auto"
             >
-              Join as a creator
+              Join as a Creator
             </BrutalButton>
           </div>
 
@@ -167,7 +167,7 @@ export default async function Home() {
                 href={sampleHref}
                 className="decoration-rose-kiss-500 hover:text-ink underline decoration-2 underline-offset-4"
               >
-                See a sample portfolio →
+                See a Sample Portfolio →
               </Link>
             </p>
           ) : null}
@@ -191,7 +191,7 @@ export default async function Home() {
         <CircleFlow />
         <div className="mt-12 flex justify-center" data-reveal>
           <BrutalButton href="/sign-up" size="lg" variant="accent">
-            Find my warm intros
+            Find My Warm Intros
           </BrutalButton>
         </div>
       </section>
@@ -271,7 +271,7 @@ export default async function Home() {
         >
           {sampleHref ? (
             <BrutalButton href={sampleHref} size="lg" variant="primary">
-              See a sample portfolio
+              See a Sample Portfolio
             </BrutalButton>
           ) : (
             <BrutalButton
@@ -279,7 +279,7 @@ export default async function Home() {
               size="lg"
               variant="primary"
             >
-              Build my portfolio
+              Build My Portfolio
             </BrutalButton>
           )}
         </div>
@@ -335,7 +335,7 @@ export default async function Home() {
             </p>
           </div>
           <BrutalButton href="/sign-up" variant="primary" size="lg">
-            Get started free
+            Get Started Free
           </BrutalButton>
         </Card>
       </div>

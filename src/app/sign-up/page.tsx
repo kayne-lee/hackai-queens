@@ -116,7 +116,7 @@ export default function SignUpPage() {
             disabled={register.isPending}
             className="mt-1"
           >
-            {register.isPending ? "Creating account" : "Create account"}
+            {register.isPending ? "Creating Account" : "Create Account"}
           </BrutalButton>
         </form>
 
