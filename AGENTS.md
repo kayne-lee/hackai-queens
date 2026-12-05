@@ -411,7 +411,9 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   (dedupes by URL). `creator.previewSocial` is TikTok-only, `creator.updateProfile`
   no longer takes `handleIg`, the creator dashboard gates on `handleTiktok`, and
   public/generated portfolios prefer the TikTok handle. Business-side Instagram
-  scraping is unchanged; warm-intro mutuals (`connection`) were left as-is.
+  scraping is unchanged; warm-intro mutuals (`connection`) were left as-is. The
+  demo seed now seeds creators TikTok-only (static creators + the scraped
+  `@naveini` profile via TikTok); businesses keep their Instagram handles.
 
 ## 20. Open TODOs / next steps
 

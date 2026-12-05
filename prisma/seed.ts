@@ -14,7 +14,6 @@ type SeedCreator = {
   lat: number;
   lng: number;
   niche: string[];
-  ig: string;
   tiktok: string;
   followers: number;
   views: number;
@@ -43,7 +42,6 @@ const creators: SeedCreator[] = [
     lat: 30.2672,
     lng: -97.7431,
     niche: ["food", "lifestyle"],
-    ig: "@mayaeats",
     tiktok: "@mayaeats",
     followers: 48200,
     views: 21000,
@@ -56,7 +54,6 @@ const creators: SeedCreator[] = [
     lat: 30.2849,
     lng: -97.7341,
     niche: ["fitness", "wellness"],
-    ig: "@jordanmoves",
     tiktok: "@jordanmoves",
     followers: 128000,
     views: 64000,
@@ -69,7 +66,6 @@ const creators: SeedCreator[] = [
     lat: 30.5082,
     lng: -97.6789,
     niche: ["beauty", "skincare"],
-    ig: "@priyaglow",
     tiktok: "@priyaglow",
     followers: 76500,
     views: 33000,
@@ -82,7 +78,6 @@ const creators: SeedCreator[] = [
     lat: 30.5052,
     lng: -97.8203,
     niche: ["coffee", "food"],
-    ig: "@leobrews",
     tiktok: "@leobrews",
     followers: 22000,
     views: 9800,
@@ -184,53 +179,44 @@ function hashtags(text: string | undefined): string[] {
 }
 
 async function scrapeProfiles() {
-  console.log("Scraping live profiles with the app's scraper service…");
-  console.log("  → Instagram https://www.instagram.com/naveiniv/");
+  console.log("Scraping the live TikTok profile with the app's scraper service…");
   console.log("  → TikTok @naveini");
 
-  const [instagram, tiktok] = await Promise.all([
-    scraperService.instagram("naveiniv"),
-    scraperService.tiktok("naveini"),
-  ]);
+  // Creators are TikTok-first: TikTok is viewable without logging in, so this
+  // is the reliable scrape. Instagram is reserved for the business side.
+  const tiktok = await scraperService.tiktok("naveini");
 
-  const describe = (label: string, result: ScrapeResult) => {
-    if (result.degraded) {
-      console.log(`  ${label}: degraded — ${result.note ?? "no data"}`);
-    } else {
-      console.log(
-        `  ${label}: ok — ${result.displayName ?? "?"} · ${
-          result.followerCount ?? "?"
-        } followers · ${result.posts?.length ?? 0} posts`,
-      );
-    }
-  };
-  describe("Instagram", instagram);
-  describe("TikTok", tiktok);
+  if (tiktok.degraded) {
+    console.log(`  TikTok: degraded — ${tiktok.note ?? "no data"}`);
+  } else {
+    console.log(
+      `  TikTok: ok — ${tiktok.displayName ?? "?"} · ${
+        tiktok.followerCount ?? "?"
+      } followers · ${tiktok.posts?.length ?? 0} posts`,
+    );
+  }
 
-  return { instagram, tiktok };
+  return tiktok;
 }
 
 async function seedScrapedCreator(
-  instagram: ScrapeResult,
   tiktok: ScrapeResult,
   passwordHash: string,
 ) {
-  const posts = [...(instagram.posts ?? []), ...(tiktok.posts ?? [])];
-  const name =
-    instagram.displayName ?? tiktok.displayName ?? "Naveen";
+  const posts = tiktok.posts ?? [];
+  const name = tiktok.displayName ?? "Naveen";
   const bio =
-    instagram.bio ??
     tiktok.bio ??
     "UGC creator making short-form content for local brands.";
-  const followers = instagram.followerCount ?? tiktok.followerCount ?? 0;
-  const avgViews = instagram.avgViews ?? tiktok.avgViews ?? 0;
-  const city = instagram.city ?? tiktok.city ?? undefined;
+  const followers = tiktok.followerCount ?? 0;
+  const avgViews = tiktok.avgViews ?? 0;
+  const city = tiktok.city ?? undefined;
   const niche = deriveNiche(
     `${bio} ${posts.map((post) => post.caption ?? "").join(" ")}`,
   );
 
-  // Latest 10 videos across Instagram + TikTok (newest first; preserve the
-  // model's order when timestamps are missing).
+  // Latest 10 TikTok videos (newest first; preserve the model's order when
+  // timestamps are missing).
   const latestVideos = posts
     .map((post, index) => ({ post, index }))
     .filter(({ post }) => Boolean(post.url))
@@ -251,7 +237,6 @@ async function seedScrapedCreator(
       creatorProfile: {
         create: {
           name,
-          handleIg: "@naveiniv",
           handleTiktok: "@naveini",
           bio,
           niche: JSON.stringify(niche),
@@ -289,7 +274,7 @@ async function seedScrapedCreator(
             businessHandle_creatorHandle_platform_postUrl: {
               businessHandle: tag,
               creatorHandle: "@naveini",
-              platform: "INSTAGRAM",
+              platform: "TIKTOK",
               postUrl: post.url ?? "",
             },
           },
@@ -297,7 +282,7 @@ async function seedScrapedCreator(
           create: {
             businessHandle: tag,
             creatorHandle: "@naveini",
-            platform: "INSTAGRAM",
+            platform: "TIKTOK",
             postUrl: post.url ?? "",
             caption: post.caption,
             stage: isAd ? "ACTIVE" : "PAST",
@@ -321,7 +306,7 @@ async function seedScrapedCreator(
 
 async function main() {
   // Scrape first (before clearing) so a slow/failed scrape still lets us seed.
-  const { instagram, tiktok } = await scrapeProfiles();
+  const tiktok = await scrapeProfiles();
 
   console.log("Clearing existing data…");
   await db.match.deleteMany();
@@ -374,7 +359,6 @@ async function main() {
         creatorProfile: {
           create: {
             name: creator.name,
-            handleIg: creator.ig,
             handleTiktok: creator.tiktok,
             bio: creator.bio,
             niche: JSON.stringify(creator.niche),
@@ -393,7 +377,7 @@ async function main() {
   }
 
   console.log("Seeding scraped creator @naveini…");
-  await seedScrapedCreator(instagram, tiktok, passwordHash);
+  await seedScrapedCreator(tiktok, passwordHash);
 
   console.log("Seeding businesses…");
   for (const business of businesses) {
