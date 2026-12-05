@@ -129,16 +129,35 @@ async function rawGet(path: string, params: Record<string, string>): Promise<unk
   }
 }
 
-/** Cached GET. Returns null for 404 / not-found (also cached). */
-async function scGet(
+/**
+ * Cached GET. Returns null for 404 / not-found (also cached).
+ *
+ * Only the fields `schema` reads are cached (Zod strips the rest). Raw
+ * responses are huge (a TikTok keyword search is ~325 KB) and the SQLite DB
+ * is committed so the team shares data; caching them whole made it 67 MB.
+ */
+async function scGet<T>(
   path: string,
   params: Record<string, string>,
   ttlMs: number,
+  schema: z.ZodType<T>,
 ): Promise<unknown> {
-  const sorted = Object.entries(params).sort(([a], [b]) => a.localeCompare(b));
-  const key = `sc:${path}?${new URLSearchParams(sorted).toString()}`;
-  const value = await cached(key, ttlMs, () => rawGet(path, params));
+  const key = scCacheKey(path, params);
+  const value = await cached(key, ttlMs, async () => {
+    const raw = await rawGet(path, params);
+    return isNotFound(raw) ? raw : compactValue(raw, schema);
+  });
   return isNotFound(value) ? null : value;
+}
+
+function scCacheKey(path: string, params: Record<string, string>): string {
+  const sorted = Object.entries(params).sort(([a], [b]) => a.localeCompare(b));
+  return `sc:${path}?${new URLSearchParams(sorted).toString()}`;
+}
+
+function compactValue<T>(raw: unknown, schema: z.ZodType<T>): unknown {
+  const parsed = schema.safeParse(raw);
+  return parsed.success ? parsed.data : raw;
 }
 
 // ---------------------------------------------------------------------------
@@ -226,7 +245,7 @@ function toIso(seconds?: number): string | undefined {
 
 export async function instagramProfile(handle: string): Promise<IgProfile | null> {
   const clean = handle.replace(/^@/, "").trim().toLowerCase();
-  const raw = await scGet("/v1/instagram/profile", { handle: clean, trim: "true", cache_max_age: "7d" }, 7 * DAY);
+  const raw = await scGet("/v1/instagram/profile", { handle: clean, trim: "true", cache_max_age: "7d" }, 7 * DAY, igProfileSchema);
   const user = igProfileSchema.safeParse(raw).data?.data?.user;
   if (!user?.username) return null;
   return {
@@ -254,20 +273,6 @@ export async function instagramProfile(handle: string): Promise<IgProfile | null
   };
 }
 
-const tiktokSearchSchema = z
-  .object({
-    search_item_list: z
-      .array(
-        z
-          .object({
-            aweme_info: z.unknown().optional(),
-          })
-          .passthrough(),
-      )
-      .optional(),
-  })
-  .partial();
-
 const awemeSchema = z
   .object({
     aweme_id: z.string().optional(),
@@ -284,6 +289,14 @@ const awemeSchema = z
       })
       .partial()
       .optional(),
+  })
+  .partial();
+
+// Items are the aweme itself (verified 2026-12-05); older docs wrap it in
+// `aweme_info`, so accept both. Both strip to the fields we read.
+const tiktokSearchSchema = z
+  .object({
+    search_item_list: z.array(awemeSchema.extend({ aweme_info: awemeSchema.optional() })).optional(),
   })
   .partial();
 
@@ -304,12 +317,11 @@ export async function tiktokKeywordSearch(query: string): Promise<TikTokVideo[]>
     "/v1/tiktok/search/keyword",
     { query, sort_by: "relevance", date_posted: "all-time", trim: "true" },
     3 * DAY,
+    tiktokSearchSchema,
   );
   const items = tiktokSearchSchema.safeParse(raw).data?.search_item_list ?? [];
   const videos: TikTokVideo[] = [];
   for (const item of items) {
-    // Items are the aweme itself (verified 2026-12-05); older docs wrap it in
-    // `aweme_info`, so accept both.
     const aweme = awemeSchema.safeParse(item.aweme_info ?? item).data;
     const author = aweme?.author?.unique_id?.toLowerCase();
     if (!aweme || !author) continue;
@@ -338,7 +350,7 @@ const googleSchema = z
 export type GoogleResult = { url: string; title?: string; description?: string };
 
 export async function googleSearch(query: string): Promise<GoogleResult[]> {
-  const raw = await scGet("/v1/google/search", { query, region: "CA" }, 14 * DAY);
+  const raw = await scGet("/v1/google/search", { query, region: "CA" }, 14 * DAY, googleSchema);
   return (googleSchema.safeParse(raw).data?.results ?? [])
     .filter((result): result is GoogleResult => Boolean(result.url));
 }
@@ -360,8 +372,45 @@ export type TikTokProfileBio = { handle: string; bio: string; link?: string };
 
 /** TikTok profile bio + bio link (used to find a business's contact email). */
 export async function tiktokProfileBio(handle: string): Promise<TikTokProfileBio | null> {
-  const raw = await scGet("/v1/tiktok/profile", { handle }, 14 * DAY);
+  const raw = await scGet("/v1/tiktok/profile", { handle }, 14 * DAY, tiktokProfileSchema);
   const user = tiktokProfileSchema.safeParse(raw).data?.user;
   if (!user) return null;
   return { handle: user.uniqueId ?? handle, bio: user.signature ?? "", link: user.bioLink?.link ?? undefined };
+}
+
+/**
+ * Rewrite already-cached ScrapeCreators responses to just the fields we read
+ * (see scGet). Run `bun scripts/compact-cache.ts` before committing the DB.
+ */
+export async function compactScrapeCache(): Promise<{ rows: number; before: number; after: number }> {
+  const { db } = await import("~/server/db");
+  const schemas: Array<[string, z.ZodType<unknown>]> = [
+    ["sc:/v1/tiktok/search/keyword?", tiktokSearchSchema],
+    ["sc:/v1/instagram/profile?", igProfileSchema],
+    ["sc:/v1/google/search?", googleSchema],
+    ["sc:/v1/tiktok/profile?", tiktokProfileSchema],
+  ];
+  let rows = 0;
+  let before = 0;
+  let after = 0;
+  for (const [prefix, schema] of schemas) {
+    const entries = await db.scrapeCache.findMany({ where: { key: { startsWith: prefix } } });
+    for (const entry of entries) {
+      let value: unknown;
+      try {
+        value = JSON.parse(entry.value);
+      } catch {
+        continue;
+      }
+      if (isNotFound(value)) continue;
+      const next = JSON.stringify(compactValue(value, schema) ?? null);
+      before += entry.value.length;
+      after += next.length;
+      if (next.length < entry.value.length) {
+        await db.scrapeCache.update({ where: { key: entry.key }, data: { value: next } });
+        rows += 1;
+      }
+    }
+  }
+  return { rows, before, after };
 }

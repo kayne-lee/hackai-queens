@@ -63,12 +63,23 @@ export const authConfig = {
     }),
   ],
   callbacks: {
-    jwt: ({ token, user }) => {
+    // Sessions are stateless JWTs, so a cookie can outlive its user: the
+    // shared demo database gets re-seeded / swapped, which recreates users.
+    // Returning null signs that browser out instead of every query failing
+    // with "Creator profile not found".
+    jwt: async ({ token, user }) => {
       if (user) {
         token.id = user.id;
         token.username = user.username ?? "";
+        return token;
       }
-      return token;
+      if (typeof token.id !== "string") return null;
+      const exists = await db.user
+        .findUnique({ where: { id: token.id }, select: { creatorProfile: { select: { id: true } } } })
+        .catch(() => undefined);
+      // On a DB error keep the session (don't sign everyone out on a hiccup).
+      if (exists === undefined) return token;
+      return exists?.creatorProfile ? token : null;
     },
     session: ({ session, token }) => ({
       ...session,

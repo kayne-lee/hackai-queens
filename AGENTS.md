@@ -96,6 +96,12 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   (`src/server/auth/password.ts`, format `scrypt:<salt>:<hash>`). No bcrypt dep.
 - NextAuth **Credentials provider + JWT session** (`session: { strategy: "jwt" }`).
   PrismaAdapter is still installed but sessions are JWT.
+- **A JWT can outlive its user** (re-seed, or pulling the shared DB, recreates
+  users). The `jwt` callback checks the user + creator profile still exist and
+  returns `null` (signs that browser out) when they don't. Before this, a stale
+  cookie made every query fail with `Creator profile not found`. Seeded demo
+  users have **stable ids** (`seed-user-<username>`, `seedUserId` in
+  `prisma/seed.ts`) so sessions survive re-seeds; keep it that way.
 - `src/server/auth/config.ts` augments the `Session` type with
   `user.id` and `user.username`. There is **no role**: every account is a
   creator.
@@ -106,6 +112,15 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - `pages.signIn = "/sign-in"`.
 
 ## 7. Database / schema quirks
+
+- **`prisma/db.sqlite` is committed on purpose** (team decision, 2026-12-05)
+  so everyone works on the same data. It's a binary file: git can't merge
+  two edits, so the last push wins. Pull before you start, and before
+  committing it run **`bun scripts/compact-cache.ts`** with `pnpm dev`
+  stopped (drops expired cache rows, re-strips cached API responses, VACUUMs).
+  GitHub warns above 50 MB and rejects files over 100 MB; it was 67 MB before
+  compaction and about 9 MB after. Restart `pnpm dev` after pulling a new DB
+  (stale SQLite handle, see §17).
 
 - SQLite has **no native arrays or enums**. All list/JSON data is a **`String`**
   column containing JSON, validated through helpers in `src/lib/json.ts`
@@ -669,6 +684,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm db:reset` | migrate reset + seed |
 | `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
 | `bun prisma/sample-pitches.ts` | (re)create `ygk`'s demo pitches without re-seeding |
+| `bun scripts/compact-cache.ts` | shrink `prisma/db.sqlite` before committing it (stop `pnpm dev` first) |
 | `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
@@ -934,6 +950,13 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   header hidden on `/p/*`. Braille: charts/Performance are hidden site-wide for
   now. Business-account targeting was dropped with the creators-only pivot
   (`portfolio.brandTargets` now lists off-platform `LocalBusiness` rows).
+- 2026-12-05 — **Shared DB fixes.** `prisma/db.sqlite` is now committed.
+  ScrapeCreators responses are cached as only the fields we read (`scGet`
+  takes the endpoint schema; raw TikTok searches were ~325 KB each), plus
+  `scripts/compact-cache.ts` to compact existing rows: 67 MB → 9 MB. The
+  `jwt` callback signs out sessions whose user no longer exists, and seeded
+  users get stable ids, fixing `pitch.forBusiness` "Creator profile not
+  found" after a re-seed.
 
 ## 20. Open TODOs / next steps
 
