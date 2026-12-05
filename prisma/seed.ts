@@ -1,5 +1,6 @@
 import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
+import { closeOpenCodeHost } from "../src/server/opencode/client";
 import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
 
@@ -184,7 +185,14 @@ async function scrapeProfiles() {
 
   // Creators are TikTok-first: TikTok is viewable without logging in, so this
   // is the reliable scrape. Instagram is reserved for the business side.
-  const tiktok = await scraperService.tiktok("naveini");
+  // Stream the agent's progress so a slow scrape isn't a silent black box.
+  const tiktok = await scraperService.tiktok("naveini", {
+    onProgress: (update) => {
+      for (const step of update.steps) {
+        console.log(`    · ${step.label}`);
+      }
+    },
+  });
 
   if (tiktok.degraded) {
     console.log(`  TikTok: degraded — ${tiktok.note ?? "no data"}`);
@@ -472,4 +480,13 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(() => void db.$disconnect());
+  .finally(async () => {
+    await db.$disconnect().catch(() => undefined);
+    // The embedded OpenCode host holds event-loop handles, so a plain script
+    // never exits on its own. Close it best-effort (bounded) and then exit.
+    await Promise.race([
+      closeOpenCodeHost().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 2_000)),
+    ]);
+    process.exit(process.exitCode ?? 0);
+  });

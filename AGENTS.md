@@ -187,6 +187,15 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   Every method takes an optional `options: { onProgress?: ProgressHandler }`
   second arg and returns a normalized `ScrapeResult`; implementations **must
   degrade gracefully** (`degraded: true` + `note`) rather than throw.
+- **TikTok uses the ScrapeCreators API** (`src/server/scrape/tiktok-api.ts`,
+  `GET https://api.scrapecreators.com/v3/tiktok/profile/videos`, header
+  `x-api-key: SCRAPECREATORS_API_KEY`). It's deterministic and avoids browser
+  login walls: maps `aweme_list[]` → `ScrapeResult.posts` (caption, permalink
+  `tiktok.com/@handle/video/<aweme_id>`, cover → thumbnail preferring the
+  webp `dynamic_cover`, likes/views, `postedAt` from `create_time`, `@handles`
+  from the caption) and profile fields from `aweme_list[].author`. On any error
+  it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()` falls back to
+  the browser agent (below).
 - **Instagram / TikTok / file** use `runAgentPromptStream` and forward
   `onProgress`. Social/file results recover partial output from
   `AgentTimeoutError.partialText`: full JSON first, then truncated-object retry,
@@ -313,6 +322,7 @@ DATABASE_URL="file:./db.sqlite"
 EXTRACTOR_BASE_URL=     # OpenAI-compatible endpoint (OpenCode Go)
 EXTRACTOR_API_KEY=      # must be valid; expired => degraded scraping
 EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
+SCRAPECREATORS_API_KEY= # primary TikTok scraper (https://scrapecreators.com)
 ```
 
 ## 15. TypeScript config quirks (deliberate)
@@ -356,7 +366,8 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
 - **Ad-hoc Bun scripts that call `runAgentPrompt*` keep the process alive** —
   the embedded OpenCode host holds event-loop handles. Call
   `closeOpenCodeHost()` (from the client) or `process.exit()` when the script is
-  done.
+  done. `prisma/seed.ts` does this in its `finally` (bounded 2s close + exit) so
+  `pnpm db:seed` terminates; it also streams `onProgress` scrape steps.
 - `public/uploads/*` are runtime files — don't commit them (`.gitkeep` only).
 
 ## 18. Standing instructions (keep doing these)
@@ -414,6 +425,14 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   scraping is unchanged; warm-intro mutuals (`connection`) were left as-is. The
   demo seed now seeds creators TikTok-only (static creators + the scraped
   `@naveini` profile via TikTok); businesses keep their Instagram handles.
+- 2026-12-05 — **TikTok scraping now uses the ScrapeCreators API** instead of
+  the browser agent (which timed out at 120s on the flash model).
+  `src/server/scrape/tiktok-api.ts` calls
+  `GET /v3/tiktok/profile/videos` (`x-api-key: SCRAPECREATORS_API_KEY`),
+  maps `aweme_list[]` to posts + profile fields, and degrades on any error.
+  `tiktok()` uses the API when the key is set, else falls back to the agent
+  (`SOCIAL_TIMEOUT_MS` raised to 240s). Added the key to `.env.example`; the
+  seed streams scrape steps and exits cleanly (closes the OpenCode host).
 
 ## 20. Open TODOs / next steps
 

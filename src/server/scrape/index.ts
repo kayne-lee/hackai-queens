@@ -10,10 +10,16 @@ import {
   AgentTimeoutError,
   runAgentPromptStream,
 } from "~/server/opencode/client";
+import { fetchTikTokProfileVideos } from "./tiktok-api";
 import type { FileScrapeInput, ScrapeOptions, ScraperService } from "./types";
 
 const JSON_ONLY =
   "Respond with ONLY a valid JSON object. No prose, no markdown, no code fences.";
+
+// Social profiles make the agent drive a real browser and scroll to lazy-load
+// videos, which regularly takes longer than the default 120s. Progress streams
+// to the job/UI while it runs, so a longer budget is fine.
+const SOCIAL_TIMEOUT_MS = 240_000;
 
 const postSchema = z.object({
   caption: z.string().optional(),
@@ -196,6 +202,7 @@ async function scrapeWithPrompt(
   try {
     const text = await runAgentPromptStream(prompt, {
       onProgress: options?.onProgress,
+      timeoutMs: SOCIAL_TIMEOUT_MS,
     });
     const parsed = parseSocialResult(text, platform, handle);
     if (parsed) return parsed;
@@ -237,6 +244,13 @@ export const scraperService: ScraperService = {
   },
 
   tiktok(handle, options) {
+    // Prefer the deterministic ScrapeCreators API when configured. It returns
+    // the same fields the UI needs and never fights a browser/login wall.
+    const apiKey = process.env.SCRAPECREATORS_API_KEY;
+    if (apiKey) {
+      return fetchTikTokProfileVideos(handle, apiKey, options);
+    }
+    // Fallback: drive the local browser with the agent.
     return scrapeWithPrompt("TIKTOK", handle, tiktokPrompt(handle), options);
   },
 
