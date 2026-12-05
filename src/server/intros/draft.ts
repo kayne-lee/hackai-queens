@@ -2,9 +2,10 @@ import { z } from "zod";
 
 import { extractJson, parseStringArray, parseUgcEvidence } from "~/lib/json";
 import { db } from "~/server/db";
-import { getCity, resolveCity, type DiscoveryCity } from "~/server/discovery/cities";
+import { getCity, inferCityFromText, resolveCity, type DiscoveryCity } from "~/server/discovery/cities";
 import { tiktokProfileFeed, type TikTokProfileFeed } from "~/server/discovery/scrapecreators";
 import { runAgentPrompt } from "~/server/opencode/client";
+import { brandBrief } from "~/server/intros/brand-brief";
 import { draftCreator } from "~/server/pitches";
 import type { DraftCreator } from "~/server/pitches/draft";
 
@@ -70,10 +71,10 @@ export async function cachedIntroDrafts(keys: string[]): Promise<Map<string, Int
 // Context
 // ---------------------------------------------------------------------------
 
-type CreatorContext = DraftCreator & { city: DiscoveryCity | null; captions: string[] };
+export type CreatorContext = DraftCreator & { city: DiscoveryCity | null; captions: string[] };
 
 /** Everything we know about the creator. Add new onboarding answers here. */
-async function creatorContext(creatorId: string): Promise<CreatorContext | null> {
+export async function creatorContext(creatorId: string): Promise<CreatorContext | null> {
   const base = await draftCreator(creatorId);
   if (!base) return null;
   const profile = await db.creatorProfile.findUnique({
@@ -86,11 +87,15 @@ async function creatorContext(creatorId: string): Promise<CreatorContext | null>
   const captions = (profile?.portfolioItems ?? [])
     .map((item) => [...new Set([item.title, item.description].filter(Boolean))].join(" "))
     .filter(Boolean);
-  return { ...base, city: resolveCity(profile?.city), captions };
+  // No city set? Place them by caption hashtags (#kingstonontario, #queensu…).
+  return { ...base, city: resolveCity(profile?.city) ?? inferCityFromText([base.bio, ...captions]), captions };
 }
 
-type BusinessContext = {
+export type BusinessContext = {
   key: string;
+  id: string | null;
+  /** Agent-written "what is this place" (cached), when we have the business. */
+  about?: string;
   name: string;
   category: string | null;
   city: DiscoveryCity | null;
@@ -98,7 +103,7 @@ type BusinessContext = {
   posts: { url?: string; caption?: string; postedAt?: string; sponsored: boolean }[];
 };
 
-async function businessContext(
+export async function businessContext(
   personHandle: string,
   target: { localBusinessId?: string; businessHandle?: string },
 ): Promise<BusinessContext> {
@@ -140,6 +145,7 @@ async function businessContext(
 
   return {
     key: business?.id ?? handle ?? "unknown",
+    id: business?.id ?? null,
     name: business?.name ?? (handle ? `@${handle}` : "the brand"),
     category: business?.category ?? null,
     city: business ? getCity(business.cityKey) : null,
@@ -165,7 +171,7 @@ function hashtags(texts: string[]): Set<string> {
 }
 
 /** Concrete things the creator and the person share, for the model to pick from. */
-function findCommonGround(creator: CreatorContext, feed: TikTokProfileFeed | null, business: BusinessContext): string[] {
+export function findCommonGround(creator: CreatorContext, feed: TikTokProfileFeed | null, business: BusinessContext): string[] {
   const common: string[] = [];
   const theirText = [feed?.bio ?? "", ...(feed?.videos ?? []).map((v) => v.caption), ...business.posts.map((p) => p.caption ?? "")];
   const theirLower = theirText.join(" ").toLowerCase();
@@ -254,6 +260,7 @@ function describeBusiness(business: BusinessContext): string {
     `Name: ${business.name}`,
     business.category && `Type: ${business.category}`,
     business.city && `City: ${business.city.name}`,
+    business.about && `About them: ${business.about}`,
     business.posts.length
       ? `The person's content about them:\n${business.posts
           .map((p) => `- ${p.postedAt ? `${p.postedAt.slice(0, 7)}: ` : ""}"${(p.caption ?? "(no caption)").replace(/\s+/g, " ").slice(0, 200)}"`)
@@ -380,6 +387,12 @@ export async function draftWarmIntro(input: {
       ? `Looking at their ${business.name} video${business.posts.length > 1 ? "s" : ""}`
       : `Checking how they worked with ${business.name}`,
   );
+
+  if (business.id) {
+    step(`Reading up on ${business.name}`);
+    const brief = await brandBrief(business.id).catch(() => null);
+    if (brief?.ai) business.about = `${brief.summary}${brief.knownFor.length ? ` Known for: ${brief.knownFor.join(", ")}.` : ""}`;
+  }
 
   step("Finding what you have in common");
   const common = findCommonGround(creator, feed, business);

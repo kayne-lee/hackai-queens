@@ -122,7 +122,7 @@ function hostOf(url: string | null): string | null {
 
 type Page = { url: string; html: string };
 
-async function fetchPage(url: string): Promise<Page | null> {
+export async function fetchPage(url: string): Promise<Page | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
   try {

@@ -85,6 +85,8 @@
   --radius-chunkier: 1.125rem; /* 18px */
 
   /* Hard offset shadows: the brutalist accent. */
+  /* The one non-palette colour: the #recommended sticker on warm intros. */
+  --color-go-green: #3ddc84;
   --shadow-brutal-sm: 2px 2px 0 var(--color-ink);
   --shadow-brutal: 3px 3px 0 var(--color-ink);
   --shadow-brutal-lg: 6px 6px 0 var(--color-ink);
@@ -482,4 +484,25 @@
 }
 @keyframes cc-sk-pulse-gold {
   50% { background-color: var(--color-royal-gold-700); }
+}
+/* Free-layout skeleton: the card loader's look, but the children are laid
+   out with Tailwind to mirror a real card (see creator/intro-skeletons.tsx).
+   Blocks take their size and radius from utilities (revert-layer undoes the
+   unlayered 14px pill). */
+.cc-skeleton.cc-skeleton--free {
+  display: block;
+  padding: 0;
+  background: var(--color-bright-snow);
+}
+/* Bare lines with no card around them (section headings). */
+.cc-skeleton.cc-skeleton--plain {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+.cc-skeleton.cc-skeleton--free i.cc-sk-block {
+  height: revert-layer;
+  border-radius: revert-layer;
 }

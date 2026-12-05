@@ -3,8 +3,14 @@
 import { useState } from "react";
 
 import { FollowerSync } from "~/components/creator/follower-sync";
-import { IntroDraft } from "~/components/creator/intro-draft";
-import { Badge } from "~/components/ui/badge";
+import {
+  IntrosPageSkeleton,
+  WarmIntroListSkeleton,
+} from "~/components/creator/intro-skeletons";
+import {
+  RankingNote,
+  WarmIntroCard,
+} from "~/components/creator/warm-intro-card";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
@@ -13,7 +19,11 @@ import { api } from "~/trpc/react";
 export function IntrosClient() {
   const utils = api.useUtils();
   const connections = api.connection.list.useQuery();
-  const suggestions = api.connection.suggestions.useQuery();
+  const suggestions = api.connection.suggestions.useQuery(undefined, {
+    // Poll while the ranking agent curates the list in the background.
+    refetchInterval: (query) =>
+      query.state.data?.some((item) => item.rankingPending) ? 3000 : false,
+  });
 
   const add = api.connection.add.useMutation({
     onSuccess: () => {
@@ -30,6 +40,15 @@ export function IntrosClient() {
   });
 
   const [handle, setHandle] = useState("");
+  // Shares FollowerSync's query, so the page can wait for it too.
+  const followers = api.connection.followerStatus.useQuery();
+
+  // Show the page all at once: same-size skeletons until every card has data.
+  if (connections.isLoading || suggestions.isLoading || followers.isLoading) {
+    return <IntrosPageSkeleton />;
+  }
+  // The first ranking reorders and filters the list, so hold the cards until it's done.
+  const ranking = suggestions.data?.some((item) => item.rankingPending);
 
   return (
     <div className="flex flex-col gap-8">
@@ -111,52 +130,16 @@ export function IntrosClient() {
           Brands Your Mutuals Worked With
         </h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
-          People in your circle (mutuals and TikTok followers) have worked with
-          these local businesses. Ask for an intro instead of cold outreach.
+          People in your circle who already worked with these local businesses,
+          best fit for you first.
         </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {suggestions.data?.length ? (
+        {ranking && <RankingNote />}
+        <div className="mt-4 flex flex-col gap-4">
+          {ranking ? (
+            <WarmIntroListSkeleton />
+          ) : suggestions.data?.length ? (
             suggestions.data.map((suggestion) => (
-              <Card key={suggestion.id} className="flex flex-col p-5">
-                <p className="text-cool-sky-200 text-sm">
-                  {suggestion.relation === "MUTUAL"
-                    ? "Your mutual"
-                    : "Your follower"}{" "}
-                  <span className="text-ink font-bold">
-                    {suggestion.mutual}
-                  </span>{" "}
-                  worked with{" "}
-                  <span className="text-ink font-bold">
-                    {suggestion.businessName ?? suggestion.businessHandle}
-                  </span>
-                  .
-                </p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Badge tone="gold">
-                    {suggestion.stage === "ACTIVE" ? "Recent" : "Past"}
-                  </Badge>
-                  <span className="text-cool-sky-300 text-xs font-medium">
-                    via {suggestion.creatorHandle}
-                  </span>
-                </div>
-                <div className="mt-3 flex-1">
-                  <IntroDraft
-                    personHandle={suggestion.creatorHandle}
-                    localBusinessId={suggestion.localBusinessId}
-                    businessHandle={suggestion.businessHandle}
-                    initialDraft={suggestion.draft}
-                  />
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <BrutalButton
-                    href="/creator/portfolios"
-                    variant="ghost"
-                    size="sm"
-                  >
-                    Attach a Portfolio
-                  </BrutalButton>
-                </div>
-              </Card>
+              <WarmIntroCard key={suggestion.id} item={suggestion} />
             ))
           ) : (
             <p className="text-cool-sky-300 text-sm">
