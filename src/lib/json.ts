@@ -57,6 +57,7 @@ export const scrapeResultSchema = z.object({
         url: z.string().optional(),
         likes: z.number().optional(),
         views: z.number().optional(),
+        postedAt: z.string().optional(),
         taggedHandles: z.array(z.string()).optional(),
       }),
     )

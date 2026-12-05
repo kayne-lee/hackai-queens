@@ -169,6 +169,12 @@ function deriveNiche(text: string): string[] {
   return found.length ? [...new Set(found)].slice(0, 4) : ["lifestyle", "ugc"];
 }
 
+function postTimestamp(postedAt: string | undefined): number {
+  if (!postedAt) return Number.NEGATIVE_INFINITY;
+  const time = Date.parse(postedAt);
+  return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
+}
+
 function hashtags(text: string | undefined): string[] {
   if (!text) return [];
   const matches = text.match(/#[\p{L}\p{N}_]+/gu) ?? [];
@@ -223,7 +229,18 @@ async function seedScrapedCreator(
     `${bio} ${posts.map((post) => post.caption ?? "").join(" ")}`,
   );
 
-  const withUrl = posts.filter((post) => Boolean(post.url));
+  // Latest 10 videos across Instagram + TikTok (newest first; preserve the
+  // model's order when timestamps are missing).
+  const latestVideos = posts
+    .map((post, index) => ({ post, index }))
+    .filter(({ post }) => Boolean(post.url))
+    .sort((a, b) => {
+      const delta =
+        postTimestamp(b.post.postedAt) - postTimestamp(a.post.postedAt);
+      return delta !== 0 ? delta : a.index - b.index;
+    })
+    .slice(0, 10)
+    .map(({ post }) => post);
 
   const user = await db.user.create({
     data: {
@@ -242,7 +259,7 @@ async function seedScrapedCreator(
           followerCount: followers || null,
           avgViews: avgViews || null,
           portfolioItems: {
-            create: withUrl.slice(0, 10).map((post, index) => ({
+            create: latestVideos.map((post, index) => ({
               type: "VIDEO",
               url: post.url as string,
               title: (post.caption ?? `Post ${index + 1}`).slice(0, 100),
@@ -294,8 +311,8 @@ async function seedScrapedCreator(
 
   console.log(
     `  Seeded scraped creator @naveini (${niche.join(", ")}) with ${
-      withUrl.length
-    } portfolio items and ${deals} brand deals.`,
+      latestVideos.length
+    } latest videos and ${deals} brand deals.`,
   );
 
   return user;

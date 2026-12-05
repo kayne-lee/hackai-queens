@@ -69,7 +69,7 @@ function buildSections(input: {
       id: "work",
       type: "videos",
       title: "Selected work",
-      itemIds: input.itemIds.slice(0, 6),
+      itemIds: input.itemIds.slice(0, 10),
     },
     {
       id: "stats",

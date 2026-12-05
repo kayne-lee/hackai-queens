@@ -16,9 +16,9 @@ function instagramPrompt(handle: string): string {
   return `You are a social-media researcher with a browser tool connected to the local browser.
 Open https://www.instagram.com/${user}/ and read the public profile.
 Extract whatever is visible: display name, bio, follower count, average recent views, city,
-and up to 8 recent posts (caption, permalink, likes, views, tagged @handles).
+and the 10 most recent videos, newest first (caption, permalink, likes, views, postedAt, tagged @handles).
 ${JSON_ONLY}
-Shape: {"platform":"INSTAGRAM","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"likes":number,"views":number,"taggedHandles":string[]}]}`;
+Shape: {"platform":"INSTAGRAM","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"likes":number,"views":number,"postedAt":string,"taggedHandles":string[]}]}`;
 }
 
 function tiktokPrompt(handle: string): string {
@@ -26,9 +26,9 @@ function tiktokPrompt(handle: string): string {
   return `You are a social-media researcher with a browser tool connected to the local browser.
 Open https://www.tiktok.com/@${user} and read the profile and the post descriptions.
 Extract whatever is visible: display name, bio, follower count, average views, city,
-and up to 8 recent posts (description text, url, likes, views, tagged @handles).
+and the 10 most recent videos, newest first (description text, url, likes, views, postedAt, tagged @handles).
 ${JSON_ONLY}
-Shape: {"platform":"TIKTOK","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"likes":number,"views":number,"taggedHandles":string[]}]}`;
+Shape: {"platform":"TIKTOK","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"likes":number,"views":number,"postedAt":string,"taggedHandles":string[]}]}`;
 }
 
 function degraded(
