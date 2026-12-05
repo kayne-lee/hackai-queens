@@ -1,0 +1,441 @@
+"use client";
+
+import Link from "next/link";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+
+import {
+  UgcVideoTile,
+  VideoModal,
+  useVideoModal,
+  type UgcVideo,
+} from "~/components/creator/ugc-video";
+import { Badge } from "~/components/ui/badge";
+import { BrutalButton } from "~/components/ui/brutal-button";
+import { GlassCard } from "~/components/ui/glass-card";
+import type { UgcEvidence } from "~/lib/json";
+import { cn } from "~/lib/utils";
+import { api } from "~/trpc/react";
+
+const KIND_LABEL: Record<string, string> = {
+  COAUTHOR: "Collab post",
+  TAGGED_POST: "Tagged them",
+  BUSINESS_TAG: "Featured",
+  TIKTOK_MENTION: "TikTok",
+};
+
+type PlatformVideo = {
+  id: string;
+  url: string;
+  thumbnailUrl: string | null;
+  title: string | null;
+  creatorName: string;
+  creatorHandle: string | null;
+};
+
+/** On-platform creators' videos first, then discovered creator videos. */
+export function businessVideos(business: {
+  platformVideos: PlatformVideo[];
+  evidence: UgcEvidence[];
+}): UgcVideo[] {
+  const platform: UgcVideo[] = business.platformVideos.map((video) => ({
+    key: `p-${video.id}`,
+    url: video.url,
+    thumbnail: video.thumbnailUrl,
+    handle: video.creatorHandle ?? video.creatorName,
+    caption: video.title,
+    onPlatform: true,
+  }));
+  const seen = new Set(platform.map((video) => video.url));
+  const discovered: UgcVideo[] = business.evidence
+    .filter((item) => item.url && !seen.has(item.url))
+    .map((item) => ({
+      key: `e-${item.url}`,
+      url: item.url,
+      thumbnail: item.thumbnail,
+      handle: item.creatorHandle,
+      caption: item.caption,
+      views: item.views,
+      sponsored: item.sponsored,
+      label: KIND_LABEL[item.kind] ?? item.kind,
+    }));
+  return [...platform, ...discovered];
+}
+
+const CATEGORY_LABEL: Record<string, string> = {
+  cafe: "Cafe",
+  dessert: "Dessert",
+  food: "Restaurant",
+};
+
+function placeLine(category: string | null, address: string | null): string {
+  const label = category ? (CATEGORY_LABEL[category] ?? category) : "Local spot";
+  return address ? `${label} on ${address}` : label;
+}
+
+export function statusBadge(status: string, platformVideos: number) {
+  if (status === "CONFIRMED") return { tone: "rose" as const, label: "Hires creators" };
+  if (status === "LIKELY") return { tone: "sky" as const, label: "Creators post here" };
+  if (platformVideos > 0) return { tone: "gold" as const, label: "Platform creator video" };
+  if (status === "NONE_FOUND") return { tone: "glass" as const, label: "No creator videos yet" };
+  if (status === "ERROR") return { tone: "glass" as const, label: "Couldn't check yet" };
+  return { tone: "glass" as const, label: "Not checked yet" };
+}
+
+function compact(value: number | null | undefined): string | null {
+  if (value == null) return null;
+  return Intl.NumberFormat("en", { notation: "compact" }).format(value);
+}
+
+/** Copies a prepared intro message; the label confirms what happened. */
+function CopyIntroButton({ message }: { message: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <BrutalButton
+      size="sm"
+      variant="accent"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(message);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        } catch {
+          setCopied(false);
+        }
+      }}
+    >
+      {copied ? "Intro message copied" : "Copy intro message"}
+    </BrutalButton>
+  );
+}
+
+const CATEGORY_FILTERS: Array<{ id: LocalCategory | null; label: string }> = [
+  { id: null, label: "All" },
+  { id: "food", label: "Restaurants" },
+  { id: "cafe", label: "Cafes" },
+  { id: "dessert", label: "Desserts" },
+];
+
+type LocalCategory = "cafe" | "dessert" | "food";
+
+const PAGE_SIZE = 40;
+
+const controlClass =
+  "h-11 rounded-chunky border-2 border-ink bg-white px-3 text-sm font-bold text-ink shadow-brutal-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-kiss-500";
+
+/** Mirror the picked city into the URL so a reload / shared link keeps it. */
+function setUrlParam(key: string, value: string | null) {
+  const url = new URL(window.location.href);
+  if (value) url.searchParams.set(key, value);
+  else url.searchParams.delete(key);
+  window.history.replaceState(null, "", url);
+}
+
+function useDebounced<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return debounced;
+}
+
+/**
+ * "Brands to pitch": local businesses in a city that creators already make
+ * videos for and that aren't on the platform yet. Creators can pick another
+ * supported city, search every food spot we know there, and filter by type.
+ */
+export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
+  const utils = api.useUtils();
+  const { playing, play, close } = useVideoModal();
+  const [cityKey, setCityKey] = useState<string | undefined>(() =>
+    typeof window === "undefined" ? undefined : (new URL(window.location.href).searchParams.get("city") ?? undefined),
+  );
+  const [searchText, setSearchText] = useState("");
+  const [category, setCategory] = useState<LocalCategory | null>(null);
+  const search = useDebounced(searchText.trim(), 250);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  // A new search / filter / city starts from the first page again.
+  useEffect(() => setLimit(PAGE_SIZE), [search, category, cityKey]);
+
+  const query = api.creator.localBusinesses.useQuery(
+    { cityKey, search: search || undefined, category: category ?? undefined, take: limit },
+    {
+      placeholderData: keepPreviousData,
+      // Keep polling while a discovery job is running.
+      refetchInterval: (q) => {
+        const status = q.state.data?.discovery?.status;
+        return status === "PENDING" || status === "RUNNING" ? 5000 : false;
+      },
+    },
+  );
+  const refresh = api.creator.refreshLocalBusinesses.useMutation({
+    onSuccess: () => void utils.creator.localBusinesses.invalidate(),
+  });
+  const saveCity = api.creator.updateProfile.useMutation({
+    onSuccess: async () => {
+      setCityKey(undefined);
+      setUrlParam("city", null);
+      await Promise.all([
+        utils.creator.localBusinesses.invalidate(),
+        utils.creator.platformBrands.invalidate(),
+        utils.creator.getProfile.invalidate(),
+      ]);
+    },
+  });
+
+  const pickCity = (key: string) => {
+    const next = key || undefined;
+    setCityKey(next);
+    setUrlParam("city", next ?? null);
+  };
+
+  const data = query.data;
+  if (query.isLoading) {
+    return <p className="text-sm font-bold text-cool-sky-300">Finding brands near you…</p>;
+  }
+  if (!data) {
+    return <p className="text-sm font-bold text-ink">We couldn&apos;t load local brands. Try refreshing.</p>;
+  }
+
+  const cityPicker = (
+    <label className="flex min-w-0 flex-col gap-1.5 text-xs font-black uppercase tracking-wide text-ink">
+      Location
+      <select
+        aria-label="Pick a city"
+        value={data.city?.key ?? ""}
+        onChange={(event) => pickCity(event.target.value)}
+        className={cn(controlClass, "pr-8")}
+      >
+        {!data.city && <option value="">Pick a city…</option>}
+        {data.cities.map((city) => (
+          <option key={city.key} value={city.key}>
+            {city.name}, {city.region}
+            {city.key === data.homeCityKey ? " (your city)" : ""}
+          </option>
+        ))}
+        <option disabled>More cities coming soon</option>
+      </select>
+    </label>
+  );
+
+  if (!data.supported || !data.city) {
+    return (
+      <GlassCard brutal className="flex flex-col gap-4 p-6">
+        <div>
+          <h2 className="text-2xl font-black text-ink">Brands to pitch</h2>
+          <p className="mt-2 max-w-prose text-sm text-cool-sky-200">
+            Pick a city to see local cafes and restaurants that already work with creators. We
+            cover {data.cities.map((city) => city.name).join(" and ")} so far.
+          </p>
+        </div>
+        <div className="max-w-xs">{cityPicker}</div>
+        <BrutalButton href="/creator/profile" size="sm" variant="ghost" className="w-fit">
+          Set your city on your profile
+        </BrutalButton>
+      </GlassCard>
+    );
+  }
+
+  const city = data.city;
+  const viewingOther = city.key !== data.homeCityKey;
+  const searching = data.searching;
+  const running = data.discovery?.status === "PENDING" || data.discovery?.status === "RUNNING";
+  const { recommendations, stats } = data;
+
+  return (
+    <section aria-labelledby={embedded ? undefined : "brands-heading"} className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          {!embedded && (
+            <h2 id="brands-heading" className="text-2xl font-black text-ink">
+              Brands to pitch in {city.name}
+            </h2>
+          )}
+          <p className="mt-1 max-w-prose text-sm text-cool-sky-200">
+            Local spots creators already make videos for. None of them are on Creator Circle yet, so
+            you&apos;d be first.
+          </p>
+        </div>
+        {running ? (
+          <Badge tone="gold">Scanning {city.name}</Badge>
+        ) : !searching && recommendations.length === 0 ? (
+          <BrutalButton
+            size="sm"
+            variant="primary"
+            disabled={refresh.isPending}
+            onClick={() => refresh.mutate({ cityKey: city.key })}
+          >
+            Scan {city.name}
+          </BrutalButton>
+        ) : null}
+      </div>
+
+      <GlassCard brutal className="flex flex-col gap-4 p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
+          {cityPicker}
+          <label className="flex min-w-0 flex-col gap-1.5 text-xs font-black uppercase tracking-wide text-ink">
+            Search
+            <input
+              type="search"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder={`Search ${city.name} restaurants, cafes, streets…`}
+              className={cn(controlClass, "w-full font-medium placeholder:text-ink/40")}
+            />
+          </label>
+        </div>
+        <div role="group" aria-label="Filter by type" className="flex flex-wrap items-center gap-2">
+          {CATEGORY_FILTERS.map((filter) => {
+            const selected = category === filter.id;
+            const count = filter.id && data.categoryCounts ? data.categoryCounts[filter.id] : null;
+            return (
+              <button
+                key={filter.label}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setCategory(filter.id)}
+                className={cn(
+                  "rounded-full border-2 border-ink px-3 py-1 text-sm font-black text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-kiss-500",
+                  selected ? "bg-royal-gold-500 shadow-brutal-sm" : "bg-white hover:bg-cool-sky-900",
+                )}
+              >
+                {filter.label}
+                {count != null ? <span className="ml-1 tabular-nums text-ink/60">{count}</span> : null}
+              </button>
+            );
+          })}
+          {(searching || viewingOther) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchText("");
+                setCategory(null);
+                if (viewingOther && data.homeCityKey) pickCity(data.homeCityKey);
+              }}
+              className="text-sm font-bold text-ink underline underline-offset-2"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        {viewingOther && (
+          <div className="flex flex-wrap items-center gap-3 text-sm text-ink">
+            <span className="font-bold">
+              You&apos;re browsing {city.name}
+              {data.homeCityKey ? ", not your profile city." : "."}
+            </span>
+            <BrutalButton
+              size="sm"
+              variant="ghost"
+              disabled={saveCity.isPending}
+              onClick={() => saveCity.mutate({ city: `${city.name}, ${city.region}` })}
+            >
+              {saveCity.isPending ? "Saving…" : `Make ${city.name} my city`}
+            </BrutalButton>
+          </div>
+        )}
+      </GlassCard>
+
+      {searching && (
+        <p className="text-sm font-bold text-ink" aria-live="polite">
+          {data.stats?.matches ?? 0} {data.stats?.matches === 1 ? "spot" : "spots"}
+          {search ? ` matching “${search}”` : ""}
+          {data.stats && data.stats.matches > recommendations.length
+            ? ` (showing ${recommendations.length})`
+            : ""}
+          . Spots with creator videos come first.
+        </p>
+      )}
+
+      {recommendations.length === 0 ? (
+        <GlassCard brutal className="p-6">
+          <p className="text-sm font-bold text-ink">
+            {searching
+              ? `No ${city.name} spots match that. Try another name or street, or clear the filters.`
+              : running
+                ? "We're finding local businesses and checking which creators post about them. This takes a few minutes."
+                : `We haven't found ${city.name} brands with creator videos yet. Start a scan to look.`}
+          </p>
+        </GlassCard>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {recommendations.map((business) => {
+            const followers = compact(business.igFollowers);
+            const videos = businessVideos(business);
+            const badge = statusBadge(business.ugcStatus, business.platformVideos.length);
+            const href = `/creator/local-brands/${business.id}`;
+            return (
+              <li key={business.id}>
+                <GlassCard brutal className="flex flex-col gap-4 p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link href={href} className="text-xl font-black text-ink hover:underline">
+                        {business.name}
+                      </Link>
+                      <p className="text-sm text-cool-sky-200">{placeLine(business.category, business.address)}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Badge tone={badge.tone}>{badge.label}</Badge>
+                      {business.nicheFit && <Badge tone="glass">Fits your niche</Badge>}
+                    </div>
+                  </div>
+
+                  {business.mutuals.length > 0 && (
+                    <p className="text-sm font-bold text-ink">
+                      Your mutual {business.mutuals.map((m) => `@${m}`).join(", ")} made a video for them.
+                    </p>
+                  )}
+
+                  {videos.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {videos.slice(0, 4).map((video, index) => (
+                        <div key={video.key} className={index === 3 ? "hidden sm:block" : undefined}>
+                          <UgcVideoTile video={video} onPlay={play} size="sm" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {business.introMessage && <CopyIntroButton message={business.introMessage} />}
+                    <BrutalButton href={href} size="sm" variant={business.introMessage ? "ghost" : "primary"}>
+                      {videos.length > 4 ? `See all ${videos.length} videos` : "View brand"}
+                    </BrutalButton>
+                    {business.igHandle && (
+                      <BrutalButton href={`https://www.instagram.com/${business.igHandle}/`} size="sm" variant="ghost">
+                        @{business.igHandle}
+                        {followers ? ` (${followers})` : ""}
+                      </BrutalButton>
+                    )}
+                  </div>
+                </GlassCard>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {searching && stats && stats.matches > recommendations.length && (
+        <BrutalButton
+          size="sm"
+          variant="ghost"
+          className="w-fit self-center"
+          disabled={query.isFetching}
+          onClick={() => setLimit((value) => value + PAGE_SIZE)}
+        >
+          {query.isFetching ? "Loading…" : `Show more (${stats.matches - recommendations.length} left)`}
+        </BrutalButton>
+      )}
+
+      {stats && (
+        <p className="text-xs text-cool-sky-300">
+          {stats.checked} of {stats.total} {city.name} food spots checked so far.
+          {data.cityInferred ? ` We placed you in ${data.city.name} from your video hashtags.` : ""}
+        </p>
+      )}
+
+      <VideoModal video={playing} onClose={close} />
+    </section>
+  );
+}

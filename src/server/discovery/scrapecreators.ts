@@ -1,0 +1,344 @@
+import { z } from "zod";
+
+import { cached, DAY } from "~/server/cache";
+
+/**
+ * ScrapeCreators client for local-business UGC checks.
+ *
+ * Every call is:
+ *  - cached in `ScrapeCache` (per-endpoint TTL; 404s are negative-cached), and
+ *    also asks ScrapeCreators for its own `cache_max_age` where supported
+ *    (their cache hits cost 0 credits);
+ *  - throttled (max 3 in flight, ≥250ms between request starts);
+ *  - retried on 429/5xx with exponential backoff (honours Retry-After).
+ *
+ * Docs: https://docs.scrapecreators.com
+ */
+
+const BASE_URL = "https://api.scrapecreators.com";
+const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_CONCURRENT = 3;
+const MIN_INTERVAL_MS = 250;
+const MAX_RETRIES = 3;
+
+export function scrapeCreatorsKey(): string | undefined {
+  const key = process.env.SCRAPECREATORS_API_KEY?.trim();
+  if (!key) return undefined;
+  return key;
+}
+
+/** `credits_remaining` from the most recent live (uncached) response. */
+export let lastCreditsRemaining: number | undefined;
+
+export class ScrapeCreatorsError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "ScrapeCreatorsError";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Throttle
+// ---------------------------------------------------------------------------
+
+let active = 0;
+let lastStart = 0;
+const waiters: (() => void)[] = [];
+
+async function acquire(): Promise<void> {
+  if (active >= MAX_CONCURRENT) {
+    await new Promise<void>((resolve) => waiters.push(resolve));
+  }
+  active += 1;
+  const wait = lastStart + MIN_INTERVAL_MS - Date.now();
+  lastStart = Math.max(Date.now(), lastStart + MIN_INTERVAL_MS);
+  if (wait > 0) await sleep(wait);
+}
+
+function release(): void {
+  active -= 1;
+  waiters.shift()?.();
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// ---------------------------------------------------------------------------
+// Core GET
+// ---------------------------------------------------------------------------
+
+type NotFound = { __notFound: true };
+const isNotFound = (value: unknown): value is NotFound =>
+  typeof value === "object" && value !== null && "__notFound" in value;
+
+async function rawGet(path: string, params: Record<string, string>): Promise<unknown> {
+  const apiKey = scrapeCreatorsKey();
+  if (!apiKey) throw new ScrapeCreatorsError("SCRAPECREATORS_API_KEY is not set");
+
+  const url = new URL(path, BASE_URL);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+
+  for (let attempt = 0; ; attempt += 1) {
+    await acquire();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { "x-api-key": apiKey, accept: "application/json" },
+        signal: controller.signal,
+      });
+    } catch (error) {
+      clearTimeout(timer);
+      release();
+      if (attempt < MAX_RETRIES) {
+        await sleep(1000 * 2 ** attempt);
+        continue;
+      }
+      throw new ScrapeCreatorsError(
+        `ScrapeCreators request failed: ${error instanceof Error ? error.message : "unknown"}`,
+      );
+    }
+    clearTimeout(timer);
+    release();
+
+    if (response.status === 404) return { __notFound: true } satisfies NotFound;
+
+    if ((response.status === 429 || response.status >= 500) && attempt < MAX_RETRIES) {
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1500 * 2 ** attempt;
+      await sleep(Math.min(delay, 30_000));
+      continue;
+    }
+
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      throw new ScrapeCreatorsError(
+        `ScrapeCreators ${path} → HTTP ${response.status}${body ? `: ${body.slice(0, 200)}` : ""}`,
+        response.status,
+      );
+    }
+    const json = (await response.json()) as unknown;
+    const remaining = (json as { credits_remaining?: unknown } | null)?.credits_remaining;
+    if (typeof remaining === "number") lastCreditsRemaining = remaining;
+    return json;
+  }
+}
+
+/** Cached GET. Returns null for 404 / not-found (also cached). */
+async function scGet(
+  path: string,
+  params: Record<string, string>,
+  ttlMs: number,
+): Promise<unknown> {
+  const sorted = Object.entries(params).sort(([a], [b]) => a.localeCompare(b));
+  const key = `sc:${path}?${new URLSearchParams(sorted).toString()}`;
+  const value = await cached(key, ttlMs, () => rawGet(path, params));
+  return isNotFound(value) ? null : value;
+}
+
+// ---------------------------------------------------------------------------
+// Endpoints (schemas validate only what we read)
+// ---------------------------------------------------------------------------
+
+const igNodeSchema = z
+  .object({
+    shortcode: z.string().optional(),
+    thumbnail_src: z.string().optional(),
+    display_url: z.string().optional(),
+    taken_at_timestamp: z.number().optional(),
+    edge_media_to_caption: z
+      .object({
+        edges: z.array(z.object({ node: z.object({ text: z.string().optional() }).partial() })).optional(),
+      })
+      .partial()
+      .optional(),
+    edge_media_to_tagged_user: z
+      .object({
+        edges: z
+          .array(z.object({ node: z.object({ user: z.object({ username: z.string().optional() }).partial() }).partial() }))
+          .optional(),
+      })
+      .partial()
+      .optional(),
+    coauthor_producers: z.array(z.object({ username: z.string().optional() }).partial()).optional(),
+    owner: z.object({ username: z.string().optional() }).partial().optional(),
+    is_paid_partnership: z.boolean().nullish(),
+    is_ad: z.boolean().nullish(),
+  })
+  .partial();
+
+const igProfileSchema = z
+  .object({
+    data: z
+      .object({
+        user: z
+          .object({
+            id: z.string().optional(),
+            username: z.string().optional(),
+            full_name: z.string().optional(),
+            biography: z.string().optional(),
+            external_url: z.string().nullish(),
+            category_name: z.string().nullish(),
+            is_business_account: z.boolean().optional(),
+            edge_followed_by: z.object({ count: z.number().optional() }).partial().optional(),
+            edge_owner_to_timeline_media: z
+              .object({ edges: z.array(z.object({ node: igNodeSchema })).optional() })
+              .partial()
+              .optional(),
+          })
+          .partial(),
+      })
+      .partial(),
+  })
+  .partial();
+
+export type IgPost = {
+  url?: string;
+  /** Author; differs from the profile on collab posts made by the other account. */
+  owner?: string;
+  paidPartnership: boolean;
+  caption: string;
+  thumbnail?: string;
+  postedAt?: string;
+  taggedUsers: string[];
+  coauthors: string[];
+};
+
+export type IgProfile = {
+  id?: string;
+  username: string;
+  fullName?: string;
+  bio?: string;
+  externalUrl?: string;
+  category?: string;
+  followers?: number;
+  posts: IgPost[];
+};
+
+function toIso(seconds?: number): string | undefined {
+  return typeof seconds === "number" ? new Date(seconds * 1000).toISOString() : undefined;
+}
+
+export async function instagramProfile(handle: string): Promise<IgProfile | null> {
+  const clean = handle.replace(/^@/, "").trim().toLowerCase();
+  const raw = await scGet("/v1/instagram/profile", { handle: clean, trim: "true", cache_max_age: "7d" }, 7 * DAY);
+  const user = igProfileSchema.safeParse(raw).data?.data?.user;
+  if (!user?.username) return null;
+  return {
+    id: user.id,
+    username: user.username.toLowerCase(),
+    fullName: user.full_name,
+    bio: user.biography,
+    externalUrl: user.external_url ?? undefined,
+    category: user.category_name ?? undefined,
+    followers: user.edge_followed_by?.count,
+    posts: (user.edge_owner_to_timeline_media?.edges ?? []).map(({ node }) => ({
+      url: node.shortcode ? `https://www.instagram.com/p/${node.shortcode}/` : undefined,
+      owner: node.owner?.username?.toLowerCase(),
+      paidPartnership: Boolean(node.is_paid_partnership ?? node.is_ad),
+      caption: node.edge_media_to_caption?.edges?.[0]?.node.text ?? "",
+      thumbnail: node.thumbnail_src ?? node.display_url,
+      postedAt: toIso(node.taken_at_timestamp),
+      taggedUsers: (node.edge_media_to_tagged_user?.edges ?? [])
+        .map((edge) => edge.node.user?.username?.toLowerCase())
+        .filter((name): name is string => Boolean(name)),
+      coauthors: (node.coauthor_producers ?? [])
+        .map((coauthor) => coauthor.username?.toLowerCase())
+        .filter((name): name is string => Boolean(name)),
+    })),
+  };
+}
+
+const tiktokSearchSchema = z
+  .object({
+    search_item_list: z
+      .array(
+        z
+          .object({
+            aweme_info: z.unknown().optional(),
+          })
+          .passthrough(),
+      )
+      .optional(),
+  })
+  .partial();
+
+const awemeSchema = z
+  .object({
+    aweme_id: z.string().optional(),
+    desc: z.string().optional(),
+    create_time: z.number().optional(),
+    is_paid_partnership: z.boolean().nullish(),
+    is_ad: z.boolean().nullish(),
+    statistics: z.object({ play_count: z.number().optional() }).partial().optional(),
+    author: z.object({ unique_id: z.string().optional(), follower_count: z.number().optional() }).partial().optional(),
+    video: z
+      .object({
+        cover: z.object({ url_list: z.array(z.string()).optional() }).partial().optional(),
+        dynamic_cover: z.object({ url_list: z.array(z.string()).optional() }).partial().optional(),
+      })
+      .partial()
+      .optional(),
+  })
+  .partial();
+
+export type TikTokVideo = {
+  url?: string;
+  caption: string;
+  author: string;
+  authorFollowers?: number;
+  views?: number;
+  postedAt?: string;
+  thumbnail?: string;
+  paidPartnership: boolean;
+};
+
+/** TikTok keyword search (videos). */
+export async function tiktokKeywordSearch(query: string): Promise<TikTokVideo[]> {
+  const raw = await scGet(
+    "/v1/tiktok/search/keyword",
+    { query, sort_by: "relevance", date_posted: "all-time", trim: "true" },
+    3 * DAY,
+  );
+  const items = tiktokSearchSchema.safeParse(raw).data?.search_item_list ?? [];
+  const videos: TikTokVideo[] = [];
+  for (const item of items) {
+    // Items are the aweme itself (verified 2026-12-05); older docs wrap it in
+    // `aweme_info`, so accept both.
+    const aweme = awemeSchema.safeParse(item.aweme_info ?? item).data;
+    const author = aweme?.author?.unique_id?.toLowerCase();
+    if (!aweme || !author) continue;
+    videos.push({
+      url: aweme.aweme_id ? `https://www.tiktok.com/@${author}/video/${aweme.aweme_id}` : undefined,
+      caption: aweme.desc ?? "",
+      author,
+      authorFollowers: aweme.author?.follower_count,
+      views: aweme.statistics?.play_count,
+      postedAt: toIso(aweme.create_time),
+      thumbnail: aweme.video?.dynamic_cover?.url_list?.[0] ?? aweme.video?.cover?.url_list?.[0],
+      paidPartnership: Boolean(aweme.is_paid_partnership ?? aweme.is_ad),
+    });
+  }
+  return videos;
+}
+
+const googleSchema = z
+  .object({
+    results: z
+      .array(z.object({ url: z.string().optional(), title: z.string().optional(), description: z.string().optional() }).partial())
+      .optional(),
+  })
+  .partial();
+
+export type GoogleResult = { url: string; title?: string; description?: string };
+
+export async function googleSearch(query: string): Promise<GoogleResult[]> {
+  const raw = await scGet("/v1/google/search", { query, region: "CA" }, 14 * DAY);
+  return (googleSchema.safeParse(raw).data?.results ?? [])
+    .filter((result): result is GoogleResult => Boolean(result.url));
+}

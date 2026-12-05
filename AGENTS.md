@@ -30,7 +30,7 @@ pnpm typecheck      # the gate — do NOT run `next build` during development
 ```
 
 Demo logins (password `demo1234`): `demo` (creator), `naveini` (scraped creator),
-`brand` (business).
+`brand` (business), `ygk` (Kingston, ON creator — sees local-brand recommendations).
 
 ## 3. NON-NEGOTIABLE: the app must run under Bun
 
@@ -70,6 +70,8 @@ src/
     agents/            # developer-authored agent prompts (brand-plan.md + loader)
     opencode/client.ts # embedded OpenCode host + runAgentPrompt (Bun-only)
     scrape/            # ScraperService: IG/TikTok agent, Playwright website, PDF/image
+    discovery/         # off-platform local businesses + UGC checks (see §9b)
+    cache.ts           # DB-backed ScrapeCache for third-party API responses
     jobs/              # DB-backed Job queue + in-process worker
     db.ts              # Prisma singleton
   instrumentation.ts   # starts the job worker once at boot
@@ -237,12 +239,104 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
 - Live IG/TikTok is fragile (login walls, bot checks). Always keep the manual
   entry / seed fallback working.
 
+## 9b. Local business discovery (`src/server/discovery`)
+
+For creators with no warm intro: real local businesses that are **not on the
+platform** but already work with UGC creators. Kingston, ON first.
+
+- **Cities** live in `cities.ts` (bbox, aliases, local terms). `resolveCity()`
+  maps free-form creator input ("Kingston, ON", "ygk") → `kingston-on`; a bare
+  "Kingston, Jamaica" does not match. Add a city there to support it.
+- **Focus: food only for now** — cafes, dessert spots (bakery/ice cream/
+  dessert cuisine), restaurants/local takeout (`CATEGORY_TAGS` in `osm.ts`).
+  Kingston = Kingston, Ontario, Canada (verified: all K7K/K7L/K7M/K7P postal
+  codes, province ON). Rows that fall out of focus are deleted on the next run.
+- **Businesses come from OpenStreetMap** (`osm.ts`, Overpass API, bbox query).
+  Public Overpass servers are often at capacity (502), so it **rotates
+  mirrors**. The area-name lookup `area["name"="Kingston"]` hits **Kingston,
+  Jamaica** — always use the bbox. Chains (`brand` tag, plus the
+  `CHAIN_NAME_KEYS` denylist for chains OSM leaves untagged, e.g. BeaverTails,
+  KINTON, Columbus Café) and institutional kitchens are dropped; same-name
+  locations collapse via `nameKey`. Stored in `LocalBusiness` (not
+  `BusinessProfile`, which requires a User).
+- **UGC check** (`ugc.ts`, deterministic, no LLM) via **ScrapeCreators**
+  (`scrapecreators.ts`, `SCRAPECREATORS_API_KEY`): resolve IG handle (OSM tag →
+  website social links → Google search; candidates ranked by name similarity
+  and verified, since sites embed unrelated IG links) → IG profile (collab
+  posts authored/co-authored by others; tags on posts with ≤4 tags — venue
+  lineups tag 15–30 performers) → TikTok keyword search (videos naming the
+  business; `is_paid_partnership`/`is_ad` flags). Then an **LLM pass**
+  (`runAgentPrompt`, cached 30 days) keeps only real UGC creators and drops
+  bands, venues, tourism/BIA/city accounts; a keyword heuristic is the fallback.
+  Paid flags / `#ad` / `#gifted` weigh more; each creator counts once.
+  → `CONFIRMED` (paid/collab evidence) | `LIKELY` (several organic creator
+  posts) | `NONE_FOUND` | `ERROR`, plus evidence JSON (`ugcEvidenceSchema` in
+  `src/lib/json.ts`). About 2–3 credits per business; the script prints
+  `credits_remaining`. IG tagged-posts was dropped: it returned only the
+  business's own undated 2018-era posts.
+  Evidence is mirrored into `KnownDeal` (`syncKnownDeals`) so warm intros pick
+  it up.
+- **Why not the OpenCode agent?** Tested 2026-12-05: its `websearch` tool hangs
+  about 60s per call and IG is login-walled via `webfetch`; a 6-café prompt timed
+  out at 240s. The agent stays for summaries; discovery uses direct APIs.
+- **Caching / rate limits**: every ScrapeCreators/Overpass/website call goes
+  through `cached()` (`src/server/cache.ts`, `ScrapeCache` table, per-endpoint
+  TTL 3–14 days, 404s negative-cached, in-flight dedupe). ScrapeCreators calls
+  also pass `cache_max_age` (free upstream cache hits), are throttled (3 in
+  flight, ≥250ms apart) and retry 429/5xx with backoff. Businesses checked in
+  the last 14 days are skipped unless `force`.
+- **Triggers**: `creator.updateProfile` with a supported city calls
+  `maybeEnqueueCityDiscovery` (skips if fresh data or a job is already queued).
+  Pre-scrape with `pnpm discover:local [city] [--limit N] [--force]`, which also
+  writes `prisma/data/local-businesses.<city>.json`. **Commit that snapshot**:
+  the seed imports it (no network/credits) so every machine starts ready.
+  `--import` loads the snapshot only.
+- **Recommendations**: `creator.localBusinesses` → CONFIRMED/LIKELY businesses
+  in the creator's city, excluding on-platform businesses (IG handle/name),
+  boosted by niche fit and by mutuals who already made content for them (warm
+  intro). Rendered by `src/components/creator/local-brands.tsx` on `/creator`.
+  Optional input `{ cityKey?, search?, category?: cafe|dessert|food, take? }`:
+  the toolbar has a **location picker** (supported `DISCOVERY_CITIES`, synced
+  to `?city=`, "Make X my city" saves it via `updateProfile`), a debounced
+  **search** (name / address / IG handle) and category chips with counts.
+  Search/filter mode lists **every** matching spot (incl. `UNCHECKED` /
+  `NONE_FOUND`, badged as such) with recommended ones first, paged 40 at a
+  time ("Show more"); the unfiltered feed stays the top 12 recommendations.
+  A creator with no city can still pick one and browse.
+- **Creator videos per business**: evidence keeps the video URL + a durable
+  thumbnail. Covers are downloaded at check time into **`public/ugc/`
+  (committed)** as ≤480px JPEGs (`thumbnails.ts`), because CDN cover URLs
+  expire and **TikTok oEmbed no longer returns `thumbnail_url`**. We never
+  store video files: playback uses the platform embed player
+  (`https://www.tiktok.com/player/v1/<id>`, IG `/p/<code>/embed`) in
+  `src/components/creator/ugc-video.tsx`. `pnpm discover:local --thumbs`
+  backfills thumbnails for free. Move `public/ugc` to S3/R2 once it grows
+  past a few hundred MB.
+- **On-platform videos count too**: portfolio videos whose caption names a
+  business (`@handle` or its full name, e.g. `@laylowcafe` → Lay Low) are
+  shown with it and make it recommendable even before a UGC check.
+- **City inference**: a creator with no city is placed by caption hashtags
+  (`DiscoveryCity.hashtags`, e.g. `#kingstonontario`, `#queensuniversity`).
+- Detail page: `/creator/local-brands/[id]` (`creator.localBusiness`).
+- **Creator dashboard (`/creator`) = the three ways to land a brand**, as
+  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local|
+  platform`, counts on each tab, opens the first non-empty one):
+  warm intros (`connection.suggestions`, now named/linked to local
+  businesses), local brands (`LocalBrands embedded`), brands on the platform
+  (`creator.platformBrands`: matched or same-city businesses only). Profile/
+  portfolio/mutual links live in a "pitch kit" side column; a setup strip
+  shows only missing steps. Don't go back to a grid of equal nav cards.
+- Without `SCRAPECREATORS_API_KEY`, discovery still saves OSM businesses but
+  leaves them `UNCHECKED` (nothing is recommended).
+
 ## 10. Job worker quirks
 
 - DB-backed `Job` table + an **in-process poller** started by
   `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
-  SUMMARIZE_BUSINESS|GENERATE_MATCHES`.
+  SUMMARIZE_BUSINESS|GENERATE_MATCHES|DISCOVER_LOCAL_BUSINESSES`.
+  `DISCOVER_LOCAL_BUSINESSES` (`{ cityKey, limit?, force? }`) can run for
+  minutes and blocks the single poller meanwhile.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
 - **Progress**: each job gets a `createJobProgressWriter(jobId)` in
   `processNextJob`. Handlers receive `ctx = { jobId, onProgress }`; the four
@@ -285,6 +379,8 @@ Key mutations:
 - portfolio: `list`, `listBusinesses`, `getById`, `getBySlug`, `create`,
   `update`, `remove`, `generateForBusiness`.
 - connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
+- creator (discovery): `localBusinesses` (recommendations + discovery status),
+  `refreshLocalBusinesses` (enqueue city discovery).
 
 ## 12. Frontend / LiquiKit / theme quirks
 
@@ -403,6 +499,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm start` | `bun --bun next start` |
 | `pnpm typecheck` | the gate |
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
+| `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import`) |
 | `pnpm db:reset` | migrate reset + seed |
 | `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
@@ -421,6 +518,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   exit. Run directly to watch the seed.
 - **IG/TikTok will hit login walls / bot checks.** Decay to manual entry is by
   design.
+- **HEIC covers on macOS**: `media.ts` falls back to macOS `sips` when
+  ImageMagick/ffmpeg aren't installed (they weren't on the dev Mac, which
+  left a broken `.heic` thumbnail in the Videos tab).
 - **Thumbnail URLs from IG/TikTok CDNs can expire.** For durable thumbnails,
   upload the image or generate a poster frame.
 - The landing page links a **sample portfolio** at `/p/demo-sample`
@@ -551,12 +651,37 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   press/ray/stamp tuning; tagline inside the h1. New sections: For creators /
   For brands, How it works, sample portfolio link (`/p/demo-sample`), FAQ.
   Share card `opengraph-image.tsx` + `SITE_URL` metadataBase.
+- 2026-12-05 — Local business discovery for creators without warm intros
+  (Kingston, ON first): `LocalBusiness` + `ScrapeCache` models (migration
+  `local_business_discovery`), OSM Overpass discovery with mirror rotation,
+  ScrapeCreators UGC check (IG profile, TikTok search, Google handle
+  lookup), DB response cache + throttle/backoff,
+  `DISCOVER_LOCAL_BUSINESSES` job auto-enqueued when a creator sets a
+  supported city, `creator.localBusinesses` recommendations + dashboard panel,
+  `pnpm discover:local` + committed snapshot loaded by the seed, `ygk` demo
+  creator. Then: focused on food (cafes/desserts/restaurants), chain
+  denylist, verified handle resolution, LLM creator classification, dropped
+  IG tagged-posts. Kingston snapshot: 176 food businesses, 13 cafes checked,
+  4 with several creator posts. Verified OpenCode works on macOS (agent has
+  `websearch`/`webfetch`; no `browse` MCP configured on this machine).
 
 - 2026-12-05 — Agent/chat responses now **render Markdown** via
   `src/components/ui/markdown.tsx` (`react-markdown` + `remark-gfm`, no raw
   HTML). Applied to the brand-plan chat (streaming bubble, proposed + saved
   plan) and the public portfolio's Personal Brand Plan; the coach prompt may now
   use bold/lists/links.
+- 2026-12-05 — Creator videos for local businesses: durable evidence
+  thumbnails in `public/ugc/` (480px JPEG), embedded TikTok/IG player modal,
+  video strips on the local-brands cards + `/creator/local-brands/[id]` grid,
+  on-platform portfolio videos matched to businesses, city inferred from
+  caption hashtags, `sips` HEIC fallback, `discover:local --thumbs`.
+- 2026-12-05 — Creator dashboard restructured around the three brand paths
+  (warm intros / local brands / on Creator Circle) with tab counts, pitch-kit
+  side column and a conditional setup strip; added `creator.platformBrands`.
+
+- 2026-12-05 — Local brands tab: location picker, restaurant/cafe search,
+  category filters with counts, "Show more" paging, badges for unchecked
+  spots (shared `statusBadge`, also on the detail page).
 
 ## 20. Open TODOs / next steps
 
