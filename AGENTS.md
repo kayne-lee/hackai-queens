@@ -306,7 +306,15 @@ DATABASE_URL="file:./db.sqlite"
 EXTRACTOR_BASE_URL=     # OpenAI-compatible endpoint (OpenCode Go)
 EXTRACTOR_API_KEY=      # must be valid; expired => degraded scraping
 EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
+CHROME_PATH=            # website scraper browser; macOS: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 ```
+
+**macOS setup:** pnpm comes from `corepack enable` (pinned by `packageManager`).
+Install Bun with `curl -fsSL https://bun.sh/install | bash` (Homebrew's tap
+may fail if Xcode CLT is outdated). Use `pnpm prisma migrate deploy` to create
+the DB without triggering the live-scraping seed. IG/TikTok scraping also needs
+the `browse` MCP server in `~/.config/opencode/opencode.json` (per machine, not
+in the repo); without it the seed still succeeds but those scrapes degrade.
 
 ## 15. TypeScript config quirks (deliberate)
 
@@ -397,6 +405,9 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   summary streams too, ranking emits synthetic steps), exposed parsed steps via
   `business.discoveryStatus`, and added a live "Discovery progress" timeline to
   the business dashboard.
+- 2026-12-05 — Documented macOS local setup (corepack pnpm, Bun installer,
+  `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
+  `.env.example`.
 
 ## 20. Open TODOs / next steps
 
