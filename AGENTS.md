@@ -384,6 +384,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `closeOpenCodeHost()` (from the client) or `process.exit()` when the script is
   done. `prisma/seed.ts` does this in its `finally` (bounded 2s close + exit) so
   `pnpm db:seed` terminates; it also streams `onProgress` scrape steps.
+- **Restart `pnpm dev` after `prisma migrate deploy|reset` / re-seeding.** A dev
+  server started before the DB was (re)created keeps a stale SQLite handle;
+  writes then fail with `attempt to write a readonly database`
+  (`SQLITE_READONLY`, extended code 1032) even though the file is writable. A
+  fresh process writes normally — restart the server (and hard-refresh the
+  browser) to clear it.
 - `public/uploads/*` are runtime files — don't commit them (`.gitkeep` only).
 
 ## 18. Standing instructions (keep doing these)
