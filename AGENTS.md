@@ -67,6 +67,7 @@ src/
     api/routers/       # tRPC: auth, creator, business, portfolio, connection
     api/root.ts        # wire routers here
     auth/              # username/password (scrypt) + NextAuth credentials config
+    agents/            # developer-authored agent prompts (brand-plan.md + loader)
     opencode/client.ts # embedded OpenCode host + runAgentPrompt (Bun-only)
     scrape/            # ScraperService: IG/TikTok agent, Playwright website, PDF/image
     discovery/         # off-platform local businesses + UGC checks (see §9b)
@@ -120,6 +121,12 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   businessProfile → session/account → user.
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
+- `CreatorProfile.brandPlan` (nullable text) holds the creator's "Personal Brand
+  Plan", shown on the public portfolio. The brand-plan coach's persona and
+  instructions are **developer-authored in code** (`BRAND_PLAN_AGENT` in
+  `src/server/api/routers/creator.ts`) — never creator-editable. Migrations
+  `20261205161304_creator_brand_plan` and
+  `20261205162606_drop_brand_plan_agent_fields`.
 - `Job.progress` is a nullable JSON string holding live progress steps
   (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
   updatedAt?: number }`). Parse only via `parseJobProgress()` from
@@ -160,11 +167,18 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
     run.
   - On timeout it throws `AgentTimeoutError` carrying `partialText`, so scrapers
     can keep partial results.
-  - **We chose polling over the Effect-Stream `sessions.log({ follow: true })`
-    API** for simplicity/robustness; `context()` is already the final source of
-    truth. `sessions.log` remains the fallback if polling ever proves unreliable.
+  - **For job progress we poll `context()`** (steps/tool calls). This is *not*
+    token streaming: the assistant text part only appears in `context()` once
+    it's ready, so polling yields the whole reply at once.
   - `Job.progress` stores the accumulated steps (see §10); `ProgressStep` /
     `ProgressUpdate` types are aliased to the Zod types in `src/lib/json.ts`.
+- **Token streaming uses `runAgentPromptTextStream(prompt, { onDelta, timeoutMs })`**.
+  It subscribes to the host's global `events.subscribe()` stream (an **async
+  iterable**) and forwards `session.text.delta` events for the session
+  (`data.delta` = incremental text; `session.text.ended` carries the full text).
+  `sessions.log({ follow: true })` is the **wrong** API here — it only carries
+  **durable** events (it emits `log.synced`) and never the ephemeral text deltas.
+  The chat route `/api/brand-plan/stream` forwards these deltas as NDJSON.
 - **`server-only` was removed** from the client. The `server-only` package throws
   outside Next's `react-server` condition, which broke the Bun seed script.
 - **Provider config lives in `opencode.json` (project root).** It registers a
@@ -319,7 +333,10 @@ Key mutations:
 - creator: `updateProfile` (TikTok-only handle; no `handleIg` input),
   `addPortfolioItem` (supports `thumbnailUrl`), `importPortfolioItems`
   (bulk-import scraped TikTok videos, dedupes by URL), `removePortfolioItem`,
-  `previewSocial` (live **TikTok** scrape only), `addConnection`.
+  `previewSocial` (live **TikTok** scrape only), `addConnection`,
+  `brandPlanChat` / `updateBrandPlan` (Personal Brand Plan: a single
+  Claude-style coach conversation; the agent proposes the plan in
+  `<plan>...</plan>` and the app saves it on the creator's approval).
   Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
   login) and auto-imports the latest videos as portfolio items. Instagram is
   still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
@@ -393,15 +410,24 @@ Key mutations:
   Onboarding pages use `SectionHeading` + `GlassCard`; do not regress to the
   old single-page `glass-surface` forms.
 
+- **Agent/chat responses render Markdown** via `src/components/ui/markdown.tsx`
+  (`react-markdown` + `remark-gfm`; safe by default — no raw HTML). Used in the
+  brand-plan chat (live stream, proposed plan, saved plan) and the public
+  portfolio's Personal Brand Plan. The agent prompt (`brand-plan.md`) may use
+  bold / short lists / links.
+
 ## 13. Routes
 
 - `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
-- `/creator` · `/creator/onboarding` · `/creator/intros` ·
-  `/creator/portfolios` · `/creator/portfolios/[id]`
+- `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
+  TikTok handle exists) · `/creator/profile` (3 big tabs: Details · Videos ·
+  Business Plan) · `/creator/intros` · `/creator/portfolios` ·
+  `/creator/portfolios/[id]`
 - `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
-- API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/upload` (saves to
+- API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
+  (NDJSON token stream for the brand-plan chat), `/api/upload` (saves to
   `public/uploads`, 25 MB limit, images/pdf/mp4)
 
 ## 14. Env & secrets
@@ -554,6 +580,28 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
   `.env.example`.
 
+- 2026-12-05 — Creator editing no longer replays onboarding: creators with a
+  TikTok handle are redirected from `/creator/onboarding` to a new
+  `/creator/profile` editor (details + video grid + TikTok import). Added a
+  "Personal Brand Plan" section: `CreatorProfile.brandPlan` +
+  `brandPlanChat` / `generateBrandPlan` (LLM coach + summary) and
+  `updateBrandPlan`, rendered on the public portfolio.
+- 2026-12-05 — Reworked the Personal Brand Plan into a **single Claude-style
+  coach chat** (agent "Nova"): the agent proposes the plan inside
+  `<plan>...</plan>` and the creator approves it to save — no separate
+  generate/revise bots and no creator-facing agent settings. Instructions are
+  **developer-authored in code** (`BRAND_PLAN_AGENT`). Dropped the agent-config
+  columns (migration `20261205162606_drop_brand_plan_agent_fields`). Redesigned
+  `/creator/profile` into 3 big tabs: **Details · Videos · Business Plan**.
+
+- 2026-12-05 — Brand-plan chat now **streams token-by-token**:
+  `runAgentPromptTextStream` consumes the host's `events.subscribe()` async
+  iterable and forwards `session.text.delta` (the `sessions.log` durable stream
+  does **not** carry text deltas). New NDJSON route `/api/brand-plan/stream`;
+  the chat shows a live bubble and higher-contrast message bubbles. The coach's
+  instructions moved out of TS into `src/server/agents/brand-plan.md`, loaded
+  once at boot (`instrumentation.ts` → `src/server/agents/brand-plan.ts`) —
+  restart the dev server after editing it.
 - 2026-12-05 — Rebranded to **Creator Circle** using `public/brand/`: new
   `src/components/brand.tsx`, logo in header + auth pages, landing hero
   lockup + tagline + intro video, "Made with Creator Circle" footer on public
@@ -582,6 +630,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   IG tagged-posts. Kingston snapshot: 176 food businesses, 13 cafes checked,
   4 with several creator posts. Verified OpenCode works on macOS (agent has
   `websearch`/`webfetch`; no `browse` MCP configured on this machine).
+
+- 2026-12-05 — Agent/chat responses now **render Markdown** via
+  `src/components/ui/markdown.tsx` (`react-markdown` + `remark-gfm`, no raw
+  HTML). Applied to the brand-plan chat (streaming bubble, proposed + saved
+  plan) and the public portfolio's Personal Brand Plan; the coach prompt may now
+  use bold/lists/links.
 
 ## 20. Open TODOs / next steps
 

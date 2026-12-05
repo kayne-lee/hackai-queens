@@ -167,6 +167,7 @@ export const portfolioRouter = createTRPCRouter({
           city: portfolio.creator.city,
           followerCount: portfolio.creator.followerCount,
           avgViews: portfolio.creator.avgViews,
+          brandPlan: portfolio.creator.brandPlan,
         },
         items: portfolio.creator.portfolioItems.map((item) => ({
           id: item.id,

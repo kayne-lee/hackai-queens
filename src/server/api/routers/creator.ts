@@ -2,11 +2,16 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { parseStringArray, stringifyJson } from "~/lib/json";
+import {
+  buildBrandPlanPrompt,
+  chatMessageSchema,
+} from "~/server/agents/brand-plan";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
   maybeEnqueueCityDiscovery,
   recommendLocalBusinesses,
 } from "~/server/discovery";
+import { runAgentPrompt } from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
 
 const portfolioInput = z.object({
@@ -224,6 +229,61 @@ export const creatorRouter = createTRPCRouter({
     .input(z.object({ handle: z.string().min(1).max(120) }))
     .mutation(async ({ input }) => {
       return scraperService.tiktok(input.handle);
+    }),
+
+  /** Save the creator's Personal Brand Plan. */
+  updateBrandPlan: protectedProcedure
+    .input(z.object({ plan: z.string().max(4000) }))
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      await ctx.db.creatorProfile.update({
+        where: { id: creatorId },
+        data: { brandPlan: input.plan.trim() || null },
+      });
+      return { ok: true };
+    }),
+
+  /** One turn of the brand-plan coaching chat. */
+  brandPlanChat: protectedProcedure
+    .input(
+      z.object({
+        messages: z.array(chatMessageSchema).min(1).max(40),
+        currentPlan: z.string().max(4000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await requireCreatorId(ctx.db, ctx.session.user.id);
+      const profile = await ctx.db.creatorProfile.findUnique({
+        where: { userId: ctx.session.user.id },
+        select: {
+          name: true,
+          niche: true,
+          bio: true,
+          followerCount: true,
+          avgViews: true,
+        },
+      });
+      const prompt = buildBrandPlanPrompt({
+        name: profile?.name ?? null,
+        niche: profile ? parseStringArray(profile.niche).join(", ") : "",
+        bio: profile?.bio ?? null,
+        followerCount: profile?.followerCount ?? null,
+        avgViews: profile?.avgViews ?? null,
+        currentPlan: input.currentPlan,
+        messages: input.messages,
+      });
+      try {
+        const reply = await runAgentPrompt(prompt, 60_000);
+        return {
+          reply:
+            reply.trim() ||
+            "Tell me a bit more about the brands you'd love to work with.",
+        };
+      } catch {
+        return {
+          reply: "I couldn't reach the assistant just now — try again in a moment.",
+        };
+      }
     }),
 
   addConnection: protectedProcedure
