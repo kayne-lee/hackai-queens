@@ -45,7 +45,12 @@ function Arc({ d, fill, id }: { d: string; fill: string; id: "a" | "b" }) {
 }
 
 export function BrandHero() {
-  const letters = [...BRAND.name];
+  // Split by word so the name can wrap on narrow screens; letter index `i`
+  // keeps one continuous drop-in stagger across both words.
+  const words = BRAND.name.split(" ");
+  const wordStart = words.map((_, w) =>
+    words.slice(0, w).reduce((n, word) => n + word.length, 0),
+  );
 
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
@@ -56,7 +61,7 @@ export function BrandHero() {
         </Badge>
       </div>
 
-      <h1 className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+      <h1 className="mt-8 flex flex-col items-center justify-center gap-4 md:flex-row md:gap-6">
         <span className="sr-only">{BRAND.name}</span>
 
         <span
@@ -78,26 +83,29 @@ export function BrandHero() {
 
         <span
           aria-hidden
-          className="flex text-5xl font-black leading-none tracking-[-0.035em] text-ink sm:text-7xl"
+          className="flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.08em] text-[clamp(2.5rem,11vw,4.5rem)] font-black leading-none tracking-[-0.035em] text-ink"
         >
-          {letters.map((char, i) =>
-            char === " " ? (
-              <span key={i} className="w-[0.26em]" />
-            ) : (
-              <span
-                key={i}
-                className="cc-letter inline-block"
-                style={
-                  {
-                    ...delay(780 + i * 26),
-                    "--tilt": `${((i * 37) % 30) - 15}deg`,
-                  } as CSSProperties
-                }
-              >
-                {char}
-              </span>
-            ),
-          )}
+          {words.map((word, w) => (
+            <span key={w} className="inline-flex whitespace-nowrap">
+              {[...word].map((char, c) => {
+                const i = wordStart[w]! + c;
+                return (
+                  <span
+                    key={c}
+                    className="cc-letter inline-block"
+                    style={
+                      {
+                        ...delay(780 + i * 26),
+                        "--tilt": `${((i * 37) % 30) - 15}deg`,
+                      } as CSSProperties
+                    }
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
         </span>
       </h1>
 
