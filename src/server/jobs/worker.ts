@@ -136,7 +136,7 @@ function distanceKm(
 
 const handlers: Record<JobType, Handler> = {
   DISCOVER_LOCAL_BUSINESSES: (payload, ctx) =>
-    discoverCity(String(payload.cityKey ?? ""), {
+    discoverCity(typeof payload.cityKey === "string" ? payload.cityKey : "", {
       limit: typeof payload.limit === "number" ? payload.limit : undefined,
       force: payload.force === true,
       onProgress: ctx.onProgress,

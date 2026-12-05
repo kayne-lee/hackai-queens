@@ -8,12 +8,12 @@ import { promisify } from "node:util";
 /**
  * Download remote cover images into `public/uploads` so thumbnails don't rot
  * when the source CDN URL expires. TikTok serves covers as HEIC, which browsers
- * can't render, so non-web formats are converted to JPEG with ImageMagick.
+ * can't render, so non-web formats are converted to JPEG (ImageMagick, ffmpeg,
+ * or macOS `sips`, whichever is available).
  */
 
 const execFileAsync = promisify(execFile);
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 const FETCH_TIMEOUT_MS = 15_000;
 const CONVERT_TIMEOUT_MS = 20_000;
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -29,36 +29,39 @@ const EXT_BY_TYPE: Record<string, string> = {
 
 const KNOWN_EXTS = ["jpg", "jpeg", "png", "webp", "gif", "avif"];
 
-function existingUpload(basename: string): string | null {
+function existingUpload(basename: string, publicDir: string): string | null {
   for (const ext of KNOWN_EXTS) {
-    if (existsSync(path.join(UPLOAD_DIR, `${basename}.${ext}`))) {
-      return `/uploads/${basename}.${ext}`;
+    if (existsSync(path.join(process.cwd(), "public", publicDir, `${basename}.${ext}`))) {
+      return `/${publicDir}/${basename}.${ext}`;
     }
   }
   return null;
 }
 
-/** Convert arbitrary image bytes (e.g. HEIC) to JPEG. */
-async function toJpeg(bytes: Buffer): Promise<Buffer | null> {
+/** Convert arbitrary image bytes (e.g. HEIC) to JPEG, optionally downscaled. */
+async function toJpeg(bytes: Buffer, maxDimension?: number): Promise<Buffer | null> {
   const dir = await mkdtemp(path.join(tmpdir(), "tt-cover-"));
   const input = path.join(dir, "in.img");
   const output = path.join(dir, "out.jpg");
   try {
     await writeFile(input, bytes);
-    try {
+    const converters: [string, string[]][] = [
       // ImageMagick handles most formats; its HEIC delegate is often missing.
-      await execFileAsync("magick", [`${input}[0]`, "-quality", "82", output], {
-        timeout: CONVERT_TIMEOUT_MS,
-      });
-    } catch {
+      ["magick", [`${input}[0]`, ...(maxDimension ? ["-resize", `${maxDimension}x${maxDimension}>`] : []), "-quality", "82", output]],
       // ffmpeg can decode HEIC/HEVC when ImageMagick can't.
-      await execFileAsync(
-        "ffmpeg",
-        ["-y", "-loglevel", "error", "-i", input, "-frames:v", "1", "-q:v", "3", output],
-        { timeout: CONVERT_TIMEOUT_MS },
-      );
+      ["ffmpeg", ["-y", "-loglevel", "error", "-i", input, "-frames:v", "1", ...(maxDimension ? ["-vf", `scale='min(${maxDimension},iw)':-2`] : []), "-q:v", "3", output]],
+      // macOS ships `sips`, which decodes HEIC natively (no installs needed).
+      ["sips", ["-s", "format", "jpeg", "-s", "formatOptions", "82", ...(maxDimension ? ["-Z", String(maxDimension)] : []), input, "--out", output]],
+    ];
+    for (const [command, args] of converters) {
+      try {
+        await execFileAsync(command, args, { timeout: CONVERT_TIMEOUT_MS });
+        if (existsSync(output)) return await readFile(output);
+      } catch {
+        // try the next converter
+      }
     }
-    return await readFile(output);
+    return null;
   } catch {
     return null;
   } finally {
@@ -74,8 +77,12 @@ async function toJpeg(bytes: Buffer): Promise<Buffer | null> {
 export async function downloadCoverToUploads(
   url: string,
   basename: string,
+  /** Folder under `public/` (default "uploads", which is gitignored). */
+  publicDir = "uploads",
+  /** Re-encode as a JPEG no larger than this (px); keeps stored thumbs small. */
+  maxDimension?: number,
 ): Promise<string | null> {
-  const already = existingUpload(basename);
+  const already = existingUpload(basename, publicDir);
   if (already) return already;
 
   const controller = new AbortController();
@@ -92,18 +99,25 @@ export async function downloadCoverToUploads(
       .trim()
       .toLowerCase();
 
-    let ext = EXT_BY_TYPE[type];
+    let ext = maxDimension ? undefined : EXT_BY_TYPE[type];
     if (!ext) {
       // HEIC (TikTok's default) or anything else non-browser-safe.
-      const jpeg = await toJpeg(bytes);
-      if (!jpeg) return null;
-      bytes = jpeg;
-      ext = "jpg";
+      // HEIC must convert; browser-safe formats fall back to the original
+      // bytes if no converter is available.
+      const jpeg = await toJpeg(bytes, maxDimension);
+      if (jpeg) {
+        bytes = jpeg;
+        ext = "jpg";
+      } else {
+        ext = EXT_BY_TYPE[type];
+        if (!ext) return null;
+      }
     }
 
-    await mkdir(UPLOAD_DIR, { recursive: true });
-    await writeFile(path.join(UPLOAD_DIR, `${basename}.${ext}`), bytes);
-    return `/uploads/${basename}.${ext}`;
+    const dir = path.join(process.cwd(), "public", publicDir);
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, `${basename}.${ext}`), bytes);
+    return `/${publicDir}/${basename}.${ext}`;
   } catch {
     return null;
   } finally {

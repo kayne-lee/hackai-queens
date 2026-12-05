@@ -11,9 +11,10 @@ import {
 import { DAY, pruneExpiredCache } from "~/server/cache";
 import { db } from "~/server/db";
 import type { ProgressHandler } from "~/server/opencode/client";
-import { getCity, resolveCity, type DiscoveryCity } from "./cities";
-import { CATEGORY_PRIORITY, fetchOsmBusinesses } from "./osm";
+import { DISCOVERY_CITIES, getCity, inferCityFromText, resolveCity, type DiscoveryCity } from "./cities";
+import { CATEGORY_PRIORITY, fetchOsmBusinesses, nameKeyOf } from "./osm";
 import { scrapeCreatorsKey } from "./scrapecreators";
+import { storeEvidenceThumbnails } from "./thumbnails";
 import { checkBusinessUgc } from "./ugc";
 
 export { DISCOVERY_CITIES, getCity, resolveCity } from "./cities";
@@ -59,8 +60,8 @@ async function pool<T>(items: T[], concurrency: number, fn: (item: T) => Promise
   let index = 0;
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (index < items.length) {
-      const item = items[index++]!;
-      await fn(item);
+      const item = items[index++];
+      if (item !== undefined) await fn(item);
     }
   });
   await Promise.all(workers);
@@ -189,7 +190,7 @@ export async function discoverCity(cityKey: string, options: DiscoverCityOptions
   const isFresh = (checkedAt: Date | null) => checkedAt !== null && checkedAt.getTime() > freshCutoff;
   const only = options.only?.length ? new Set(options.only.map((name) => name.toLowerCase().trim())) : null;
   const due = all.filter((business) =>
-    only ? only.has(business.name.toLowerCase()) : options.force || !isFresh(business.checkedAt),
+    only ? only.has(business.name.toLowerCase()) : options.force === true || !isFresh(business.checkedAt),
   );
   base.skippedFresh = all.length - due.length;
 
@@ -251,6 +252,22 @@ export async function discoverCity(cityKey: string, options: DiscoverCityOptions
     "result",
   );
   return base;
+}
+
+/**
+ * Download any still-remote evidence thumbnails for a city (no API credits).
+ * Use after importing older data; new checks store thumbnails automatically.
+ */
+export async function refreshEvidenceThumbnails(cityKey: string): Promise<{ businesses: number; stored: number }> {
+  const rows = await db.localBusiness.findMany({ where: { cityKey, ugcEvidence: { contains: '"thumbnail":"http' } } });
+  let stored = 0;
+  for (const row of rows) {
+    const before = parseUgcEvidence(row.ugcEvidence);
+    const after = await storeEvidenceThumbnails(before);
+    stored += after.filter((item, index) => item.thumbnail !== before[index]?.thumbnail).length;
+    await db.localBusiness.update({ where: { id: row.id }, data: { ugcEvidence: stringifyJson(after) } });
+  }
+  return { businesses: rows.length, stored };
 }
 
 // ---------------------------------------------------------------------------
@@ -324,6 +341,16 @@ function nicheCategories(niche: string[]): Set<string> {
   return categories;
 }
 
+/** A video by an on-platform creator that features a local business. */
+export type PlatformVideo = {
+  id: string;
+  url: string;
+  thumbnailUrl: string | null;
+  title: string | null;
+  creatorName: string;
+  creatorHandle: string | null;
+};
+
 export type LocalRecommendation = {
   id: string;
   name: string;
@@ -340,25 +367,127 @@ export type LocalRecommendation = {
   creators: string[];
   /** Creator's mutuals who already made content for this business. */
   mutuals: string[];
+  /** Ready-to-send message asking the first mutual for an intro. */
+  introMessage: string | null;
   evidence: ReturnType<typeof parseUgcEvidence>;
+  /** Videos on-platform creators made featuring this business. */
+  platformVideos: PlatformVideo[];
 };
 
-export async function recommendLocalBusinesses(creatorId: string, take = 12) {
+type BusinessRow = Awaited<ReturnType<typeof db.localBusiness.findMany>>[number];
+
+const compactText = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Does a caption mention this business (by @handle, or by its full name)? */
+function mentionsBusiness(text: string, business: BusinessRow): boolean {
+  const lower = text.toLowerCase();
+  for (const handle of [business.igHandle, business.tiktokHandle]) {
+    if (handle && lower.includes(`@${handle.toLowerCase()}`)) return true;
+  }
+  const name = compactText(nameKeyOf(business.name));
+  return name.length >= 5 && compactText(text).includes(name);
+}
+
+/** On-platform creators' portfolio videos that feature these businesses. */
+async function platformVideosByBusiness(businesses: BusinessRow[]): Promise<Map<string, PlatformVideo[]>> {
+  const items = await db.portfolioItem.findMany({
+    where: { type: "VIDEO" },
+    include: { creator: { select: { name: true, handleTiktok: true, user: { select: { username: true } } } } },
+    orderBy: { createdAt: "desc" },
+    take: 2000,
+  });
+  const result = new Map<string, PlatformVideo[]>();
+  for (const business of businesses) {
+    const videos = items
+      .filter((item) => mentionsBusiness(`${item.title ?? ""} ${item.description ?? ""}`, business))
+      .map((item) => ({
+        id: item.id,
+        url: item.url,
+        thumbnailUrl: item.thumbnailUrl,
+        title: item.title,
+        creatorName: item.creator.name ?? item.creator.user.username,
+        creatorHandle: item.creator.handleTiktok,
+      }));
+    if (videos.length) result.set(business.id, videos);
+  }
+  return result;
+}
+
+/** The creator's discovery city: their profile city, else inferred from captions. */
+export async function creatorCity(creatorId: string) {
   const creator = await db.creatorProfile.findUnique({
     where: { id: creatorId },
-    include: { connections: { select: { otherHandle: true } } },
+    include: {
+      connections: { select: { otherHandle: true } },
+      portfolioItems: { select: { title: true, description: true } },
+    },
   });
-  const city = resolveCity(creator?.city);
-  if (!creator || !city) {
-    return { city: null, supported: false as const, recommendations: [], stats: null, discovery: null };
-  }
+  if (!creator) return null;
+  const fromProfile = resolveCity(creator.city);
+  const city =
+    fromProfile ??
+    inferCityFromText(creator.portfolioItems.flatMap((item) => [item.title, item.description]));
+  return city ? { creator, city, inferred: !fromProfile } : null;
+}
 
-  const [businesses, onPlatform, total, checked, discovery] = await Promise.all([
-    db.localBusiness.findMany({
-      where: { cityKey: city.key, ugcStatus: { in: ["CONFIRMED", "LIKELY"] } },
-      orderBy: { ugcScore: "desc" },
-      take: 200,
-    }),
+/** Food categories creators can filter local brands by. */
+export const LOCAL_CATEGORIES = ["cafe", "dessert", "food"] as const;
+export type LocalCategory = (typeof LOCAL_CATEGORIES)[number];
+
+export type LocalBusinessQuery = {
+  /** View another supported city instead of the creator's own. */
+  cityKey?: string;
+  /** Free-text search over name / address. */
+  search?: string;
+  category?: LocalCategory;
+  take?: number;
+};
+
+/** Supported cities for the picker, with how many spots we know in each. */
+async function cityOptions() {
+  const counts = await db.localBusiness.groupBy({ by: ["cityKey"], _count: { _all: true } });
+  return DISCOVERY_CITIES.map((city) => ({
+    key: city.key,
+    name: city.name,
+    region: city.region,
+    businesses: counts.find((row) => row.cityKey === city.key)?._count._all ?? 0,
+  }));
+}
+
+export async function recommendLocalBusinesses(creatorId: string, query: LocalBusinessQuery = {}) {
+  const located = await creatorCity(creatorId);
+  const picked = query.cityKey ? getCity(query.cityKey) : null;
+  const city = picked ?? located?.city ?? null;
+  const cities = await cityOptions();
+  const homeCityKey = located?.city.key ?? null;
+  const creator =
+    located?.creator ??
+    (await db.creatorProfile.findUnique({
+      where: { id: creatorId },
+      include: { connections: { select: { otherHandle: true } } },
+    }));
+  if (!creator || !city) {
+    return {
+      city: picked ? { key: picked.key, name: picked.name, region: picked.region } : null,
+      homeCityKey,
+      cityInferred: false,
+      supported: false as const,
+      cities,
+      searching: false,
+      categoryCounts: null,
+      recommendations: [],
+      stats: null,
+      discovery: null,
+    };
+  }
+  const inferred = !picked && Boolean(located?.inferred);
+  const search = query.search?.trim().toLowerCase() ?? "";
+  const searching = Boolean(search || query.category);
+  // The default (unfiltered) feed stays a short curated list.
+  const take = searching ? (query.take ?? 40) : 12;
+
+  const [rows, onPlatform, total, checked, discovery] = await Promise.all([
+    db.localBusiness.findMany({ where: { cityKey: city.key }, take: 1000 }),
     db.businessProfile.findMany({ select: { igHandle: true, name: true } }),
     db.localBusiness.count({ where: { cityKey: city.key } }),
     db.localBusiness.count({ where: { cityKey: city.key, checkedAt: { not: null } } }),
@@ -368,6 +497,25 @@ export async function recommendLocalBusinesses(creatorId: string, take = 12) {
       select: { id: true, status: true, createdAt: true, finishedAt: true },
     }),
   ]);
+
+  // A business is recommended with discovered creator evidence OR a video
+  // from an on-platform creator featuring it. Searching/filtering shows every
+  // matching spot, recommended ones first.
+  const platformVideos = await platformVideosByBusiness(rows);
+  const qualifies = (row: BusinessRow) =>
+    row.ugcStatus === "CONFIRMED" || row.ugcStatus === "LIKELY" || platformVideos.has(row.id);
+  const matchesSearch = (row: BusinessRow) =>
+    !search ||
+    row.name.toLowerCase().includes(search) ||
+    (row.address ?? "").toLowerCase().includes(search) ||
+    (row.igHandle ?? "").toLowerCase().includes(search.replace(/^@/, ""));
+  const searched = rows.filter(matchesSearch);
+  const categoryCounts = Object.fromEntries(
+    LOCAL_CATEGORIES.map((category) => [category, searched.filter((row) => row.category === category).length]),
+  ) as Record<LocalCategory, number>;
+  const businesses = searching
+    ? searched.filter((row) => !query.category || row.category === query.category)
+    : rows.filter(qualifies);
 
   // Businesses already on the platform are matched elsewhere; skip them here.
   const clean = (value: string | null | undefined) => (value ?? "").toLowerCase().replace(/^@/, "").trim();
@@ -384,7 +532,8 @@ export async function recommendLocalBusinesses(creatorId: string, take = 12) {
     )
     .map((business) => {
       const creators = parseStringArray(business.ugcCreators);
-      const evidence = parseUgcEvidence(business.ugcEvidence);
+      const mutuals = creators.filter((handle) => mine.has(clean(handle)));
+      const niche = parseStringArray(creator.niche).slice(0, 2).join(" and ") || "UGC";
       return {
         id: business.id,
         name: business.name,
@@ -399,23 +548,64 @@ export async function recommendLocalBusinesses(creatorId: string, take = 12) {
         note: business.ugcNote,
         nicheFit: business.category ? fits.has(business.category) : false,
         creators: creators.slice(0, 6),
-        mutuals: creators.filter((handle) => mine.has(clean(handle))),
-        evidence: evidence.slice(0, 3),
+        mutuals,
+        introMessage: mutuals[0]
+          ? `Hey @${mutuals[0]}! I saw your video about ${business.name}. I make ${niche} content in ${city.name} and would love to work with them. Would you be open to introducing me? Happy to send my portfolio.`
+          : null,
+        evidence: parseUgcEvidence(business.ugcEvidence),
+        platformVideos: platformVideos.get(business.id) ?? [],
       };
     })
     .sort((a, b) => {
       const score = (r: LocalRecommendation) =>
-        r.ugcScore + (r.nicheFit ? 0.25 : 0) + (r.mutuals.length ? 0.5 : 0) + (r.ugcStatus === "CONFIRMED" ? 0.1 : 0);
-      return score(b) - score(a);
+        r.ugcScore +
+        (r.nicheFit ? 0.25 : 0) +
+        (r.mutuals.length ? 0.5 : 0) +
+        (r.platformVideos.length ? 0.3 : 0) +
+        (r.ugcStatus === "CONFIRMED" ? 0.1 : 0);
+      const recommended = (r: LocalRecommendation) =>
+        r.ugcStatus === "CONFIRMED" || r.ugcStatus === "LIKELY" || r.platformVideos.length > 0;
+      return (
+        Number(recommended(b)) - Number(recommended(a)) ||
+        score(b) - score(a) ||
+        a.name.localeCompare(b.name)
+      );
     })
     .slice(0, take);
 
   return {
     city: { key: city.key, name: city.name, region: city.region },
+    homeCityKey,
+    cityInferred: inferred,
     supported: true as const,
+    cities,
+    searching,
+    categoryCounts,
     recommendations,
-    stats: { total, checked, recommended: businesses.length },
+    stats: { total, checked, recommended: recommendations.length, matches: businesses.length },
     discovery,
+  };
+}
+
+/** One local business with all its creator videos (detail page). */
+export async function localBusinessDetail(id: string) {
+  const business = await db.localBusiness.findUnique({ where: { id } });
+  if (!business) return null;
+  const platformVideos = await platformVideosByBusiness([business]);
+  return {
+    id: business.id,
+    name: business.name,
+    category: business.category,
+    address: business.address,
+    websiteUrl: business.websiteUrl,
+    igHandle: business.igHandle,
+    tiktokHandle: business.tiktokHandle,
+    igFollowers: business.igFollowers,
+    ugcStatus: business.ugcStatus,
+    note: business.ugcNote,
+    creators: parseStringArray(business.ugcCreators),
+    evidence: parseUgcEvidence(business.ugcEvidence),
+    platformVideos: platformVideos.get(business.id) ?? [],
   };
 }
 

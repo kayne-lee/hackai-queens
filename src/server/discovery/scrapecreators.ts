@@ -23,7 +23,8 @@ const MAX_RETRIES = 3;
 
 export function scrapeCreatorsKey(): string | undefined {
   const key = process.env.SCRAPECREATORS_API_KEY?.trim();
-  return key ? key : undefined;
+  if (!key) return undefined;
+  return key;
 }
 
 /** `credits_remaining` from the most recent live (uncached) response. */

@@ -5,6 +5,7 @@ import { cached, DAY } from "~/server/cache";
 import { runAgentPrompt } from "~/server/opencode/client";
 import type { DiscoveryCity } from "./cities";
 import { nameKeyOf } from "./osm";
+import { storeEvidenceThumbnails } from "./thumbnails";
 import {
   googleSearch,
   instagramProfile,
@@ -92,12 +93,12 @@ function truncate(text: string, max = 220): string {
 function handlesFromText(text: string): { ig: string[]; tiktok: string[] } {
   const ig = new Set<string>();
   for (const match of text.matchAll(/instagram\.com\/([A-Za-z0-9_.]{2,30})/gi)) {
-    const handle = match[1]!.toLowerCase().replace(/\.$/, "");
-    if (!RESERVED_IG_PATHS.has(handle)) ig.add(handle);
+    const handle = (match[1] ?? "").toLowerCase().replace(/\.$/, "");
+    if (handle && !RESERVED_IG_PATHS.has(handle)) ig.add(handle);
   }
   const tiktok = new Set<string>();
   for (const match of text.matchAll(/tiktok\.com\/@([A-Za-z0-9_.]{2,30})/gi)) {
-    tiktok.add(match[1]!.toLowerCase());
+    if (match[1]) tiktok.add(match[1].toLowerCase());
   }
   return { ig: [...ig], tiktok: [...tiktok] };
 }
@@ -403,7 +404,7 @@ export async function checkBusinessUgc(
     igHandle: profile?.username,
     tiktokHandle: tiktok,
     igFollowers: profile?.followers,
-    evidence: ranked.slice(0, MAX_EVIDENCE),
+    evidence: await storeEvidenceThumbnails(ranked.slice(0, MAX_EVIDENCE)),
     creators: creators.slice(0, 20),
     note: [summary, ...notes].join(" · "),
     creditsUsedEstimate: usage.credits,

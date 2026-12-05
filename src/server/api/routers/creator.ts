@@ -1,13 +1,21 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { parseStringArray, stringifyJson } from "~/lib/json";
+import {
+  businessSummarySchema,
+  parseJson,
+  parseStringArray,
+  stringifyJson,
+} from "~/lib/json";
 import {
   buildBrandPlanPrompt,
   chatMessageSchema,
 } from "~/server/agents/brand-plan";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
+  creatorCity,
+  LOCAL_CATEGORIES,
+  localBusinessDetail,
   maybeEnqueueCityDiscovery,
   recommendLocalBusinesses,
 } from "~/server/discovery";
@@ -99,21 +107,87 @@ export const creatorRouter = createTRPCRouter({
    * Off-platform local businesses in the creator's city that already work
    * with UGC creators (discovered from OSM + ScrapeCreators).
    */
-  localBusinesses: protectedProcedure.query(async ({ ctx }) => {
+  localBusinesses: protectedProcedure
+    .input(
+      z
+        .object({
+          cityKey: z.string().max(60).optional(),
+          search: z.string().max(80).optional(),
+          category: z.enum(LOCAL_CATEGORIES).optional(),
+          take: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      return recommendLocalBusinesses(creatorId, input ?? {});
+    }),
+
+  /** One local business with every creator video we found for it. */
+  localBusiness: protectedProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .query(async ({ input }) => {
+      const business = await localBusinessDetail(input.id);
+      if (!business) throw new TRPCError({ code: "NOT_FOUND" });
+      return business;
+    }),
+
+  /**
+   * Businesses on the platform looking for creators. Ones that matched this
+   * creator come first (by score); the rest follow, same city first.
+   */
+  platformBrands: protectedProcedure.query(async ({ ctx }) => {
     const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-    return recommendLocalBusinesses(creatorId);
+    const [creator, located, businesses] = await Promise.all([
+      ctx.db.creatorProfile.findUnique({ where: { id: creatorId }, select: { city: true } }),
+      creatorCity(creatorId),
+      ctx.db.businessProfile.findMany({
+        include: { matches: { where: { creatorId } } },
+        take: 100,
+      }),
+    ]);
+    // Profile city, else the city inferred from their video hashtags.
+    const city = (creator?.city ?? located?.city.name ?? "").toLowerCase().split(",")[0]?.trim();
+
+    return businesses
+      .map((business) => {
+        const match = business.matches[0];
+        const summary = parseJson(business.summary, businessSummarySchema, {});
+        return {
+          id: business.id,
+          name: business.name,
+          category: business.category,
+          city: business.city,
+          igHandle: business.igHandle,
+          websiteUrl: business.websiteUrl,
+          budgetMin: business.budgetMin,
+          budgetMax: business.budgetMax,
+          lookingFor: summary.targetCreator ?? null,
+          about: summary.summary ?? null,
+          match: match ? { score: match.score, reason: match.reason, status: match.status } : null,
+          sameCity: Boolean(city) && (business.city ?? "").toLowerCase().startsWith(city ?? ""),
+        };
+      })
+      // Only brands that matched this creator or are in their city.
+      .filter((brand) => brand.match !== null || brand.sameCity)
+      .sort(
+        (a, b) =>
+          (b.match?.score ?? -1) - (a.match?.score ?? -1) || Number(b.sameCity) - Number(a.sameCity),
+      );
   }),
 
-  /** Manually (re)start discovery for the creator's city. */
-  refreshLocalBusinesses: protectedProcedure.mutation(async ({ ctx }) => {
-    const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-    const creator = await ctx.db.creatorProfile.findUnique({
-      where: { id: creatorId },
-      select: { city: true },
-    });
-    const jobId = await maybeEnqueueCityDiscovery(creator?.city);
-    return { jobId };
-  }),
+  /** Manually (re)start discovery for a picked city, else the creator's city. */
+  refreshLocalBusinesses: protectedProcedure
+    .input(z.object({ cityKey: z.string().max(60).optional() }).optional())
+    .mutation(async ({ ctx, input }) => {
+      const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
+      const creator = await ctx.db.creatorProfile.findUnique({
+        where: { id: creatorId },
+        select: { city: true },
+      });
+      const jobId = await maybeEnqueueCityDiscovery(input?.cityKey ?? creator?.city);
+      return { jobId };
+    }),
 
   addPortfolioItem: protectedProcedure
     .input(portfolioInput)

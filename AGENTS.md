@@ -295,6 +295,37 @@ platform** but already work with UGC creators. Kingston, ON first.
   in the creator's city, excluding on-platform businesses (IG handle/name),
   boosted by niche fit and by mutuals who already made content for them (warm
   intro). Rendered by `src/components/creator/local-brands.tsx` on `/creator`.
+  Optional input `{ cityKey?, search?, category?: cafe|dessert|food, take? }`:
+  the toolbar has a **location picker** (supported `DISCOVERY_CITIES`, synced
+  to `?city=`, "Make X my city" saves it via `updateProfile`), a debounced
+  **search** (name / address / IG handle) and category chips with counts.
+  Search/filter mode lists **every** matching spot (incl. `UNCHECKED` /
+  `NONE_FOUND`, badged as such) with recommended ones first, paged 40 at a
+  time ("Show more"); the unfiltered feed stays the top 12 recommendations.
+  A creator with no city can still pick one and browse.
+- **Creator videos per business**: evidence keeps the video URL + a durable
+  thumbnail. Covers are downloaded at check time into **`public/ugc/`
+  (committed)** as ≤480px JPEGs (`thumbnails.ts`), because CDN cover URLs
+  expire and **TikTok oEmbed no longer returns `thumbnail_url`**. We never
+  store video files: playback uses the platform embed player
+  (`https://www.tiktok.com/player/v1/<id>`, IG `/p/<code>/embed`) in
+  `src/components/creator/ugc-video.tsx`. `pnpm discover:local --thumbs`
+  backfills thumbnails for free. Move `public/ugc` to S3/R2 once it grows
+  past a few hundred MB.
+- **On-platform videos count too**: portfolio videos whose caption names a
+  business (`@handle` or its full name, e.g. `@laylowcafe` → Lay Low) are
+  shown with it and make it recommendable even before a UGC check.
+- **City inference**: a creator with no city is placed by caption hashtags
+  (`DiscoveryCity.hashtags`, e.g. `#kingstonontario`, `#queensuniversity`).
+- Detail page: `/creator/local-brands/[id]` (`creator.localBusiness`).
+- **Creator dashboard (`/creator`) = the three ways to land a brand**, as
+  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local|
+  platform`, counts on each tab, opens the first non-empty one):
+  warm intros (`connection.suggestions`, now named/linked to local
+  businesses), local brands (`LocalBrands embedded`), brands on the platform
+  (`creator.platformBrands`: matched or same-city businesses only). Profile/
+  portfolio/mutual links live in a "pitch kit" side column; a setup strip
+  shows only missing steps. Don't go back to a grid of equal nav cards.
 - Without `SCRAPECREATORS_API_KEY`, discovery still saves OSM businesses but
   leaves them `UNCHECKED` (nothing is recommended).
 
@@ -487,6 +518,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   exit. Run directly to watch the seed.
 - **IG/TikTok will hit login walls / bot checks.** Decay to manual entry is by
   design.
+- **HEIC covers on macOS**: `media.ts` falls back to macOS `sips` when
+  ImageMagick/ffmpeg aren't installed (they weren't on the dev Mac, which
+  left a broken `.heic` thumbnail in the Videos tab).
 - **Thumbnail URLs from IG/TikTok CDNs can expire.** For durable thumbnails,
   upload the image or generate a poster frame.
 - The landing page links a **sample portfolio** at `/p/demo-sample`
@@ -636,6 +670,18 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   HTML). Applied to the brand-plan chat (streaming bubble, proposed + saved
   plan) and the public portfolio's Personal Brand Plan; the coach prompt may now
   use bold/lists/links.
+- 2026-12-05 — Creator videos for local businesses: durable evidence
+  thumbnails in `public/ugc/` (480px JPEG), embedded TikTok/IG player modal,
+  video strips on the local-brands cards + `/creator/local-brands/[id]` grid,
+  on-platform portfolio videos matched to businesses, city inferred from
+  caption hashtags, `sips` HEIC fallback, `discover:local --thumbs`.
+- 2026-12-05 — Creator dashboard restructured around the three brand paths
+  (warm intros / local brands / on Creator Circle) with tab counts, pitch-kit
+  side column and a conditional setup strip; added `creator.platformBrands`.
+
+- 2026-12-05 — Local brands tab: location picker, restaurant/cafe search,
+  category filters with counts, "Show more" paging, badges for unchecked
+  spots (shared `statusBadge`, also on the detail page).
 
 ## 20. Open TODOs / next steps
 
