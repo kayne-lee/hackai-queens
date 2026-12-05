@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { extractJson, scrapeResultSchema, type ScrapeResult } from "~/lib/json";
 import { runAgentPrompt } from "~/server/opencode/client";
 import type { FileScrapeInput, ScraperService } from "./types";
@@ -73,22 +75,92 @@ export const scraperService: ScraperService = {
     return scrapeWithPrompt("TIKTOK", handle, tiktokPrompt(handle));
   },
 
-  // Implemented in the scraper slice with Playwright (headless, rendered text +
-  // images). Degrades until then so onboarding still works.
+  // Render the page headlessly and read the rendered text content + images
+  // (not raw HTML), per the README.
   async website(url) {
-    return degraded(
-      "WEBSITE",
-      url,
-      "Website rendering (Playwright) is not wired up yet; add details manually.",
-    );
+    try {
+      const { chromium } = await import("playwright-core");
+      const executablePath =
+        process.env.CHROME_PATH ?? "/bin/chromium-browser";
+      const browser = await chromium.launch({
+        executablePath,
+        headless: true,
+        args: ["--no-sandbox"],
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1280, height: 900 },
+        });
+        await page.goto(url, { waitUntil: "networkidle", timeout: 30_000 });
+        const content = await page.evaluate(() => ({
+          title: document.title,
+          text: document.body?.innerText ?? "",
+          images: Array.from(document.images)
+            .map((image) => image.currentSrc || image.src)
+            .filter(Boolean)
+            .slice(0, 12),
+        }));
+        return {
+          platform: "WEBSITE",
+          handle: url,
+          displayName: content.title || undefined,
+          text: content.text.slice(0, 20_000),
+          images: content.images,
+          degraded: false,
+        };
+      } finally {
+        await browser.close();
+      }
+    } catch (error) {
+      return degraded(
+        "WEBSITE",
+        url,
+        `Website render failed (${
+          error instanceof Error ? error.message : "unknown error"
+        }); add details manually.`,
+      );
+    }
   },
 
-  // Implemented in the scraper slice (PDF text/links/images + vision).
+  // PDF / image: ask the agent to read links, pictures and text (README).
   async file(input: FileScrapeInput) {
-    return degraded(
-      input.kind,
-      input.url,
-      "File parsing is not wired up yet; add details manually.",
-    );
+    const prompt =
+      input.kind === "PDF"
+        ? `Open this PDF using your browser/file tools: ${input.url}
+Extract the text content, every link, and describe any images or charts in it.
+Respond with ONLY JSON: {"text":string,"images":string[]}`
+        : `Look at this image: ${input.url}
+Extract any visible text (portfolio, brand, stats) and describe what it shows.
+Respond with ONLY JSON: {"text":string,"images":string[]}`;
+
+    try {
+      const raw = await runAgentPrompt(prompt, 90_000);
+      const parsed = extractJson(
+        raw,
+        z.object({ text: z.string().optional(), images: z.array(z.string()).optional() }),
+      );
+      if (parsed) {
+        return {
+          platform: input.kind,
+          handle: input.url,
+          text: parsed.text,
+          images: parsed.images ?? [input.url],
+          degraded: false,
+        };
+      }
+      return degraded(
+        input.kind,
+        input.url,
+        "Could not read the file; add details manually.",
+      );
+    } catch (error) {
+      return degraded(
+        input.kind,
+        input.url,
+        `File parse failed (${
+          error instanceof Error ? error.message : "unknown error"
+        }); add details manually.`,
+      );
+    }
   },
 };
