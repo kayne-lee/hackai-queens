@@ -310,7 +310,7 @@ Key mutations:
   `/brand/favicon.svg` + `/favicon.ico`; apple icon `/brand/apple-icon.png`
   (PNG/ICO rendered from the SVGs with macOS `qlmanage` + `sips`). The brand
   wordmark font is Geist 900, which matches the app font.
-- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.7s
+- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.3s
   pure-CSS take on `intro.html` (keyframes under "Brand hero intro" in
   globals.css, `cc-*` classes; per-element delays inline). Resting styles are
   the final frame, so reduced motion just disables animations. Tailwind v4

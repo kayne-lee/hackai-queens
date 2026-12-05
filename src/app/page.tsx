@@ -55,7 +55,7 @@ export default function Home() {
         <div className="relative mx-auto max-w-3xl text-center">
           <p
             className="cc-rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200"
-            style={{ animationDelay: "1200ms" }}
+            style={{ animationDelay: "350ms" }}
           >
             Your mutuals already know the brands you want to work with.
             Creator Circle turns those connections into warm intros, finds
@@ -64,8 +64,8 @@ export default function Home() {
           </p>
 
           <div
-            className="cc-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
-            style={{ animationDelay: "1300ms" }}
+            className="cc-nudge mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+            style={{ animationDelay: "400ms" }}
           >
             <BrutalButton
               href="/sign-up?role=creator"

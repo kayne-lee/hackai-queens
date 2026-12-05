@@ -4,7 +4,7 @@ import { BRAND } from "~/components/brand";
 import { Badge } from "~/components/ui/badge";
 
 /**
- * Animated landing hero: a faster (~1.7s) take on `public/brand/intro.html`.
+ * Animated landing hero: a faster (~1.3s) take on `public/brand/intro.html`.
  * Pure CSS (keyframes in globals.css under "Brand hero intro"), so it stays a
  * server component and re-plays whenever the hero mounts. Every animated
  * element's resting style is its final frame, so `prefers-reduced-motion`
@@ -95,7 +95,7 @@ export function BrandHero() {
                     className="cc-letter inline-block"
                     style={
                       {
-                        ...delay(780 + i * 26),
+                        ...delay(450 + i * 22),
                         "--tilt": `${((i * 37) % 30) - 15}deg`,
                       } as CSSProperties
                     }
@@ -111,7 +111,7 @@ export function BrandHero() {
 
       <p
         className="cc-rise mt-6 text-2xl font-bold tracking-tight text-ink sm:text-4xl"
-        style={delay(1100)}
+        style={delay(600)}
       >
         Turn your circle into{" "}
         <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">
