@@ -1,0 +1,310 @@
+# AGENTS.md
+
+> **READ THIS FIRST, AND KEEP IT UPDATED.**
+> This file is the project's memory for coding agents. Whenever you discover a
+> quirk, change the architecture, add a command, or fix a non-obvious bug,
+> **update this file in the same change**. Append to the Changelog at the bottom.
+> If something here contradicts the code, the code wins — then fix this file.
+>
+> Last updated: 2026-12-05
+
+---
+
+## 1. What this project is
+
+A creator ↔ local-brand-deal platform. Creators find warm intros through mutuals,
+discover local brands that already hire UGC creators, and build targeted UGC
+portfolios. Businesses paste an IG/TikTok handle, get their profile scraped +
+summarised, and are matched to local creators.
+
+Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
+
+## 2. TL;DR quickstart
+
+```bash
+pnpm install
+pnpm prisma migrate dev
+pnpm db:seed        # seeds demo data AND live-scrapes @naveiniv / @naveini
+pnpm dev            # = `bun --bun next dev --turbo`
+pnpm typecheck      # the gate — do NOT run `next build` during development
+```
+
+Demo logins (password `demo1234`): `demo` (creator), `naveini` (scraped creator),
+`brand` (business).
+
+## 3. NON-NEGOTIABLE: the app must run under Bun
+
+- `@opencode/sdk` ships `await using` syntax. **Node 22 throws `SyntaxError:
+  Unexpected identifier '_'`** when importing it. Bun parses it fine.
+- Therefore `pnpm dev` / `pnpm start` run `bun --bun next ...`. Next.js itself
+  runs correctly under Bun (verified HTTP 200).
+- **Anything that imports the scraper or OpenCode client must run under Bun.**
+  That is why `db:seed` is `bun prisma/seed.ts`, not `tsx`.
+- Node is still fine for `tsc`, `prisma`, and other tooling.
+- The SDK is in `serverExternalPackages` (next.config.js) so Next doesn't
+  bundle/transpile it.
+
+## 4. Repo map
+
+```
+prisma/
+  schema.prisma        # single source of truth; additive migrations only
+  migrations/          # never edit an applied migration
+  seed.ts              # runs under Bun; imports the real scraper
+src/
+  app/                 # App Router routes (see §13)
+  components/
+    liquikit/          # vendored LiquiKit (Base UI) components — do not hand-edit
+    glass-provider.tsx # GlassThemeProvider + GlassScope wrapper (in root layout)
+    creator/ business/ portfolio/  # feature client components
+  lib/
+    json.ts            # zod schemas + JSON string parse helpers (SQLite has no Json)
+    utils.ts           # cn() for LiquiKit
+  server/
+    api/routers/       # tRPC: auth, creator, business, portfolio, connection
+    api/root.ts        # wire routers here
+    auth/              # username/password (scrypt) + NextAuth credentials config
+    opencode/client.ts # embedded OpenCode host + runAgentPrompt (Bun-only)
+    scrape/            # ScraperService: IG/TikTok agent, Playwright website, PDF/image
+    jobs/              # DB-backed Job queue + in-process worker
+    db.ts              # Prisma singleton
+  instrumentation.ts   # starts the job worker once at boot
+  styles/globals.css   # theme + exact 5-color palette (Tailwind v4 @theme)
+opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
+```
+
+## 5. Stack
+
+- Next.js 15 App Router, React 19, TypeScript strict
+- tRPC v11 + superjson, TanStack Query
+- NextAuth v5 (beta) with Credentials provider
+- Prisma 6 + local SQLite (`prisma/db.sqlite`)
+- Tailwind CSS v4 (`@theme` in globals.css, no tailwind.config.js)
+- LiquiKit liquid glass (shadcn-style copied source, Base UI)
+- `@opencode/sdk` embedded host (Bun)
+- `playwright-core` website scraping (system Chromium)
+
+## 6. Auth quirks
+
+- Username + password only. Passwords hashed with **Node `crypto.scrypt`**
+  (`src/server/auth/password.ts`, format `scrypt:<salt>:<hash>`). No bcrypt dep.
+- NextAuth **Credentials provider + JWT session** (`session: { strategy: "jwt" }`).
+  PrismaAdapter is still installed but sessions are JWT.
+- `src/server/auth/config.ts` augments the `Session` type with
+  `user.id`, `user.username`, `user.role` (`CREATOR` | `BUSINESS`).
+- Registration is a tRPC mutation `auth.register` (not a NextAuth callback). It
+  creates the User plus an empty `CreatorProfile` or `BusinessProfile`.
+- Role is chosen at signup; `/dashboard` redirects to `/creator` or `/business`.
+- `pages.signIn = "/sign-in"`.
+
+## 7. Database / schema quirks
+
+- SQLite has **no native arrays or enums**. All list/JSON data is a **`String`**
+  column containing JSON, validated through helpers in `src/lib/json.ts`
+  (`parseStringArray`, `parseJson`, `zPortfolioSections`, `businessSummarySchema`,
+  `scrapeResultSchema`, ...).
+- Prisma client outputs to `generated/prisma` (gitignored). Regenerate with
+  `pnpm prisma generate` or `prisma migrate dev`.
+- **The schema is effectively frozen after the foundation.** Feature work should
+  not add models casually. Additive nullable columns are OK — run
+  `prisma migrate dev --name <change>` and commit the migration folder.
+- Never edit an already-applied migration. If two branches add migrations, the
+  later one rebases and regenerates.
+- Seed order matters (FKs): match → dynamicPortfolio → portfolioItem →
+  connection → businessAnswer → knownDeal → job → creatorProfile →
+  businessProfile → session/account → user.
+- `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
+  loading the video.
+
+## 8. OpenCode SDK integration (the biggest set of quirks)
+
+Files: `src/server/opencode/client.ts`, project `opencode.json`.
+
+- **Host is a process-wide singleton** guarded on `globalThis` (HMR-safe). Use
+  `getOpenCodeHost()`. Never call `OpenCode.create()` per request.
+- **`sessions.generate()` only returns the FIRST assistant message** and does NOT
+  wait for tool execution. Do not use it for scraping/agent work.
+- **Correct agent flow (use `runAgentPrompt`):**
+  ```ts
+  const host = await getOpenCodeHost();
+  const session = await host.sessions.create({ location: { directory: process.cwd() } });
+  await host.sessions.prompt({ sessionID: session.id, text: prompt });
+  await host.sessions.wait({ sessionID: session.id });       // wait for idle
+  const messages = await host.sessions.context({ sessionID: session.id });
+  // concatenate message.content[].text where type === "assistant"
+  ```
+- `runAgentPrompt` wraps the whole thing in a timeout (default 120s).
+- **`server-only` was removed** from the client. The `server-only` package throws
+  outside Next's `react-server` condition, which broke the Bun seed script.
+- **Provider config lives in `opencode.json` (project root).** It registers a
+  custom OpenAI-compatible provider `extractor`:
+  - `EXTRACTOR_BASE_URL` → `settings.baseURL`
+  - `EXTRACTOR_API_KEY` → credential via `env`
+  - `EXTRACTOR_MODEL` → `models.default.modelID`
+  - default model is `extractor/default`.
+- Provider runtime package is `@opencode/ai/providers/openai-compatible`
+  (present transitively as `@opencode/ai@2.4.5`).
+- The **`browse` MCP server** (in `~/.config/opencode/opencode.json`) is what the
+  agent uses for Instagram/TikTok. It drives the user's real browser.
+- **Expired API key → scraping "degrades"** (returns `degraded: true` + note)
+  instead of crashing. Create keys at
+  <https://opencode.ai/console/account#api-keys>.
+- Bun auto-loads `.env`; Next also loads it. The embedded host sees
+  `process.env`, so `{env:...}` substitution in `opencode.json` works.
+
+## 9. Scraping quirks (`src/server/scrape`)
+
+- Contract: `ScraperService` with `instagram`, `tiktok`, `website`, `file`.
+- Every method returns a normalized `ScrapeResult` and **must degrade gracefully**
+  (`degraded: true` + `note`) rather than throw.
+- **Instagram / TikTok**: OpenCode agent + `browse` MCP against the real browser.
+  Prompts ask for the **10 latest videos, newest first**, each with `thumbnail`
+  (og:image/poster), `postedAt`, and `taggedHandles`.
+- **Website**: `playwright-core`, headless, using system Chromium
+  (`/bin/chromium-browser`, override with `CHROME_PATH`). Reads rendered
+  `body.innerText` + `document.images` (NOT raw HTML). 30s nav timeout.
+  `playwright-core` is in `serverExternalPackages`.
+- **PDF / image**: sent to the agent to extract text/links/pictures. Degrades.
+- Live IG/TikTok is fragile (login walls, bot checks). Always keep the manual
+  entry / seed fallback working.
+
+## 10. Job worker quirks
+
+- DB-backed `Job` table + an **in-process poller** started by
+  `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
+- Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
+  SUMMARIZE_BUSINESS|GENERATE_MATCHES`.
+- Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
+- **Single sequential poller**: a slow LLM/scrape job blocks later jobs. Ordering
+  matters — e.g. `startDiscovery` enqueues matches before summary.
+- Handlers live in `src/server/jobs/worker.ts`. Unknown type → job FAILS with a
+  clear error.
+- Prisma query logs are OFF by default (the poller spams them). Set
+  `DEBUG_PRISMA=1` to see queries.
+
+## 11. tRPC routers
+
+Wired in `src/server/api/root.ts`: `auth`, `creator`, `business`, `portfolio`,
+`connection`. Procedures are `publicProcedure` or `protectedProcedure` (session
+required). All inputs validated with Zod. Use `ctx.db`.
+
+Key mutations:
+- creator: `updateProfile`, `addPortfolioItem` (supports `thumbnailUrl`),
+  `removePortfolioItem`, `previewSocial` (live scrape), `addConnection`.
+- business: `updateProfile`, `addAnswer`, `startDiscovery`, `enrichFromSocial`,
+  `listMatches`, `updateMatchStatus`, `discoveryStatus`.
+- portfolio: `list`, `listBusinesses`, `getById`, `getBySlug`, `create`,
+  `update`, `remove`, `generateForBusiness`.
+- connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
+
+## 12. Frontend / LiquiKit / theme quirks
+
+- LiquiKit is **copied source** under `src/components/liquikit/` (installed via
+  `npx shadcn@latest add https://liquikit.dev/r/all.json`, using
+  `components.json` with `~/` aliases). It is NOT an npm dependency.
+- Glass needs a scope/theme: `src/components/glass-provider.tsx` wraps the app in
+  `GlassThemeProvider theme="light"` + `GlassScope refraction="content"`.
+- `--glass-accent` is set to cool_sky (`#5aa9e6`) in globals.css.
+- LiquiKit components import their own CSS. Only the `Button` is currently used
+  (auth pages). Expand usage carefully.
+- **Tailwind v4 gradient syntax**: use `bg-linear-to-*`, not `bg-gradient-to-*`.
+- Exact palette (full 100–900 scales in `src/styles/globals.css`):
+  `cool_sky #5aa9e6`, `sky_blue #7fc8f8`, `bright_snow #f9f9f9`,
+  `royal_gold #ffe45e`, `rose_kiss #ff6392`. Light theme only.
+- `visually` keep the `glass-surface` utility for non-LiquiKit cards.
+
+## 13. Routes
+
+- `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
+- `/creator` · `/creator/onboarding` · `/creator/intros` ·
+  `/creator/portfolios` · `/creator/portfolios/[id]`
+- `/business` · `/business/onboarding`
+- `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
+  includes the creator's name)
+- API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/upload` (saves to
+  `public/uploads`, 25 MB limit, images/pdf/mp4)
+
+## 14. Env & secrets
+
+`.env` is gitignored; keep `.env.example` current.
+```
+AUTH_SECRET=            # next-auth secret
+DATABASE_URL="file:./db.sqlite"
+EXTRACTOR_BASE_URL=     # OpenAI-compatible endpoint (OpenCode Go)
+EXTRACTOR_API_KEY=      # must be valid; expired => degraded scraping
+EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
+```
+
+## 15. TypeScript config quirks (deliberate)
+
+- `checkJs: false` — otherwise `tsc` descends into `@opencode` `.js` internals and
+  errors (TS7016/TS2867 `Bun`). Project code is still TS.
+- `noUncheckedIndexedAccess: false` — the vendored LiquiKit code is not strict
+  compatible (tons of `possibly undefined`). Do not re-enable without fixing
+  LiquiKit or excluding it.
+- Gate is `pnpm typecheck` (`tsc --noEmit`). Avoid `next build` during dev.
+
+## 16. Commands
+
+| Command | Notes |
+|---|---|
+| `pnpm dev` | `bun --bun next dev --turbo` (Bun required) |
+| `pnpm start` | `bun --bun next start` |
+| `pnpm typecheck` | the gate |
+| `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
+| `pnpm db:reset` | migrate reset + seed |
+| `pnpm prisma migrate dev --name x` | additive migrations |
+| `pnpm prisma studio` | inspect SQLite |
+| `DEBUG_PRISMA=1 pnpm dev` | log SQL |
+
+## 17. Known gotchas / landmines
+
+- **`sessions.generate` ≠ full agent turn.** See §8. Use `runAgentPrompt`.
+- **Bun is mandatory** for scraper/seed/dev. Node-only runs fail on the SDK.
+- **Expired OpenCode key** looks like "degraded scrape", not an exception.
+- **`pkill -f "something"` can match your own shell command** and kill it
+  (we've done it). Use bracketed patterns like `pkill -f "[d]ebug-agent"` or
+  kill by PID.
+- **`tail -n` buffers** piped long-running output; you won't see progress until
+  exit. Run directly to watch the seed.
+- **IG/TikTok will hit login walls / bot checks.** Decay to manual entry is by
+  design.
+- **Thumbnail URLs from IG/TikTok CDNs can expire.** For durable thumbnails,
+  upload the image or generate a poster frame.
+- The portfolio public URL is `/p/<username>-<short>`, not `/<name>/<slug>`
+  (safer routing vs. catching auth routes).
+- `public/uploads/*` are runtime files — don't commit them (`.gitkeep` only).
+
+## 18. Standing instructions (keep doing these)
+
+1. **Update AGENTS.md** whenever architecture/quirks/commands change (and add a
+   Changelog line). This is a standing reminder to yourself.
+2. Run `pnpm typecheck` before declaring work done. Do **not** hammer builds.
+3. Anything touching the scraper / OpenCode client runs under **Bun**.
+4. Keep scrapers **degrading gracefully**; never let a live-scrape failure break
+   onboarding or the seed.
+5. Schema changes: additive + `prisma migrate dev`; never edit applied migrations.
+6. Never commit `.env` or secrets. Use `{env:...}` in `opencode.json`.
+7. New user-facing lists should cap/summarize sensibly (e.g. 10 latest videos)
+   and prefer thumbnails over loading media.
+8. Preserve the light theme + exact palette; use Tailwind v4 `bg-linear-*`.
+9. Prefer existing patterns (tRPC router per domain, Zod inputs, `ctx.db`,
+   glass components) over new abstractions.
+
+## 19. Changelog (append here)
+
+- 2026-12-05 — Initial AGENTS.md. Captures Bun/OpenCode quirks, schema/JSON
+  strategy, scraper + job worker behaviour, LiquiKit/theme rules, auth, routes,
+  TS config trade-offs, gotchas.
+- 2026-12-05 — Added `PortfolioItem.thumbnailUrl`; scrapers capture 10 latest
+  videos + thumbnail; portfolio renders thumbnails instead of loading video;
+  `runAgentPrompt` switched to prompt → wait → context.
+
+## 20. Open TODOs / next steps
+
+- Broaden LiquiKit usage beyond the auth `Button` (cards, dialogs, tabs).
+- Durable thumbnails: download/generate poster frames for uploaded videos.
+- Instagram data-export importer for mutuals (real follower/following lists).
+- Improve matching with the LLM path (currently heuristic fallback when no model).
+- Add error/loading/empty states and a mobile pass.
+- Optional: real PR flow via git worktrees + subagents for larger waves.

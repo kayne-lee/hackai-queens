@@ -16,6 +16,10 @@ db.sqlite
 # generated prisma client
 /generated
 
+# runtime uploads (keep the folder, ignore its contents)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
 # next.js
 /.next/
 /out/
