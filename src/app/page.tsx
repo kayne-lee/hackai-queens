@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
 import { BrandHero } from "~/components/brand-hero";
 import { BrutalButton } from "~/components/ui/brutal-button";
@@ -121,30 +120,21 @@ export default async function Home() {
           className="cc-blob pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 lg:block"
           style={{ animationDelay: "0ms" }}
         >
-          <div
-            style={{ "--float-dur": "2s" } as CSSProperties}
-            className="h-full w-full rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal"
-          />
+          <div className="h-full w-full rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal" />
         </div>
         <div
           aria-hidden
           className="cc-blob pointer-events-none absolute right-0 top-32 hidden h-14 w-14 lg:block"
-          style={{ animationDelay: "70ms" }}
+          style={{ animationDelay: "40ms" }}
         >
-          <div
-            style={{ "--float-dur": "1.6s" } as CSSProperties}
-            className="h-full w-full -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal"
-          />
+          <div className="h-full w-full -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal" />
         </div>
         <div
           aria-hidden
           className="cc-blob pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 lg:block"
-          style={{ animationDelay: "140ms" }}
+          style={{ animationDelay: "80ms" }}
         >
-          <div
-            style={{ "--float-dur": "1.8s" } as CSSProperties}
-            className="h-full w-full rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm"
-          />
+          <div className="h-full w-full rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm" />
         </div>
 
         <BrandHero />
@@ -152,7 +142,7 @@ export default async function Home() {
         <div className="relative mx-auto max-w-3xl text-center">
           <p
             className="cc-rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200"
-            style={{ animationDelay: "350ms" }}
+            style={{ animationDelay: "200ms" }}
           >
             <strong className="font-bold text-ink">
               Warm intros to local brands, through people you already know.
@@ -162,7 +152,7 @@ export default async function Home() {
 
           <div
             className="cc-nudge mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
-            style={{ animationDelay: "400ms" }}
+            style={{ animationDelay: "240ms" }}
           >
             <BrutalButton
               href="/sign-up?role=creator"
@@ -185,7 +175,7 @@ export default async function Home() {
           {sampleHref ? (
             <p
               className="cc-nudge mt-5 text-sm font-bold text-cool-sky-200"
-              style={{ animationDelay: "450ms" }}
+              style={{ animationDelay: "280ms" }}
             >
               <Link
                 href={sampleHref}

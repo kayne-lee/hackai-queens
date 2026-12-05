@@ -330,7 +330,7 @@ Key mutations:
   brand blocks, so it needs no font file); `metadataBase` comes from
   `SITE_URL`. The brand
   wordmark font is Geist 900, which matches the app font.
-- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.3s
+- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~0.75s
   pure-CSS take on `intro.html` (keyframes under "Brand hero intro" in
   globals.css, `cc-*` classes; per-element delays inline). Resting styles are
   the final frame, so reduced motion just disables animations. Tailwind v4
@@ -555,6 +555,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   For brands, How it works, sample portfolio link (`/p/demo-sample`), FAQ.
   Share card `opengraph-image.tsx` + `SITE_URL` metadataBase.
 
+- 2026-12-05 — Hero animation shortened to ~0.75s: kept arc fly-in/stamp,
+  press, letter drop and highlight sweep; dropped the burst rays, badge drop
+  and blob float (blobs just pop in).
 - 2026-12-05 — Page-by-page brand pass: per-page titles everywhere
   (+ portfolio `generateMetadata`), branded 404/error pages, shared
   `ui/field.ts` form styles, palette snow/chunky panels, stale Instagram
