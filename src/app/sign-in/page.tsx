@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
+import { Button } from "~/components/liquikit/button";
+
 export default function SignInPage() {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -72,13 +74,16 @@ export default function SignInPage() {
             </p>
           ) : null}
 
-          <button
+          <Button
             type="submit"
+            variant="prominent"
+            size="large"
+            block
             disabled={loading}
-            className="mt-1 rounded-xl bg-cool-sky-500 px-4 py-2.5 font-semibold text-white transition hover:bg-cool-sky-400 disabled:opacity-60"
+            className="mt-1"
           >
             {loading ? "Signing in…" : "Sign in"}
-          </button>
+          </Button>
         </form>
 
         <p className="mt-6 text-center text-sm text-cool-sky-300">

@@ -77,6 +77,11 @@
   --color-border: #bdddf5;
 }
 
+:root {
+  /* LiquiKit accent — use our cool_sky primary. */
+  --glass-accent: #5aa9e6;
+}
+
 @layer base {
   html {
     color-scheme: light;

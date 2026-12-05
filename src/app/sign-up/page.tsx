@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
+import { Button } from "~/components/liquikit/button";
 import { api } from "~/trpc/react";
 
 type Role = "CREATOR" | "BUSINESS";
@@ -111,13 +112,16 @@ export default function SignUpPage() {
             </p>
           ) : null}
 
-          <button
+          <Button
             type="submit"
+            variant="prominent"
+            size="large"
+            block
             disabled={register.isPending}
-            className="mt-1 rounded-xl bg-cool-sky-500 px-4 py-2.5 font-semibold text-white transition hover:bg-cool-sky-400 disabled:opacity-60"
+            className="mt-1"
           >
             {register.isPending ? "Creating account…" : "Create account"}
-          </button>
+          </Button>
         </form>
 
         <p className="mt-6 text-center text-sm text-cool-sky-300">
