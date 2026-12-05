@@ -488,8 +488,9 @@ async function main() {
     }
   }
 
-  // Off-platform local businesses aren't wiped (they're expensive to scrape),
-  // but KnownDeal was, so reload committed snapshots and re-derive deals.
+  // Off-platform local businesses come from the committed snapshots
+  // (prisma/data/local-businesses.<city>.json): each city's rows are replaced
+  // by exactly what's in its file (ids included), then KnownDeals re-derived.
   console.log("Loading local business snapshots…");
   for (const city of DISCOVERY_CITIES) {
     const count = await importCitySnapshot(city.key);
