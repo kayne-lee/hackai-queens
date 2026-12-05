@@ -25,7 +25,7 @@ const STEPS = [
   },
   {
     title: "Find Your Way In",
-    body: "Add your mutuals. We spot the ones who've worked with local brands and draft the intro message for you to copy.",
+    body: "Add your mutuals and we spot the ones who've worked with local brands. No mutual? Pick a local spot that already works with creators.",
     accent: "var(--color-royal-gold-500)",
   },
   {
