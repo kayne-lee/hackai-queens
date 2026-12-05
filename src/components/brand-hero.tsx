@@ -55,8 +55,11 @@ export function BrandHero() {
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
       <div className="cc-pop-down inline-block" style={delay(1050)}>
-        <Badge tone="gold">
-          <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
+        <Badge
+          tone="gold"
+          className="px-3 py-1.5 text-sm normal-case tracking-[0.02em]"
+        >
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-rose-kiss-500" />
           {BRAND.promise}
         </Badge>
       </div>

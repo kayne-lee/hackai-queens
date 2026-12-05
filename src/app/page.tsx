@@ -132,7 +132,7 @@ export default function Home() {
             your mutuals, and pitch with confidence.
           </p>
         </div>
-        <BrutalButton href="/sign-up" variant="accent" size="lg">
+        <BrutalButton href="/sign-up" variant="primary" size="lg">
           Get started free
         </BrutalButton>
       </GlassCard>
