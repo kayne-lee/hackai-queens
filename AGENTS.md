@@ -242,7 +242,9 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
 ## 9b. Local business discovery (`src/server/discovery`)
 
 For creators with no warm intro: real local businesses that are **not on the
-platform** but already work with UGC creators. Kingston, ON first.
+platform** but already work with UGC creators. Cities: Kingston, ON and
+downtown Toronto (`toronto-on`, bbox Ossington → St. Lawrence, waterfront →
+Bloor; all of Toronto is several thousand spots).
 
 - **Cities** live in `cities.ts` (bbox, aliases, local terms). `resolveCity()`
   maps free-form creator input ("Kingston, ON", "ygk") → `kingston-on`; a bare
@@ -682,6 +684,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Local brands tab: location picker, restaurant/cafe search,
   category filters with counts, "Show more" paging, badges for unchecked
   spots (shared `statusBadge`, also on the detail page).
+- 2026-12-05 — Added downtown Toronto (`toronto-on`): 1,844 food spots,
+  60 cafes UGC-checked (29 confirmed + 19 likely). Kingston: 70 more spots
+  checked, 20 recommendable. Snapshots in `prisma/data/` (Toronto ~1.3 MB).
+  Collab posts with several co-authors are shown once (`businessVideos`
+  merges evidence by URL); restaurants in Toronto are still unchecked —
+  run `pnpm discover:local toronto-on --limit N` to check more.
 
 ## 20. Open TODOs / next steps
 
