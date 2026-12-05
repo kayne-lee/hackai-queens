@@ -292,7 +292,12 @@ Bloor; all of Toronto is several thousand spots).
   Pre-scrape with `pnpm discover:local [city] [--limit N] [--force]`, which also
   writes `prisma/data/local-businesses.<city>.json`. **Commit that snapshot**:
   the seed imports it (no network/credits) so every machine starts ready.
-  `--import` loads the snapshot only.
+  `--import` loads the snapshot only. **The snapshot is the source of truth**:
+  `importCitySnapshot` replaces the city's `LocalBusiness` rows with exactly
+  the file's rows (bulk `createMany`, ids preserved so detail links match on
+  every machine; ~150ms for both cities), then re-derives `KnownDeal`s. Data
+  discovered in the app after the last export is lost on re-seed, so run
+  `pnpm discover:local <city>` (which re-exports) before committing.
 - **Recommendations**: `creator.localBusinesses` → CONFIRMED/LIKELY businesses
   in the creator's city, excluding on-platform businesses (IG handle/name),
   boosted by niche fit and by mutuals who already made content for them (warm
@@ -690,6 +695,8 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   Collab posts with several co-authors are shown once (`businessVideos`
   merges evidence by URL); restaurants in Toronto are still unchecked —
   run `pnpm discover:local toronto-on --limit N` to check more.
+- 2026-12-05 — Seed treats city snapshots as the source of truth: replace
+  per city instead of upsert, `id` added to snapshots, bulk insert.
 
 ## 20. Open TODOs / next steps
 
