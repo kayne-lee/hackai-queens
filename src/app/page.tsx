@@ -1,8 +1,11 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { BrandHero } from "~/components/brand-hero";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
+import { SAMPLE_PORTFOLIO_SLUG } from "~/lib/sample";
+import { db } from "~/server/db";
 
 type Audience = {
   id: string;
@@ -76,7 +79,16 @@ const steps = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  // Only link the sample if the seeded demo portfolio exists in this DB.
+  const sample = await db.dynamicPortfolio
+    .findUnique({
+      where: { slug: SAMPLE_PORTFOLIO_SLUG },
+      select: { slug: true, published: true },
+    })
+    .catch(() => null);
+  const sampleHref = sample?.published ? `/p/${sample.slug}` : null;
+
   return (
     <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-16 sm:py-24">
       <section className="relative isolate">
@@ -146,6 +158,20 @@ export default function Home() {
               I&apos;m a business
             </BrutalButton>
           </div>
+
+          {sampleHref ? (
+            <p
+              className="cc-nudge mt-5 text-sm font-bold text-cool-sky-200"
+              style={{ animationDelay: "450ms" }}
+            >
+              <Link
+                href={sampleHref}
+                className="underline decoration-rose-kiss-500 decoration-2 underline-offset-4 hover:text-ink"
+              >
+                See a sample portfolio →
+              </Link>
+            </p>
+          ) : null}
         </div>
       </section>
 

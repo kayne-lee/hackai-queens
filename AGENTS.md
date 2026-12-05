@@ -374,6 +374,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm typecheck` | the gate |
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
 | `pnpm db:reset` | migrate reset + seed |
+| `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
 | `DEBUG_PRISMA=1 pnpm dev` | log SQL |
@@ -392,6 +393,10 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   design.
 - **Thumbnail URLs from IG/TikTok CDNs can expire.** For durable thumbnails,
   upload the image or generate a poster frame.
+- The landing page links a **sample portfolio** at `/p/demo-sample`
+  (`SAMPLE_PORTFOLIO_SLUG` in `src/lib/sample.ts`, created by
+  `prisma/sample-portfolio.ts` during seed). The link hides itself when that
+  row doesn't exist, so an unseeded DB never shows a broken link.
 - The portfolio public URL is `/p/<username>-<short>`, not `/<name>/<slug>`
   (safer routing vs. catching auth routes).
 - **Ad-hoc Bun scripts that call `runAgentPrompt*` keep the process alive** —
