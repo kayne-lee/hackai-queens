@@ -136,17 +136,7 @@ export default async function Home() {
         <CircleFlow />
       </section>
 
-      <section aria-labelledby="local-heading" className="mt-28">
-        <h2 id="local-heading" className={sectionTitle}>
-          Local Brands That Already Work with Creators
-        </h2>
-        <p className={sectionLede}>
-          No mutual knows the brand? We research the cafés and restaurants near
-          you and show you the ones already paying or gifting creators for
-          videos.
-        </p>
-        <LocalScan stats={localStats} />
-      </section>
+      <LocalScan stats={localStats} />
 
       <PinnedSteps />
 

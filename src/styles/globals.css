@@ -273,6 +273,86 @@
   scale: 0.85;
 }
 
+/* Local scan (landing/local-scan.tsx): the city map pans between spots as
+   the pinned track scrolls. Scene 0 is the resting state, so no-JS, phones
+   and reduced motion see the first spot, chip and pin. Scenes 1–2 only
+   apply with motion on at md+, where the track is pinned. */
+.cc-map-layer {
+  transform: translate(var(--tx0), var(--ty0));
+}
+.cc-local-chip {
+  background-color: var(--color-bright-snow);
+  transition: background-color 300ms;
+}
+.cc-local-chip[data-chip="0"] {
+  background-color: var(--color-royal-gold-500);
+}
+.cc-local-pin {
+  transition: scale 350ms cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 300ms;
+}
+.cc-local-pin[data-pin="0"] {
+  scale: 1.35;
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.cc-local-flag {
+  opacity: 0;
+  transition: opacity 300ms, translate 400ms var(--cc-out);
+}
+.cc-local-flag[data-flag="0"] {
+  opacity: 1;
+}
+@media (min-width: 48rem) {
+  .cc-motion-on .cc-local .cc-map-layer {
+    transition: transform 900ms var(--cc-out);
+  }
+  .cc-motion-on .cc-local[data-step="1"] .cc-map-layer {
+    transform: translate(var(--tx1), var(--ty1));
+  }
+  .cc-motion-on .cc-local[data-step="2"] .cc-map-layer {
+    transform: translate(var(--tx2), var(--ty2));
+  }
+  /* Chips and pins follow the scene. */
+  .cc-motion-on .cc-local[data-step] .cc-local-chip {
+    background-color: var(--color-bright-snow);
+  }
+  .cc-motion-on .cc-local[data-step="0"] .cc-local-chip[data-chip="0"],
+  .cc-motion-on .cc-local[data-step="1"] .cc-local-chip[data-chip="1"],
+  .cc-motion-on .cc-local[data-step="2"] .cc-local-chip[data-chip="2"] {
+    background-color: var(--color-royal-gold-500);
+  }
+  .cc-motion-on .cc-local[data-step] .cc-local-pin {
+    scale: 1;
+    box-shadow: none;
+  }
+  .cc-motion-on .cc-local[data-step="0"] .cc-local-pin[data-pin="0"],
+  .cc-motion-on .cc-local[data-step="1"] .cc-local-pin[data-pin="1"],
+  .cc-motion-on .cc-local[data-step="2"] .cc-local-pin[data-pin="2"] {
+    scale: 1.35;
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+  .cc-motion-on .cc-local[data-step] .cc-local-flag {
+    opacity: 0;
+  }
+  .cc-motion-on .cc-local[data-step="0"] .cc-local-flag[data-flag="0"],
+  .cc-motion-on .cc-local[data-step="1"] .cc-local-flag[data-flag="1"],
+  .cc-motion-on .cc-local[data-step="2"] .cc-local-flag[data-flag="2"] {
+    opacity: 1;
+  }
+  /* One spot card per scene: the current one rises in, the others drop. */
+  .cc-motion-on .cc-local .cc-local-card {
+    display: block;
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity 350ms var(--cc-out), translate 450ms var(--cc-out);
+  }
+  .cc-motion-on .cc-local[data-step="0"] .cc-local-card[data-card="0"],
+  .cc-motion-on .cc-local[data-step="1"] .cc-local-card[data-card="1"],
+  .cc-motion-on .cc-local[data-step="2"] .cc-local-card[data-card="2"] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 /* Hero stage: the dashed arrow marches (the hero's only idle motion). */
 .cc-march {
   stroke-dasharray: 10 12;
