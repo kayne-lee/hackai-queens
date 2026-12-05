@@ -73,7 +73,7 @@ export function UgcVideoTile({
           ? `group flex w-full flex-col gap-2 rounded-2xl border bg-white p-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
               selected ? "border-ink ring-2 ring-ink" : "border-black/10"
             }`
-          : `group flex w-full flex-col gap-2 rounded-xl border-2 border-ink bg-white p-2 text-left shadow-brutal-sm transition hover:-translate-y-0.5 ${
+          : `group flex w-full flex-col gap-2 rounded-chunky border-2 border-ink bg-bright-snow p-2 text-left shadow-brutal-sm transition hover:-translate-y-0.5 ${
               selected ? "ring-2 ring-ink ring-offset-2" : ""
             }`
       }
@@ -136,7 +136,7 @@ export function UgcVideoTile({
           <div className="flex flex-wrap gap-1">
             {video.onPlatform && <Badge tone="gold" className="px-1.5 py-0.5 text-[10px]">On platform</Badge>}
             {video.sponsored && <Badge tone="rose" className="px-1.5 py-0.5 text-[10px]">Sponsored</Badge>}
-            {video.label && <Badge tone="glass" className="px-1.5 py-0.5 text-[10px]">{video.label}</Badge>}
+            {video.label && <Badge tone="snow" className="px-1.5 py-0.5 text-[10px]">{video.label}</Badge>}
           </div>
         )}
         {size === "md" && video.caption && (

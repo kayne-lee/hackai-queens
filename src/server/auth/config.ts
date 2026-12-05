@@ -6,24 +6,20 @@ import { z } from "zod";
 import { db } from "~/server/db";
 import { verifyPassword } from "~/server/auth/password";
 
-export type UserRole = "CREATOR" | "BUSINESS";
-
 /**
- * Module augmentation for `next-auth` types so we can expose `id`, `username`
- * and `role` on the session with full type safety.
+ * Module augmentation for `next-auth` types so we can expose `id` and
+ * `username` on the session with full type safety. Every account is a creator.
  */
 declare module "next-auth" {
   interface Session extends DefaultSession {
     user: {
       id: string;
       username: string;
-      role: UserRole;
     } & DefaultSession["user"];
   }
 
   interface User {
     username?: string;
-    role?: string;
   }
 }
 
@@ -48,8 +44,12 @@ export const authConfig = {
         if (!parsed.success) return null;
 
         const { username, password } = parsed.data;
-        const user = await db.user.findUnique({ where: { username } });
-        if (!user) return null;
+        const user = await db.user.findUnique({
+          where: { username },
+          include: { creatorProfile: { select: { id: true } } },
+        });
+        // Creators only: accounts without a creator profile can't sign in.
+        if (!user?.creatorProfile) return null;
 
         const valid = await verifyPassword(password, user.passwordHash);
         if (!valid) return null;
@@ -58,7 +58,6 @@ export const authConfig = {
           id: user.id,
           name: user.name,
           username: user.username,
-          role: user.role,
         };
       },
     }),
@@ -68,7 +67,6 @@ export const authConfig = {
       if (user) {
         token.id = user.id;
         token.username = user.username ?? "";
-        token.role = user.role ?? "CREATOR";
       }
       return token;
     },
@@ -78,7 +76,6 @@ export const authConfig = {
         ...session.user,
         id: (token.id as string | undefined) ?? "",
         username: (token.username as string | undefined) ?? "",
-        role: (token.role as UserRole | undefined) ?? "CREATOR",
       },
     }),
   },

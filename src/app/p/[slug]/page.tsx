@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
+import { BRAND } from "~/components/brand";
 import { PortfolioView } from "~/components/portfolio/portfolio-view";
 import {
   parseJson,
@@ -9,14 +12,9 @@ import {
 } from "~/lib/json";
 import { db } from "~/server/db";
 
-export default async function PublicPortfolioPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-
-  const portfolio = await db.dynamicPortfolio.findUnique({
+// Shared by generateMetadata and the page, so the DB is hit once per request.
+const getPortfolio = cache((slug: string) =>
+  db.dynamicPortfolio.findUnique({
     where: { slug },
     include: {
       creator: {
@@ -26,7 +24,35 @@ export default async function PublicPortfolioPage({
         },
       },
     },
-  });
+  }),
+);
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const portfolio = await getPortfolio(slug);
+  if (!portfolio?.published) {
+    return { title: "Portfolio not found", robots: { index: false } };
+  }
+  const name =
+    portfolio.creator.name ??
+    portfolio.creator.user.name ??
+    portfolio.creator.user.username;
+  const title = portfolio.title ? `${portfolio.title} | ${name}` : name;
+  const description = `${name}'s creator portfolio${
+    portfolio.creator.city ? ` · ${portfolio.creator.city}` : ""
+  }, made with ${BRAND.name}.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "profile" },
+  };
+}
+
+export default async function PublicPortfolioPage({ params }: Props) {
+  const { slug } = await params;
+  const portfolio = await getPortfolio(slug);
 
   if (!portfolio?.published) notFound();
 

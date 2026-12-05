@@ -12,7 +12,7 @@ import { compact } from "~/components/portfolio/templates/shared";
 import { VideoPicker, recommendIds, type PickerBusiness, type PickerItem } from "~/components/portfolio/video-picker";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import type { PortfolioSection } from "~/lib/json";
 import { paletteValues } from "~/lib/palettes";
 import { api } from "~/trpc/react";
@@ -40,7 +40,7 @@ export function BuildPortfolio() {
   const utils = api.useUtils();
 
   const profile = api.creator.getProfile.useQuery();
-  const businesses = api.portfolio.listBusinesses.useQuery();
+  const businesses = api.portfolio.brandTargets.useQuery();
   const create = api.portfolio.create.useMutation({
     onSuccess: async (result) => {
       await utils.portfolio.list.invalidate();
@@ -178,7 +178,7 @@ export function BuildPortfolio() {
     if (!selectedIds.length) return;
     create.mutate({
       title: title.trim() || undefined,
-      businessId: businessId ?? undefined,
+      brandName: business?.name,
       itemIds: selectedIds,
       templateId: "studio",
       palette: "figma",
@@ -198,7 +198,7 @@ export function BuildPortfolio() {
         {["Choose content", "Style it", "Publish & share"].map((step, index) => (
           <span key={step} className="flex items-center gap-2">
             {index > 0 ? <span className="text-cool-sky-300">→</span> : null}
-            <Badge tone={index === 0 ? "sky" : "glass"}>{`${index + 1} ${step}`}</Badge>
+            <Badge tone={index === 0 ? "sky" : "snow"}>{`${index + 1} ${step}`}</Badge>
           </span>
         ))}
       </div>
@@ -206,7 +206,7 @@ export function BuildPortfolio() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         {/* ── Controls ─────────────────────────────────────────────── */}
         <div className="flex flex-col gap-4">
-          <GlassCard brutal className="flex flex-col gap-4 p-6">
+          <Card className="flex flex-col gap-4 p-6">
             <h1 className="text-2xl font-black text-ink">Build a portfolio</h1>
             <p className="text-sm text-cool-sky-200">
               Choose what goes in, then style it. We&apos;ll turn it into a page
@@ -224,9 +224,9 @@ export function BuildPortfolio() {
                 }}
               />
             </label>
-          </GlassCard>
+          </Card>
 
-          <GlassCard brutal className="flex flex-col gap-4 p-6">
+          <Card className="flex flex-col gap-4 p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-black text-ink">Choose your videos</h2>
               <Badge tone="gold">{selectedIds.length} picked</Badge>
@@ -242,9 +242,9 @@ export function BuildPortfolio() {
               onBusinessChange={setBusinessId}
               maxSelect={12}
             />
-          </GlassCard>
+          </Card>
 
-          <GlassCard brutal className="flex flex-col gap-3 p-6">
+          <Card className="flex flex-col gap-3 p-6">
             <h2 className="text-lg font-black text-ink">
               What should the page include?
             </h2>
@@ -278,7 +278,7 @@ export function BuildPortfolio() {
                 </span>
               </label>
             ))}
-          </GlassCard>
+          </Card>
 
           <div className="flex items-center gap-3">
             <BrutalButton

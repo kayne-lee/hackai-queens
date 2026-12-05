@@ -486,9 +486,8 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
   // The default (unfiltered) feed stays a short curated list.
   const take = searching ? (query.take ?? 40) : 12;
 
-  const [rows, onPlatform, total, checked, discovery] = await Promise.all([
+  const [rows, total, checked, discovery] = await Promise.all([
     db.localBusiness.findMany({ where: { cityKey: city.key }, take: 1000 }),
-    db.businessProfile.findMany({ select: { igHandle: true, name: true } }),
     db.localBusiness.count({ where: { cityKey: city.key } }),
     db.localBusiness.count({ where: { cityKey: city.key, checkedAt: { not: null } } }),
     db.job.findFirst({
@@ -517,19 +516,12 @@ export async function recommendLocalBusinesses(creatorId: string, query: LocalBu
     ? searched.filter((row) => !query.category || row.category === query.category)
     : rows.filter(qualifies);
 
-  // Businesses already on the platform are matched elsewhere; skip them here.
   const clean = (value: string | null | undefined) => (value ?? "").toLowerCase().replace(/^@/, "").trim();
-  const platformHandles = new Set(onPlatform.map((business) => clean(business.igHandle)).filter(Boolean));
-  const platformNames = new Set(onPlatform.map((business) => business.name.toLowerCase().trim()));
 
   const fits = nicheCategories(parseStringArray(creator.niche));
   const mine = new Set(creator.connections.map((connection) => clean(connection.otherHandle)));
 
   const recommendations: LocalRecommendation[] = businesses
-    .filter(
-      (business) =>
-        !platformHandles.has(clean(business.igHandle)) && !platformNames.has(business.name.toLowerCase().trim()),
-    )
     .map((business) => {
       const creators = parseStringArray(business.ugcCreators);
       const mutuals = creators.filter((handle) => mine.has(clean(handle)));
@@ -616,8 +608,10 @@ export async function localBusinessDetail(id: string) {
 const SNAPSHOT_DIR = path.join(process.cwd(), "prisma", "data");
 const snapshotPath = (cityKey: string) => path.join(SNAPSHOT_DIR, `local-businesses.${cityKey}.json`);
 
+// `id` is included so detail links (/creator/local-brands/<id>) are the same
+// on every machine that seeds from the snapshot.
 const SNAPSHOT_FIELDS = [
-  "cityKey", "nameKey", "name", "category", "rawCategory", "address", "lat", "lng",
+  "id", "cityKey", "nameKey", "name", "category", "rawCategory", "address", "lat", "lng",
   "websiteUrl", "igHandle", "tiktokHandle", "igFollowers", "source", "sourceId",
   "ugcStatus", "ugcScore", "ugcEvidence", "ugcCreators", "ugcNote", "checkedAt",
 ] as const;
@@ -632,13 +626,21 @@ export async function exportCitySnapshot(cityKey: string): Promise<string> {
 }
 
 const snapshotRowSchema = z.object({
+  id: z.string().optional(),
   cityKey: z.string(),
   nameKey: z.string(),
   name: z.string(),
   checkedAt: z.string().nullable().optional(),
 }).passthrough();
 
-/** Load a committed snapshot (no network, no credits). Returns rows imported. */
+const IMPORT_CHUNK = 200;
+
+/**
+ * Load a committed snapshot (no network, no credits). The snapshot is the
+ * source of truth: the city's existing rows are replaced by exactly what's in
+ * the file. Returns rows imported (0 if there's no valid snapshot, in which
+ * case the DB is left untouched).
+ */
 export async function importCitySnapshot(cityKey: string): Promise<number> {
   let raw: string;
   try {
@@ -649,21 +651,33 @@ export async function importCitySnapshot(cityKey: string): Promise<number> {
   const parsed = z.object({ businesses: z.array(snapshotRowSchema) }).safeParse(JSON.parse(raw));
   if (!parsed.success) return 0;
 
-  let count = 0;
-  for (const row of parsed.data.businesses) {
-    const data = Object.fromEntries(
-      SNAPSHOT_FIELDS.filter((field) => field in row).map((field) => [field, (row as Record<string, unknown>)[field]]),
-    ) as Record<string, unknown>;
-    if (typeof data.checkedAt === "string") data.checkedAt = new Date(data.checkedAt);
-    const business = await db.localBusiness.upsert({
-      where: { cityKey_nameKey: { cityKey: row.cityKey, nameKey: row.nameKey } },
-      update: data,
-      create: data as Parameters<typeof db.localBusiness.create>[0]["data"],
+  type CreateRow = Parameters<typeof db.localBusiness.create>[0]["data"];
+  const rows = parsed.data.businesses
+    .filter((row) => row.cityKey === cityKey)
+    .map((row) => {
+      const data = Object.fromEntries(
+        SNAPSHOT_FIELDS.filter((field) => field in row && (row as Record<string, unknown>)[field] != null).map(
+          (field) => [field, (row as Record<string, unknown>)[field]],
+        ),
+      ) as Record<string, unknown>;
+      if (typeof data.checkedAt === "string") data.checkedAt = new Date(data.checkedAt);
+      return data as CreateRow;
     });
-    await syncKnownDeals(business.id);
-    count += 1;
-  }
-  return count;
+
+  await db.$transaction(async (tx) => {
+    await tx.localBusiness.deleteMany({ where: { cityKey } });
+    for (let index = 0; index < rows.length; index += IMPORT_CHUNK) {
+      await tx.localBusiness.createMany({ data: rows.slice(index, index + IMPORT_CHUNK) });
+    }
+  });
+
+  // Only businesses with creator evidence produce KnownDeals (warm intros).
+  const withEvidence = await db.localBusiness.findMany({
+    where: { cityKey, NOT: { ugcEvidence: "[]" } },
+    select: { id: true },
+  });
+  for (const business of withEvidence) await syncKnownDeals(business.id);
+  return rows.length;
 }
 
 export type { DiscoveryCity };

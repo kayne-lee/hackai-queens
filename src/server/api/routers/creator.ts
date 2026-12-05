@@ -1,19 +1,13 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import {
-  businessSummarySchema,
-  parseJson,
-  parseStringArray,
-  stringifyJson,
-} from "~/lib/json";
+import { parseStringArray, stringifyJson } from "~/lib/json";
 import {
   buildBrandPlanPrompt,
   chatMessageSchema,
 } from "~/server/agents/brand-plan";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import {
-  creatorCity,
   LOCAL_CATEGORIES,
   localBusinessDetail,
   maybeEnqueueCityDiscovery,
@@ -138,50 +132,6 @@ export const creatorRouter = createTRPCRouter({
       if (!business) throw new TRPCError({ code: "NOT_FOUND" });
       return business;
     }),
-
-  /**
-   * Businesses on the platform looking for creators. Ones that matched this
-   * creator come first (by score); the rest follow, same city first.
-   */
-  platformBrands: protectedProcedure.query(async ({ ctx }) => {
-    const creatorId = await requireCreatorId(ctx.db, ctx.session.user.id);
-    const [creator, located, businesses] = await Promise.all([
-      ctx.db.creatorProfile.findUnique({ where: { id: creatorId }, select: { city: true } }),
-      creatorCity(creatorId),
-      ctx.db.businessProfile.findMany({
-        include: { matches: { where: { creatorId } } },
-        take: 100,
-      }),
-    ]);
-    // Profile city, else the city inferred from their video hashtags.
-    const city = (creator?.city ?? located?.city.name ?? "").toLowerCase().split(",")[0]?.trim();
-
-    return businesses
-      .map((business) => {
-        const match = business.matches[0];
-        const summary = parseJson(business.summary, businessSummarySchema, {});
-        return {
-          id: business.id,
-          name: business.name,
-          category: business.category,
-          city: business.city,
-          igHandle: business.igHandle,
-          websiteUrl: business.websiteUrl,
-          budgetMin: business.budgetMin,
-          budgetMax: business.budgetMax,
-          lookingFor: summary.targetCreator ?? null,
-          about: summary.summary ?? null,
-          match: match ? { score: match.score, reason: match.reason, status: match.status } : null,
-          sameCity: Boolean(city) && (business.city ?? "").toLowerCase().startsWith(city ?? ""),
-        };
-      })
-      // Only brands that matched this creator or are in their city.
-      .filter((brand) => brand.match !== null || brand.sameCity)
-      .sort(
-        (a, b) =>
-          (b.match?.score ?? -1) - (a.match?.score ?? -1) || Number(b.sameCity) - Number(a.sameCity),
-      );
-  }),
 
   /** Manually (re)start discovery for a picked city, else the creator's city. */
   refreshLocalBusinesses: protectedProcedure

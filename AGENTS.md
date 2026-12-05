@@ -12,10 +12,11 @@
 
 ## 1. What this project is
 
-A creator ↔ local-brand-deal platform. Creators find warm intros through mutuals,
-discover local brands that already hire UGC creators, and build targeted UGC
-portfolios. Businesses paste an IG/TikTok handle, get their profile scraped +
-summarised, and are matched to local creators.
+A **creators-only** platform for landing local brand deals. Creators find warm
+intros through mutuals, discover local brands that already work with UGC
+creators, and build UGC portfolios to pitch them. **Businesses do not use the
+platform** (no business accounts since 2026-12-05); brands are off-platform
+`LocalBusiness` rows discovered from public data.
 
 Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
 
@@ -29,8 +30,8 @@ pnpm dev            # = `bun --bun next dev --turbo`
 pnpm typecheck      # the gate — do NOT run `next build` during development
 ```
 
-Demo logins (password `demo1234`): `demo` (creator), `naveini` (scraped creator),
-`brand` (business), `ygk` (Kingston, ON creator — sees local-brand recommendations).
+Demo logins (password `demo1234`), all creators: `demo`, `naveini` (scraped),
+`ygk` (Kingston, ON — sees local-brand recommendations).
 
 ## 3. NON-NEGOTIABLE: the app must run under Bun
 
@@ -54,17 +55,15 @@ prisma/
 src/
   app/                 # App Router routes (see §13)
   components/
-    liquikit/          # vendored LiquiKit (Base UI) components — do not hand-edit
-    ui/                # design-system primitives: GlassCard, BrutalButton, Badge,
-                       # SectionHeading (glass-first + neobrutalist accents)
+    ui/                # design-system primitives: Card, BrutalButton, Badge,
+                       # SectionHeading, field.ts, loaders.tsx (flat neobrutalist)
     onboarding/        # shared multi-step wizard shell (progress, nav, validation)
-    glass-provider.tsx # GlassThemeProvider + GlassScope wrapper (in root layout)
-    creator/ business/ portfolio/  # feature client components
+    creator/ portfolio/ landing/  # feature client components
   lib/
     json.ts            # zod schemas + JSON string parse helpers (SQLite has no Json)
-    utils.ts           # cn() for LiquiKit
+    utils.ts           # cn() (clsx + tailwind-merge)
   server/
-    api/routers/       # tRPC: auth, creator, business, portfolio, connection
+    api/routers/       # tRPC: auth, creator, portfolio, connection
     api/root.ts        # wire routers here
     auth/              # username/password (scrypt) + NextAuth credentials config
     agents/            # developer-authored agent prompts (brand-plan.md + loader)
@@ -76,6 +75,7 @@ src/
     db.ts              # Prisma singleton
   instrumentation.ts   # starts the job worker once at boot
   styles/globals.css   # theme + exact 5-color palette (Tailwind v4 @theme)
+public/brand/           # Creator Circle logo SVGs, intro.html, loaders/ (CSS + guide)
 opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 ```
 
@@ -86,10 +86,9 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - NextAuth v5 (beta) with Credentials provider
 - Prisma 6 + local SQLite (`prisma/db.sqlite`)
 - Tailwind CSS v4 (`@theme` in globals.css, no tailwind.config.js)
-- LiquiKit liquid glass (shadcn-style copied source, Base UI)
+- Flat neobrutalist UI (own primitives in `src/components/ui/`) + CSS loaders
 - `@opencode/sdk` embedded host (Bun)
 - `playwright-core` website scraping (system Chromium)
-- `recharts` 3 (portfolio charts) · `@dnd-kit/core` + `@dnd-kit/sortable` (drag-reorder in the editor)
 
 ## 6. Auth quirks
 
@@ -98,18 +97,20 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - NextAuth **Credentials provider + JWT session** (`session: { strategy: "jwt" }`).
   PrismaAdapter is still installed but sessions are JWT.
 - `src/server/auth/config.ts` augments the `Session` type with
-  `user.id`, `user.username`, `user.role` (`CREATOR` | `BUSINESS`).
+  `user.id` and `user.username`. There is **no role**: every account is a
+  creator.
 - Registration is a tRPC mutation `auth.register` (not a NextAuth callback). It
-  creates the User plus an empty `CreatorProfile` or `BusinessProfile`.
-- Role is chosen at signup; `/dashboard` redirects to `/creator` or `/business`.
+  creates the User plus an empty `CreatorProfile`.
+- Sign-in (`authorize`) rejects users without a `CreatorProfile`.
+  `/dashboard` redirects to `/creator`.
 - `pages.signIn = "/sign-in"`.
 
 ## 7. Database / schema quirks
 
 - SQLite has **no native arrays or enums**. All list/JSON data is a **`String`**
   column containing JSON, validated through helpers in `src/lib/json.ts`
-  (`parseStringArray`, `parseJson`, `zPortfolioSections`, `businessSummarySchema`,
-  `scrapeResultSchema`, ...).
+  (`parseStringArray`, `parseJson`, `zPortfolioSections`, `scrapeResultSchema`,
+  ...).
 - Prisma client outputs to `generated/prisma` (gitignored). Regenerate with
   `pnpm prisma generate` or `prisma migrate dev`.
 - **The schema is effectively frozen after the foundation.** Feature work should
@@ -117,9 +118,12 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   `prisma migrate dev --name <change>` and commit the migration folder.
 - Never edit an already-applied migration. If two branches add migrations, the
   later one rebases and regenerates.
-- Seed order matters (FKs): match → dynamicPortfolio → portfolioItem →
-  connection → businessAnswer → knownDeal → job → creatorProfile →
-  businessProfile → session/account → user.
+- Seed order matters (FKs): dynamicPortfolio → portfolioItem → connection →
+  knownDeal → job → creatorProfile → session/account → user.
+- Migration `20261205190000_creators_only` was a deliberate **destructive**
+  exception: it deleted BUSINESS users and dropped `BusinessProfile`,
+  `BusinessAnswer`, `Match`, `DynamicPortfolio.businessId` and `User.role`.
+  `KnownDeal.businessHandle` stays: it names an off-platform brand.
 - `PortfolioItem.thumbnailUrl` exists so portfolios show a cover image instead of
   loading the video.
 - `CreatorProfile.brandPlan` (nullable text) holds the creator's "Personal Brand
@@ -128,17 +132,6 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   `src/server/api/routers/creator.ts`) — never creator-editable. Migrations
   `20261205161304_creator_brand_plan` and
   `20261205162606_drop_brand_plan_agent_fields`.
-- `PortfolioSection` is a JSON array (`zPortfolioSections`). Its `type` includes
-  `about|videos|stats|charts|brands|testimonials|contact|custom`; a section may
-  carry `itemIds` (ordered work) and, for `stats`, `metrics: {label,value}[]`
-  tiles. `portfolio.buildSections` pre-populates videos+stats+charts.
-- **Cached TikTok stats** (migration `20261205180930_tiktok_video_stats`):
-  `PortfolioItem.postedAt/views/likes/shares` (per video) and
-  `CreatorProfile.followingCount/totalVideos/totalLikes/statsUpdatedAt`
-  (account totals). Filled by `creator.importPortfolioItems` from the
-  ScrapeCreators profile-videos response (on import **and re-import** — stats
-  refresh, deduped by URL). Never scraped at portfolio view time; the public
-  page and editor charts read the cache.
 - `Job.progress` is a nullable JSON string holding live progress steps
   (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
   updatedAt?: number }`). Parse only via `parseJobProgress()` from
@@ -163,8 +156,8 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   // concatenate message.content[].text where type === "assistant"
   ```
 - **`runAgentPrompt`** wraps the whole thing in a timeout (default 120s) and is
-  still used by `portfolio.generateForBusiness`. Business summarisation and
-  social/file scraping use the streaming variant below.
+  used by `creator.brandPlanChat`. Social/file scraping uses the streaming
+  variant below.
 - **Live progress uses `runAgentPromptStream(prompt, { onProgress, timeoutMs })`**
   (`src/server/opencode/client.ts`). Same prompt → wait flow, but while `wait`
   is pending it **polls `sessions.context()` every ~1s** and derives steps from
@@ -220,20 +213,10 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   `x-api-key: SCRAPECREATORS_API_KEY`). It's deterministic and avoids browser
   login walls: maps `aweme_list[]` → `ScrapeResult.posts` (caption, permalink
   `tiktok.com/@handle/video/<aweme_id>`, cover → thumbnail preferring the
-  webp `dynamic_cover`, likes/views/shares, `postedAt` from `create_time`,
-  `@handles` from the caption) and profile fields from `aweme_list[].author`.
-  On any error it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()`
-  falls back to the browser agent (below).
-- **Profile pagination (up to 100 videos).** The API returns ~10 per page and
-  supports `max_cursor` + `has_more`, so `fetchTikTokProfileVideos` follows the
-  cursor (deduping pinned/duplicate `aweme_id`s) until it has `MAX_POSTS = 100`
-  or `MAX_PAGES = 14`, with a 300ms gap, 30s per-request timeout, and retries
-  on timeout/429/5xx. Cover downloads are concurrency-limited (`mapLimit`, 6).
-  `ScrapeOptions.maxPosts` caps it (the seed passes `maxPosts: 10` to stay
-  fast); the real creator import fetches the full catalog. Each page = 1
-  credit, so a 100-video import is ~10 credits and **~90–100s** — it runs
-  synchronously inside `creator.previewSocial`, then `importPortfolioItems`
-  (input cap 100) caches them.
+  webp `dynamic_cover`, likes/views, `postedAt` from `create_time`, `@handles`
+  from the caption) and profile fields from `aweme_list[].author`. On any error
+  it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()` falls back to
+  the browser agent (below).
 - **Covers are downloaded, not hotlinked.** `src/server/scrape/media.ts` saves
   each video cover to `public/uploads/tiktok-<aweme_id>.<ext>` (idempotent) and
   returns the `/uploads/...` path. TikTok serves HEIC, which browsers (and this
@@ -264,7 +247,9 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
 ## 9b. Local business discovery (`src/server/discovery`)
 
 For creators with no warm intro: real local businesses that are **not on the
-platform** but already work with UGC creators. Kingston, ON first.
+platform** but already work with UGC creators. Cities: Kingston, ON and
+downtown Toronto (`toronto-on`, bbox Ossington → St. Lawrence, waterfront →
+Bloor; all of Toronto is several thousand spots).
 
 - **Cities** live in `cities.ts` (bbox, aliases, local terms). `resolveCity()`
   maps free-form creator input ("Kingston, ON", "ygk") → `kingston-on`; a bare
@@ -279,8 +264,8 @@ platform** but already work with UGC creators. Kingston, ON first.
   Jamaica** — always use the bbox. Chains (`brand` tag, plus the
   `CHAIN_NAME_KEYS` denylist for chains OSM leaves untagged, e.g. BeaverTails,
   KINTON, Columbus Café) and institutional kitchens are dropped; same-name
-  locations collapse via `nameKey`. Stored in `LocalBusiness` (not
-  `BusinessProfile`, which requires a User).
+  locations collapse via `nameKey`. Stored in `LocalBusiness` (brands are never
+  platform users).
 - **UGC check** (`ugc.ts`, deterministic, no LLM) via **ScrapeCreators**
   (`scrapecreators.ts`, `SCRAPECREATORS_API_KEY`): resolve IG handle (OSM tag →
   website social links → Google search; candidates ranked by name similarity
@@ -312,10 +297,14 @@ platform** but already work with UGC creators. Kingston, ON first.
   Pre-scrape with `pnpm discover:local [city] [--limit N] [--force]`, which also
   writes `prisma/data/local-businesses.<city>.json`. **Commit that snapshot**:
   the seed imports it (no network/credits) so every machine starts ready.
-  `--import` loads the snapshot only.
+  `--import` loads the snapshot only. **The snapshot is the source of truth**:
+  `importCitySnapshot` replaces the city's `LocalBusiness` rows with exactly
+  the file's rows (bulk `createMany`, ids preserved so detail links match on
+  every machine; ~150ms for both cities), then re-derives `KnownDeal`s. Data
+  discovered in the app after the last export is lost on re-seed, so run
+  `pnpm discover:local <city>` (which re-exports) before committing.
 - **Recommendations**: `creator.localBusinesses` → CONFIRMED/LIKELY businesses
-  in the creator's city, excluding on-platform businesses (IG handle/name),
-  boosted by niche fit and by mutuals who already made content for them (warm
+  in the creator's city, boosted by niche fit and by mutuals who already made content for them (warm
   intro). Rendered by `src/components/creator/local-brands.tsx` on `/creator`.
   Optional input `{ cityKey?, search?, category?: cafe|dessert|food, take? }`:
   the toolbar has a **location picker** (supported `DISCOVERY_CITIES`, synced
@@ -340,12 +329,12 @@ platform** but already work with UGC creators. Kingston, ON first.
 - **City inference**: a creator with no city is placed by caption hashtags
   (`DiscoveryCity.hashtags`, e.g. `#kingstonontario`, `#queensuniversity`).
 - Detail page: `/creator/local-brands/[id]` (`creator.localBusiness`).
-- **Creator dashboard (`/creator`) = the three ways to land a brand**, as
-  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local|
-  platform`, counts on each tab, opens the first non-empty one):
-  warm intros (`connection.suggestions`, now named/linked to local
-  businesses), local brands (`LocalBrands embedded`), brands on the platform
-  (`creator.platformBrands`: matched or same-city businesses only). Profile/
+- **Creator dashboard (`/creator`) = the two ways to land a brand**, as
+  tabs in `src/components/creator/opportunities.tsx` (`?path=intros|local`,
+  counts on each tab, opens the first non-empty one): warm intros
+  (`connection.suggestions`, named/linked to local businesses) and local
+  brands (`LocalBrands embedded`). The old "On Creator Circle" tab
+  (`creator.platformBrands`) was removed with business accounts. Profile/
   portfolio/mutual links live in a "pitch kit" side column; a setup strip
   shows only missing steps. Don't go back to a grid of equal nav cards.
 - Without `SCRAPECREATORS_API_KEY`, discovery still saves OSM businesses but
@@ -356,21 +345,20 @@ platform** but already work with UGC creators. Kingston, ON first.
 - DB-backed `Job` table + an **in-process poller** started by
   `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
-  SUMMARIZE_BUSINESS|GENERATE_MATCHES|DISCOVER_LOCAL_BUSINESSES`.
+  DISCOVER_LOCAL_BUSINESSES`. Nothing enqueues the four scrape types right
+  now (the business flow did); the handlers stay for reuse.
   `DISCOVER_LOCAL_BUSINESSES` (`{ cityKey, limit?, force? }`) can run for
   minutes and blocks the single poller meanwhile.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
 - **Progress**: each job gets a `createJobProgressWriter(jobId)` in
   `processNextJob`. Handlers receive `ctx = { jobId, onProgress }`; the four
-  scrape handlers forward `ctx.onProgress` into `ScraperService`,
-  `SUMMARIZE_BUSINESS` streams the agent, and `GENERATE_MATCHES` emits synthetic
-  ranking steps. The writer accumulates steps in memory and writes
+  scrape handlers forward `ctx.onProgress` into `ScraperService` and discovery
+  forwards it to `discoverCity`. The writer accumulates steps in memory and writes
   `Job.progress` at most once per ~1.5s (serialized promise chain; capped at 80
   steps), then always flushes a final `Job completed` / `Job failed` result step
   before writing `DONE`/`FAILED`. Progress-write errors are swallowed and never
   fail the job.
-- **Single sequential poller**: a slow LLM/scrape job blocks later jobs. Ordering
-  matters — e.g. `startDiscovery` enqueues matches before summary.
+- **Single sequential poller**: a slow LLM/scrape job blocks later jobs.
 - Handlers live in `src/server/jobs/worker.ts`. Unknown type → job FAILS with a
   clear error.
 - Prisma query logs are OFF by default (the poller spams them). Set
@@ -378,7 +366,7 @@ platform** but already work with UGC creators. Kingston, ON first.
 
 ## 11. tRPC routers
 
-Wired in `src/server/api/root.ts`: `auth`, `creator`, `business`, `portfolio`,
+Wired in `src/server/api/root.ts`: `auth`, `creator`, `portfolio`,
 `connection`. Procedures are `publicProcedure` or `protectedProcedure` (session
 required). All inputs validated with Zod. Use `ctx.db`.
 
@@ -391,51 +379,50 @@ Key mutations:
   Claude-style coach conversation; the agent proposes the plan in
   `<plan>...</plan>` and the app saves it on the creator's approval).
   Creators are **TikTok-first**: onboarding scrapes TikTok (viewable without
-  login) and auto-imports the latest videos as portfolio items. Instagram is
-  still used on the business side (`enrichFromSocial` / `SCRAPE_INSTAGRAM`);
+  login) and auto-imports the latest videos as portfolio items.
   `CreatorProfile.handleIg` stays in the schema for backward-compat but creators
   no longer set it.
-- business: `updateProfile`, `addAnswer`, `startDiscovery`, `enrichFromSocial`,
-  `listMatches`, `updateMatchStatus`, `discoveryStatus` (returns each job's
-  parsed `progress` steps alongside id/type/status/error/createdAt).
-- portfolio: `list`, `listBusinesses`, `getById`, `getBySlug`, `create`,
-  `update`, `remove`, `generateForBusiness`.
+- portfolio: `list`, `getById`, `getBySlug`, `create`, `update`, `remove`.
 - connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
 
-## 12. Frontend / LiquiKit / theme quirks
+## 12. Frontend / theme quirks
 
-- LiquiKit is **copied source** under `src/components/liquikit/` (installed via
-  `npx shadcn@latest add https://liquikit.dev/r/all.json`, using
-  `components.json` with `~/` aliases). It is NOT an npm dependency.
-- Glass needs a scope/theme: `src/components/glass-provider.tsx` wraps the app in
-  `GlassThemeProvider theme="light"` + `GlassScope refraction="content"`.
-- `--glass-accent` is set to cool_sky (`#5aa9e6`) in globals.css.
-- LiquiKit components import their own CSS. Only the `Button` is currently used
-  (auth pages). Expand usage carefully.
+- **Design system = flat neobrutalist.** No glass: LiquiKit, `GlassCard`,
+  `GlassProvider` and the `glass-surface` utility were removed (2026-12-05).
+  Surfaces are `Card` (`src/components/ui/card.tsx`): one `div`, bright-snow
+  fill, 2px ink border, `rounded-chunky`, hard `shadow-brutal` (`compact` →
+  `shadow-brutal-sm`); layout + padding go straight on `className`.
+  `BrutalButton`, `Badge` (tones `sky|gold|rose|ink|snow`) and
+  `SectionHeading` share the language: 2px ink borders, hard offset shadows
+  (`shadow-brutal*`), chunky radii, bold type, saturated accents. Tokens
+  `--color-ink`, `--color-cream`, `--radius-chunky/-ier`, `--shadow-brutal*`
+  live in `@theme`. Body is flat snow with a faint 32px blueprint grid.
+- Don't reintroduce translucency (`bg-white/80`, `backdrop-blur`), soft drop
+  shadows (`shadow-lg`) or `rounded-xl/2xl` panels. Inner panels use
+  `bg-bright-snow` + `rounded-chunky`; small chips may use `rounded-lg`.
+  Inputs stay `bg-white` via `field.ts`.
+- **Loaders** (Figma "Creator Circle — Loaders"): `src/styles/loaders.css` is
+  a verbatim copy of `public/brand/loaders/loaders.css` (keep them in sync;
+  demo at `/brand/loaders/index.html`), imported in the root layout. Use the
+  React wrappers in `src/components/ui/loaders.tsx`:
+  `PageLoader` (route/page loads; `src/app/loading.tsx` uses it),
+  `MarkSpinner` / `InlineLoader` (small waits, tab counts), `ThinkingBlocks`
+  (portfolio generation, Nova "thinking"), `ScrapeProgress` (TikTok imports,
+  discovery jobs: latest `progress` step as the pill), `SkeletonCard` /
+  `SkeletonList` (lists while a query `isLoading`), and `BrutalButton busy`
+  (pending mutations: disables, `aria-busy`, hopping dots; drop the "…"
+  from the busy label). Don't write "Loading…" text states. `loaders.css` is
+  unlayered and beats Tailwind utilities, so size variants
+  (`cc-skeleton--fill`, `cc-blocks--sm`, `cc-busy-dots--em`) live under
+  "Loader tweaks" in globals.css with doubled selectors. The landing hero's
+  animation classes are `cc-hero-*` so they don't collide with the loaders'
+  `cc-mark` / `cc-arc-a|b`.
 - **Tailwind v4 gradient syntax**: use `bg-linear-to-*`, not `bg-gradient-to-*`.
 - Exact palette (full 100–900 scales in `src/styles/globals.css`):
   `cool_sky #5aa9e6`, `sky_blue #7fc8f8`, `bright_snow #f9f9f9`,
   `royal_gold #ffe45e`, `rose_kiss #ff6392`. Light theme only.
-- Keep the `glass-surface` utility for non-LiquiKit cards (onboarding forms still
-  use it); new surfaces should prefer the `src/components/ui/` primitives.
-- **Design system = glass-first + neobrutalist accents.** `GlassCard` wraps the
-  real `GlassPane`; `BrutalButton`, `Badge`, `SectionHeading` add 2px ink
-  borders, hard offset shadows (`shadow-brutal*`), chunky radii
-  (`rounded-chunky`), bold type, and saturated accent colors. Tokens
-  `--color-ink`, `--color-cream`, `--radius-chunky/-ier`, `--shadow-brutal*`
-  live in `@theme`. Body is flat cream with a faint 32px blueprint grid (no
-  soft radial blobs).
-- **LiquiKit CSS is unlayered**, so it beats Tailwind utilities in `@layer
-  utilities` for the same property. That's why `GlassCard` sets `display: flex`
-  inline on `.glass-pane` (LiquiKit hardcodes `inline-block`) and why text
-  colors are applied to children rather than the pane root (`.glass-pane` owns
-  `color`). `GlassPane` nests children in `.glass-pane__content`, so layout
-  classes go on `GlassCard`'s inner wrapper (`className`) and frame styles
-  (`mx-auto`, margins) go on `rootClassName`. A plain `.glass-card >
-  .glass-pane__content` rule in globals.css makes that wrapper fill stretched
-  cards.
 - **Brand = Creator Circle** ("Turn your circle into brand deals." /
   "Warm intros beat cold outreach"). Assets live in `public/brand/` (two-arc
   mark in sky + rose with ink hard shadow, wordmark, horizontal/stacked
@@ -448,106 +435,108 @@ Key mutations:
   brand blocks, so it needs no font file); `metadataBase` comes from
   `SITE_URL`. The brand
   wordmark font is Geist 900, which matches the app font.
-- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.3s
+- **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~0.75s
   pure-CSS take on `intro.html` (keyframes under "Brand hero intro" in
   globals.css, `cc-*` classes; per-element delays inline). Resting styles are
   the final frame, so reduced motion just disables animations. Tailwind v4
   `rotate-*` uses the `rotate` property, so it composes with keyframe
   `transform`s; the blob's rotation lives on the inner div anyway.
+- **Landing scroll motion** (Stan-style, in our brutalist skin) lives in
+  `src/components/landing/`: `motion.tsx` (`LandingMotion`, mounted once in
+  `page.tsx`) is the only JS. It one-shot reveals `[data-reveal]` (variants
+  `stamp`, `stamp-r`, `pop`, `bubble`; stagger via inline `--reveal-delay`)
+  and writes a live `--p` on `[data-progress]` (`scroll` = viewports from the
+  top for hero parallax, `view` = 0→1 through the viewport for the portfolio
+  fan, `pin` = 0→1 along a sticky track + `data-step` for scene switching).
+  Sections: `hero-stage` ("TikTok in, portfolio out": phone playing a TikTok
+  → marching arrow through the mark → portfolio link card, plus stickers),
+  `circle-flow` (mutuals orbit the creator; hot mutuals unlock intro tickets),
+  `pinned-steps` (300vh sticky split: step rail + phone screen swaps, md+
+  only), `portfolio-deck` (two rows of portfolio link cards sliding opposite
+  ways), `coach-demo` (Nova chat). Compositions deliberately differ from
+  stan.store (concepts borrowed, layouts not). Device + screens are in
+  `phone.tsx`; the device is a stylized ink slab on purpose (photoreal phones
+  clash with the neobrutalist theme). **Real TikTok media**: screens use the
+  demo creator @naveini's covers/avatar from `tiktok-media.json` +
+  `public/landing/tiktok/` (committed), refreshed with
+  `bun scripts/landing-media.ts [handle]` (needs `SCRAPECREATORS_API_KEY`;
+  resizes with `magick` or macOS `sips`). An empty manifest falls back to
+  palette gradient tiles. CSS is "Landing motion" in globals.css; anything
+  hidden/offset is gated on `html.cc-motion-on`, which is never set without
+  JS or with reduced motion, so the static page is always complete. Reveals
+  use the individual `translate`/`rotate`/`scale` properties and parallax
+  uses `transform`, so neither clobbers Tailwind's `translate-*`/`rotate-*`.
+- **Every page sets a title** (`export const metadata = { title }`, rendered
+  as "%s · Creator Circle"). Client-component pages (sign-in/up) set it in a
+  tiny route `layout.tsx`; `/p/[slug]` uses `generateMetadata` (cached lookup).
+  Branded `src/app/not-found.tsx` / `error.tsx` use `BrandMessage`
+  (`src/components/brand-message.tsx`).
+- **Form fields**: use `fieldClass` / `textareaClass` / `labelClass` /
+  `hintClass` from `src/components/ui/field.ts` (the wizard re-exports them).
+  Don't paste per-file input class strings. Inner panels use
+  `bg-bright-snow` + `rounded-chunky`, not `bg-white/80` / `rounded-xl`.
 - **Onboarding is a shared 5-step wizard.** `src/components/onboarding/wizard.tsx`
   exports `Wizard` (controlled `current` + `steps` array, numbered indicator,
   progress bar, Back/Next, per-step `isValid`/`onNext`), plus `WizardNotice`,
   `WizardSummary`, and the form field consts (`fieldClass`, `labelClass`, …).
   It is presentational — no tRPC — so both flows reuse it. Steps persist
   progressively via each step's `onNext`; the final step calls `onComplete`.
-  Onboarding pages use `SectionHeading` + `GlassCard`; do not regress to the
-  old single-page `glass-surface` forms.
+  Onboarding pages use `SectionHeading` + `Card`.
 
 - **Agent/chat responses render Markdown** via `src/components/ui/markdown.tsx`
   (`react-markdown` + `remark-gfm`; safe by default — no raw HTML). Used in the
-  brand-plan chat (live stream, proposed plan, saved plan). The agent prompt
-  (`brand-plan.md`) may use bold / short lists / links. The public portfolio no
-  longer renders the Personal Brand Plan (it's a private planning tool).
+  brand-plan chat (live stream, proposed plan, saved plan) and the public
+  portfolio's Personal Brand Plan. The agent prompt (`brand-plan.md`) may use
+  bold / short lists / links.
+- **Copy casing:** buttons, nav actions and CTA links are **Title Case**
+  ("Join as a Creator", "Copy Intro Message"; short words a/an/the/as/to/for/
+  on/in/of/with stay lowercase). Headings, labels and body copy stay sentence
+  case. Section kickers are `text-xs font-black tracking-[0.2em] uppercase`
+  in rose. Labels built from keys go through a `titleCase()` helper.
+- **Text wrapping:** the base layer sets `text-wrap: balance` on h1–h4 and
+  `pretty` on p/li, so avoid hand-placed `<br>`s to fix orphans.
+- **How it works rail** (`pinned-steps.tsx` + "Pinned steps" CSS): one rail
+  segment per step, filled by `clamp(0, p*3 - i, 1)` at md+ only. Only
+  `.cc-step-text` fades/nudges; dots stay solid on the rail (upcoming dots go
+  blank). The `3` in the CSS must match `STEPS.length`.
 
-- **Public portfolio = `<PortfolioView>`** (`src/components/portfolio/portfolio-view.tsx`,
-  client): one presentational component used by `/p/[slug]` **and** the editor's
-  live preview, so what you edit is what ships. Sections → `UgcVideoTile` +
-  `VideoModal` for videos, metric tiles for `stats`, `PortfolioCharts` for
-  `charts`, plain text otherwise. Per-video stat chips (▶ views · ♥ likes ·
-  ↗ shares) reuse the discovery `UgcVideoTile` style (9:16, hover ▶, embedded
-  player modal). `site-header-gate.tsx` hides the app "Creator Circle" header on
-  `/p/*` so the portfolio is a clean standalone page (the small "Made with
-  Creator Circle" footer stays).
-- **Wix-style portfolio editor** (`/creator/portfolios/[id]`,
-  `src/components/portfolio/portfolio-editor.tsx`): single page — left rail =
-  draggable section list (`@dnd-kit/sortable`) + inline editor; right = live
-  `<PortfolioView>` canvas that updates on every keystroke/drag. Sections reorder
-  by dragging the ⠿ handle; videos within a section reorder the same way
-  (updates `itemIds` order). Edits **autosave** (debounced ~900 ms) via
-  `portfolio.update`; there is no separate preview page/tab. `portfolio.getById`
-  returns `{ items, creator, sections, theme, … }` so the canvas has everything.
-- **Charts use `recharts` 3** (`src/components/portfolio/portfolio-charts.tsx`):
-  views per video, likes-vs-shares bars, engagement-rate line, built from the
-  cached stats. Recharts measures on mount, so charts render client-side only
-  (`ResponsiveContainer` inside a fixed-height div); SSR emits the empty shell.
-
-- **Three portfolio templates + Google Fonts + palettes.**
-  `templateId` selects a real layout; the shared section/stat data is identical
-  across all of them. `PortfolioView` (`portfolio-view.tsx`) is a thin
-  dispatcher: it owns the video modal + font loading and renders one of
-  `src/components/portfolio/templates/{classic,studio,editorial}.tsx` (shared
-  types/helpers in `templates/shared.tsx`).
-  - `classic` = the neo-brutalist design (ink borders, hard shadows).
-  - `studio` = a recreation of the Figma design (`DESIGN-figma.md`, screenshots
-    in `public/figma-ref/`): tinted paper, surface cards with 1.5px borders,
-    **phone-shaped video tiles**, a full-bleed Numbers band and an accent CTA
-    band. Supports the Grape / Verde / Midnight theme modes. *(Renamed from
-    `figma`; the legacy id still maps to `studio`.)*
-  - `editorial` = magazine/serif (hairline rules, numbered kickers, 3/9 grid).
-  - **Templates use container queries** (`@container` root + `@2xl:`/`@4xl:`
-    variants) instead of viewport breakpoints, so the editor's 390px **mobile
-    preview** is real mobile and the public page is responsive.
-  - **Fonts**: `src/lib/fonts.ts` lists 10 curated Google Fonts (+ Geist).
-    `theme.font` (id) is applied via `fontStack()` + `ensureFont()` (injects a
-    `fonts.googleapis.com` `<link>` once, client-side). Stored in `theme` JSON.
-  - **Palettes**: `src/lib/palettes.ts` is the single source (`cool_sky`,
-    `sky_blue`, `royal_gold`, `rose_kiss`, `figma` (Studio·Grape), `verde`,
-    `midnight`, `editorial`). A palette carries the 3 base colors plus optional
-    `surface`/`muted`/`accent2`/`accentSoft`/`border` and a suggested `font`;
-    `paletteValues()` feeds `portfolio.create` / `generateForBusiness`.
-  - **Theme** (`portfolioThemeSchema`) now also has those optional tokens +
-    `font`. All live in the JSON column — no migration.
-  - **Editor toolbar** (`portfolio-editor.tsx`): title, template select
-    (Brutalist/Studio/Editorial), palette swatches, a Google Font select, and a
-    **Desktop/Mobile preview toggle** — all feed the live preview. Drag-reorder +
-    inline edit + autosave unchanged; "Browse all videos" uses the shared grid.
-  - **Performance/charts are hidden for now** (whole site): `buildSections` no
-    longer adds a charts section, all templates skip `type === "charts"`, the
-    editor drops saved charts sections + the "+ charts" button, and the guided
-    flow/preview omit it. Stats (metric tiles / Numbers band) and the per-video
-    views/likes/shares chips stay. `portfolio-charts.tsx` is kept for later.
-  - `UgcVideoTile` has `variant="brutal" | "clean"` and a `selectable` mode
-    (used by `VideoPicker`); the Studio template uses its own phone-bezel tile.
-
-- **"Build a portfolio" guided flow** (`/creator/portfolios/new`,
-  `build-portfolio.tsx`): step 1 Choose content → creates the portfolio → the
-  editor is Style it; the list page's primary CTA links here. The shared
-  `VideoPicker` (`video-picker.tsx`) is reused by this flow **and** the editor's
-  add-video grid: a business select ("What business is this for?" → recommends
-  videos by matching the business name/handle in title/caption/tags, else the
-  most popular by views/likes/shares), a text search, and a newest-first
-  selectable grid. It shows **6 tiles initially + a "View more"** button (adds
-  12) so a 100-video catalog doesn't make one huge scroll.
+- **Portfolio system** (merged 2026-12-05): `templateId` picks one of three
+  real layouts in `src/components/portfolio/templates/{classic,studio,editorial}.tsx`
+  (dispatched by `portfolio-view.tsx`, shared helpers in `templates/shared.tsx`):
+  `classic` neo-brutalist, `studio` = the Figma design (phone-bezel tiles,
+  Numbers band, CTA band), `editorial` magazine. Templates use **container
+  queries** (`@container` root + `@2xl:`/`@4xl:`) so the editor's Desktop/Mobile
+  preview is accurate. Google Fonts (`src/lib/fonts.ts`, `theme.font`) load via
+  a `fonts.googleapis.com` link; palettes live in `src/lib/palettes.ts`
+  (including Studio Grape/Verde/Midnight) and carry a suggested font.
+  `portfolio.create` accepts `brandName` (off-platform `LocalBusiness`, no FK),
+  `itemIds`, `palette`, `font` and section `include` toggles.
+  - **Guided "Build a portfolio"** (`/creator/portfolios/new`,
+    `build-portfolio.tsx`): business select (`portfolio.brandTargets` ← 
+    `LocalBusiness`), text search, and a selectable newest-first grid. The shared
+    `VideoPicker` (`video-picker.tsx`) also powers the editor's add-video grid;
+    it recommends by brand match else most-popular and shows **6 tiles + "View
+    more"**.
+  - **Per-video/account stats are cached** (`PortfolioItem.views/likes/shares/
+    postedAt`; `CreatorProfile.followingCount/totalVideos/totalLikes/
+    statsUpdatedAt`; migration `20261205180930_tiktok_video_stats`), filled on
+    TikTok import/re-import. Stat values render compact ("2.4M") via
+    `formatStatValue` so wide numbers never overflow.
+  - **Performance/charts are hidden** for now (`buildSections` omits the section,
+    templates skip `type === "charts"`, the editor drops saved charts + the add
+    button). Stats tiles + per-video chips stay; `portfolio-charts.tsx` is kept
+    for later.
+  - `site-header-gate.tsx` hides the app header on `/p/*`. The public label is
+    "Creator Portfolio" (not "UGC Portfolio").
 
 ## 13. Routes
 
-- `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
+- `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (→ `/creator`)
 - `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
   TikTok handle exists) · `/creator/profile` (3 big tabs: Details · Videos ·
   Business Plan) · `/creator/intros` · `/creator/portfolios` ·
   `/creator/portfolios/new` (guided Build a portfolio) ·
   `/creator/portfolios/[id]` (Wix-style editor)
-- `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
 - API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
@@ -579,9 +568,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 
 - `checkJs: false` — otherwise `tsc` descends into `@opencode` `.js` internals and
   errors (TS7016/TS2867 `Bun`). Project code is still TS.
-- `noUncheckedIndexedAccess: false` — the vendored LiquiKit code is not strict
-  compatible (tons of `possibly undefined`). Do not re-enable without fixing
-  LiquiKit or excluding it.
+- `noUncheckedIndexedAccess: false` — originally for the (now removed)
+  vendored LiquiKit code. Re-enabling it is possible but will surface
+  `possibly undefined` errors in app code; fix those first.
 - Gate is `pnpm typecheck` (`tsc --noEmit`). Avoid `next build` during dev.
 
 ## 16. Commands
@@ -594,6 +583,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
 | `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import`) |
 | `pnpm db:reset` | migrate reset + seed |
+| `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
 | `bun prisma/sample-portfolio.ts` | (re)create the landing page's sample portfolio `/p/demo-sample` without re-seeding |
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
@@ -649,7 +639,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
    and prefer thumbnails over loading media.
 8. Preserve the light theme + exact palette; use Tailwind v4 `bg-linear-*`.
 9. Prefer existing patterns (tRPC router per domain, Zod inputs, `ctx.db`,
-   glass components) over new abstractions.
+   `Card`/`BrutalButton`/loaders) over new abstractions.
 
 ## 19. Changelog (append here)
 
@@ -706,6 +696,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Documented macOS local setup (corepack pnpm, Bun installer,
   `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
   `.env.example`.
+- 2026-12-05 — Creator Circle brand kit in `public/brand/`: logo SVGs (mark,
+  lockups, wordmark, app icons, favicon, avatar), animated pitch intro
+  (`intro.html`), and CSS loaders (`public/brand/loaders/`: `loaders.css`,
+  demo `index.html`, `README.md` on wiring them into the app). Source designs
+  live in the Figma file's Creator Circle sections.
 
 - 2026-12-05 — Creator editing no longer replays onboarding: creators with a
   TikTok handle are redirected from `/creator/onboarding` to a new
@@ -775,53 +770,75 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Local brands tab: location picker, restaurant/cafe search,
   category filters with counts, "Show more" paging, badges for unchecked
   spots (shared `statusBadge`, also on the detail page).
+- 2026-12-05 — Added downtown Toronto (`toronto-on`): 1,844 food spots,
+  60 cafes UGC-checked (29 confirmed + 19 likely). Kingston: 70 more spots
+  checked, 20 recommendable. Snapshots in `prisma/data/` (Toronto ~1.3 MB).
+  Collab posts with several co-authors are shown once (`businessVideos`
+  merges evidence by URL); restaurants in Toronto are still unchecked —
+  run `pnpm discover:local toronto-on --limit N` to check more.
+- 2026-12-05 — Seed treats city snapshots as the source of truth: replace
+  per city instead of upsert, `id` added to snapshots, bulk insert.
 
-- 2026-12-05 — UGC portfolios are now informative + chart-heavy and edited
-  Wix-style: cached TikTok stats (`PortfolioItem.views/likes/shares/postedAt`,
-  `CreatorProfile.followingCount/totalVideos/totalLikes/statsUpdatedAt`,
-  migration `tiktok_video_stats`) captured on TikTok import/re-import;
-  `PortfolioSection` gained a `charts` type + `stats.metrics` tiles; the public
-  `/p/[slug]` renders via a shared `<PortfolioView>` with `UgcVideoTile` previews
-  (views/likes/shares chips, embedded player modal) and `recharts` charts; the
-  portfolio editor became a single-page live-preview builder with `@dnd-kit`
-  drag-reorder (sections + videos) and debounced autosave; the app header is
-  hidden on `/p/*`; the Personal Brand Plan no longer renders on the public
-  portfolio. Seed populates stats for the demo + scraped creators.
+- 2026-12-05 — Hero animation shortened to ~0.75s: kept arc fly-in/stamp,
+  press, letter drop and highlight sweep; dropped the burst rays, badge drop
+  and blob float (blobs just pop in).
+- 2026-12-05 — Page-by-page brand pass: per-page titles everywhere
+  (+ portfolio `generateMetadata`), branded 404/error pages, shared
+  `ui/field.ts` form styles, palette snow/chunky panels, stale Instagram
+  import copy removed from intros.
+- 2026-12-05 — Landing page scroll motion modelled on stan.store's patterns:
+  hero phone + floating cards (idle bob, layered parallax), "circle → warm
+  intros" conveyor/spark diagram, sticky 3-step "How it works" scrollytelling
+  with phone screen swaps, scroll-swung portfolio fan, Nova coach chat demo,
+  and scroll reveals on cards/FAQ/CTA (`src/components/landing/`). Reduced
+  motion and no-JS get the full static page.
+- 2026-12-05 — Landing v2: moved compositions away from stan.store (TikTok →
+  portfolio hero, orbit of mutuals, split pinned steps, sliding portfolio
+  deck, chat on the left) and switched screens to real TikTok media via
+  `scripts/landing-media.ts` → `public/landing/tiktok/` + `tiktok-media.json`.
+- 2026-12-05 — **Glass theme removed.** Deleted LiquiKit (+ `@base-ui/react`,
+  `motion`, `components.json`), `GlassProvider`, `GlassCard`, `glass-surface`
+  and `--glass-accent`; added the flat `Card` primitive and swapped every
+  surface to it; cleaned leftover `bg-white/80` / `rounded-xl` panels;
+  Badge tone `glass` → `snow`. **Wired the brand loaders** everywhere:
+  `src/styles/loaders.css` + `ui/loaders.tsx`, root `loading.tsx`, busy
+  `BrutalButton`s, skeleton lists, scrape progress for TikTok imports and
+  discovery, thinking blocks for portfolio generation and Nova. Renamed the
+  hero's animation classes to `cc-hero-*`.
+- 2026-12-05 — **Creators-only.** Businesses no longer use the platform:
+  removed `/business` + onboarding, the business router and components, the
+  "On Creator Circle" dashboard tab (`creator.platformBrands`),
+  business-targeted portfolios (`portfolio.listBusinesses` /
+  `generateForBusiness`), the `SUMMARIZE_BUSINESS` / `GENERATE_MATCHES` jobs
+  and `businessSummarySchema`. Sign-up has no role picker; sign-in requires a
+  creator profile; the session has no role. Landing copy speaks to creators
+  only. Migration `creators_only` deletes business users and drops
+  `BusinessProfile`, `BusinessAnswer`, `Match`, `DynamicPortfolio.businessId`
+  and `User.role`; the seed no longer creates `brand`/`pulsefit`/`glowspa`.
+- 2026-12-05 — **UI polish pass.** How it works: dots no longer go
+  see-through or drift off the rail, and the rail fills dot-to-dot per step.
+  Every button/CTA is Title Case. Global balanced/pretty text wrapping, a
+  consistent "Meet Nova" kicker, and curly FAQ quotes. App: first-name greeting,
+  "Brand Plan" tab, intros show Recent/Past and real-case handles, local
+  brands hide scan diagnostics and say "Café", editor labels are title case,
+  new portfolios skip an unknown Reach section, auth pages drop the duplicate
+  logo, and sign-up saves the display name so onboarding prefills it.
 
-- 2026-12-05 — TikTok import now pulls the creator's **whole catalog (up to
-  100 videos)** instead of 10: `fetchTikTokProfileVideos` paginates the
-  ScrapeCreators profile feed by `max_cursor` (`has_more`), dedupes, retries
-  slow/429/5xx pages (30s timeout), and downloads covers with bounded
-  concurrency; `ScrapeOptions.maxPosts` caps it (seed uses 10). Raised
-  `creator.importPortfolioItems` input/loop cap to 100 and made the import
-  notice report refreshed stats on re-import.
-
-- 2026-12-05 — Portfolio designs: three real `templateId` layouts (classic
-  neo-brutalist, **figma** recreated from the user's Figma file via figma-cli →
-  `DESIGN-figma.md` + `public/figma-ref/`, and **editorial** magazine style).
-  Added Google Fonts (10 curated + Geist) with an editor Font picker, and
-  palettes now carry the Figma Grape/Verde/Midnight + editorial tokens
-  (`surface/muted/accent2/accentSoft/border`) that the richer templates use.
-  `PortfolioView` became a dispatcher over `templates/*`; `UgcVideoTile` gained
-  `variant="clean"`; the editor keeps drag-reorder + inline edit + autosave.
-
-- 2026-12-05 — Guided portfolio building + mobile/UX pass. New
-  `/creator/portfolios/new` "Build a portfolio" flow (3-step stepper): business
-  target ("What business is this for?"), text search, and a selectable
-  newest-first grid with business-aware/most-popular recommendations. Shared
-  `VideoPicker` (6 tiles + **View more**, reused in the editor's add-video
-  grid); `UgcVideoTile` gained `selectable`; `portfolio.create` accepts
-  `businessId`/`itemIds`/`palette`/`font`/section `include` toggles. Renamed
-  the `figma` template to **Studio** (legacy id aliases it). Templates switched
-  to **container queries** so the editor's Desktop/Mobile preview is accurate.
-  Public label is now "Creator Portfolio"; **Performance/charts hidden** across
-  the site (stats + per-video views/likes/shares kept).
+- 2026-12-05 — Merged the portfolio-builder branch into main (creators-only +
+  flat theme). Three templates (`classic`/`studio`/`editorial`) with
+  `PortfolioView`, Google Fonts + palettes, the guided `/creator/portfolios/new`
+  flow (business target from `LocalBusiness`, recommendations, search, selectable
+  grid, "View more"), a shared `VideoPicker`, cached TikTok stats (per video +
+  account totals, compact-formatted), the Desktop/Mobile preview toggle, and the
+  header hidden on `/p/*`. Braille: charts/Performance are hidden site-wide for
+  now. Business-account targeting was dropped with the creators-only pivot
+  (`portfolio.brandTargets` now lists off-platform `LocalBusiness` rows).
 
 ## 20. Open TODOs / next steps
 
-- Broaden LiquiKit usage beyond the auth `Button` (cards, dialogs, tabs).
 - Durable thumbnails: download/generate poster frames for uploaded videos.
 - Instagram data-export importer for mutuals (real follower/following lists).
-- Improve matching with the LLM path (currently heuristic fallback when no model).
+- Brand-tailored portfolios: `generateForBusiness` targeted a business account
+  and was removed; re-add it against `LocalBusiness` if wanted.
 - Add error/loading/empty states and a mobile pass.
 - Optional: real PR flow via git worktrees + subagents for larger waves.

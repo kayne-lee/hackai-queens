@@ -4,11 +4,9 @@ import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { fieldClass } from "~/components/ui/field";
+import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
-
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
 export function IntrosClient() {
   const utils = api.useUtils();
@@ -44,11 +42,11 @@ export function IntrosClient() {
 
   return (
     <div className="flex flex-col gap-8">
-      <GlassCard brutal className="p-6">
-        <h2 className="text-lg font-black text-ink">Your mutual connections</h2>
-        <p className="mt-1 text-sm text-cool-sky-200">
-          People you follow who follow you back. Import an Instagram data export
-          later; add a few manually now.
+      <Card className="p-6">
+        <h2 className="text-ink text-lg font-black">Your mutual connections</h2>
+        <p className="text-cool-sky-200 mt-1 text-sm">
+          People you follow who follow you back. Add their handles and
+          we&apos;ll show you who has worked with brands you could pitch.
         </p>
         <form
           className="mt-4 flex flex-col gap-2 sm:flex-row"
@@ -59,13 +57,13 @@ export function IntrosClient() {
           }}
         >
           <input
-            className={inputClass}
+            className={fieldClass}
             placeholder="@mutual"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
           />
           <BrutalButton type="submit" variant="primary" className="shrink-0">
-            Add mutual
+            Add Mutual
           </BrutalButton>
         </form>
 
@@ -73,7 +71,7 @@ export function IntrosClient() {
           {connections.data?.map((connection) => (
             <li
               key={connection.id}
-              className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bright-snow px-3 py-1.5 text-xs font-bold text-ink shadow-brutal-sm"
+              className="border-ink bg-bright-snow text-ink shadow-brutal-sm flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-xs font-bold"
             >
               {connection.displayName ?? connection.otherHandle}
               {connection.isMutual ? " · mutual" : ""}
@@ -81,50 +79,50 @@ export function IntrosClient() {
                 type="button"
                 onClick={() => remove.mutate({ id: connection.id })}
                 aria-label={`Remove ${connection.otherHandle}`}
-                className="font-black text-rose-kiss-300 hover:text-rose-kiss-200"
+                className="text-rose-kiss-300 hover:text-rose-kiss-200 font-black"
               >
                 ✕
               </button>
             </li>
           ))}
           {!connections.data?.length ? (
-            <li className="text-sm text-cool-sky-300">No connections yet.</li>
+            <li className="text-cool-sky-300 text-sm">No connections yet.</li>
           ) : null}
         </ul>
-      </GlassCard>
+      </Card>
 
       <section>
-        <h2 className="text-lg font-black text-ink">
+        <h2 className="text-ink text-lg font-black">
           Warm intro opportunities
         </h2>
-        <p className="mt-1 text-sm text-cool-sky-200">
+        <p className="text-cool-sky-200 mt-1 text-sm">
           Your mutuals have worked with these local businesses. Ask for an intro
           instead of cold outreach.
         </p>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {suggestions.data?.length ? (
             suggestions.data.map((suggestion) => (
-              <GlassCard
-                key={suggestion.id}
-                brutal
-                className="flex flex-col p-5"
-              >
-                <p className="text-sm text-cool-sky-200">
+              <Card key={suggestion.id} className="flex flex-col p-5">
+                <p className="text-cool-sky-200 text-sm">
                   Your mutual{" "}
-                  <span className="font-bold text-ink">{suggestion.mutual}</span>{" "}
+                  <span className="text-ink font-bold">
+                    {suggestion.mutual}
+                  </span>{" "}
                   worked with{" "}
-                  <span className="font-bold text-ink">
+                  <span className="text-ink font-bold">
                     {suggestion.businessHandle}
                   </span>
                   .
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Badge tone="gold">{suggestion.stage}</Badge>
-                  <span className="text-xs font-medium uppercase tracking-wide text-cool-sky-300">
-                    {suggestion.creatorHandle}
+                  <Badge tone="gold">
+                    {suggestion.stage === "ACTIVE" ? "Recent" : "Past"}
+                  </Badge>
+                  <span className="text-cool-sky-300 text-xs font-medium">
+                    via {suggestion.creatorHandle}
                   </span>
                 </div>
-                <p className="mt-3 flex-1 rounded-xl border-2 border-ink bg-cool-sky-900/60 p-3 text-sm text-ink">
+                <p className="rounded-chunky border-ink bg-cool-sky-900 text-ink mt-3 flex-1 border-2 p-3 text-sm">
                   {suggestion.message}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -134,20 +132,22 @@ export function IntrosClient() {
                     size="sm"
                     onClick={() => void copy(suggestion.id, suggestion.message)}
                   >
-                    {copied === suggestion.id ? "Copied!" : "Copy intro message"}
+                    {copied === suggestion.id
+                      ? "Copied!"
+                      : "Copy Intro Message"}
                   </BrutalButton>
                   <BrutalButton
                     href="/creator/portfolios"
                     variant="ghost"
                     size="sm"
                   >
-                    Attach a portfolio
+                    Attach a Portfolio
                   </BrutalButton>
                 </div>
-              </GlassCard>
+              </Card>
             ))
           ) : (
-            <p className="text-sm text-cool-sky-300">
+            <p className="text-cool-sky-300 text-sm">
               Add a mutual who has worked with a local brand to see suggestions.
             </p>
           )}

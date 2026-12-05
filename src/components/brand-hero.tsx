@@ -4,7 +4,7 @@ import { BRAND } from "~/components/brand";
 import { Badge } from "~/components/ui/badge";
 
 /**
- * Animated landing hero: a faster (~1.3s) take on `public/brand/intro.html`.
+ * Animated landing hero: a fast (~0.75s) take on `public/brand/intro.html`.
  * Pure CSS (keyframes in globals.css under "Brand hero intro"), so it stays a
  * server component and re-plays whenever the hero mounts. Every animated
  * element's resting style is its final frame, so `prefers-reduced-motion`
@@ -23,11 +23,11 @@ function Arc({ d, fill, id }: { d: string; fill: string; id: "a" | "b" }) {
   return (
     <svg
       viewBox="-2 -2 145 145"
-      className={`cc-arc cc-arc-${id} absolute inset-0 h-full w-full overflow-visible`}
+      className={`cc-hero-arc-${id} absolute inset-0 h-full w-full overflow-visible`}
     >
       <path
         d={d}
-        className="cc-arc-shadow"
+        className="cc-hero-arc-shadow"
         fill="#082338"
         stroke="#082338"
         strokeWidth={2.4}
@@ -54,12 +54,12 @@ export function BrandHero() {
 
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
-      <div className="cc-pop-down inline-block" style={delay(1050)}>
+      <div className="inline-block">
         <Badge
           tone="gold"
-          className="px-3 py-1.5 text-sm normal-case tracking-[0.02em]"
+          className="px-3 py-1.5 text-sm tracking-[0.02em] normal-case"
         >
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-rose-kiss-500" />
+          <span className="border-ink bg-rose-kiss-500 h-2.5 w-2.5 rounded-full border-2" />
           {BRAND.promise}
         </Badge>
       </div>
@@ -72,24 +72,15 @@ export function BrandHero() {
         <span className="flex flex-col items-center justify-center gap-4 md:flex-row md:gap-6">
           <span
             aria-hidden
-            className="cc-mark relative block h-14 w-14 shrink-0 sm:h-20 sm:w-20 md:h-24 md:w-24"
+            className="cc-hero-mark relative block h-14 w-14 shrink-0 sm:h-20 sm:w-20 md:h-24 md:w-24"
           >
-            <span className="pointer-events-none absolute inset-0">
-              {Array.from({ length: 8 }, (_, i) => (
-                <span
-                  key={i}
-                  className="cc-ray"
-                  style={{ "--a": `${i * 45}deg` } as CSSProperties}
-                />
-              ))}
-            </span>
             <Arc d={ARC_A} fill="#5AA9E6" id="a" />
             <Arc d={ARC_B} fill="#FF6392" id="b" />
           </span>
 
           <span
             aria-hidden
-            className="flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.08em] text-[clamp(2.5rem,11vw,4.5rem)] font-black leading-none tracking-[-0.035em] text-ink"
+            className="text-ink flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.08em] text-[clamp(2.5rem,11vw,4.5rem)] leading-none font-black tracking-[-0.035em]"
           >
             {words.map((word, w) => (
               <span key={w} className="inline-flex whitespace-nowrap">
@@ -101,7 +92,7 @@ export function BrandHero() {
                       className="cc-letter inline-block"
                       style={
                         {
-                          ...delay(450 + i * 22),
+                          ...delay(100 + i * 14),
                           "--tilt": `${((i * 37) % 30) - 15}deg`,
                         } as CSSProperties
                       }
@@ -116,11 +107,11 @@ export function BrandHero() {
         </span>
 
         <span
-          className="cc-rise mt-6 block text-2xl font-bold tracking-tight text-ink sm:text-4xl"
-          style={delay(700)}
+          className="cc-rise text-ink mt-6 block text-2xl font-bold tracking-tight sm:text-4xl"
+          style={delay(150)}
         >
           Turn your circle into{" "}
-          <span className="cc-highlight relative isolate inline-block whitespace-nowrap px-2">
+          <span className="cc-highlight relative isolate inline-block px-2 whitespace-nowrap">
             brand deals.
           </span>
         </span>

@@ -1,11 +1,11 @@
 import "~/styles/globals.css";
+import "~/styles/loaders.css";
 
 import { type Metadata, type Viewport } from "next";
 import { Geist } from "next/font/google";
 
 import { BRAND } from "~/components/brand";
 import { env } from "~/env";
-import { GlassProvider } from "~/components/glass-provider";
 import { SiteHeader } from "~/components/site-header";
 import { SiteHeaderGate } from "~/components/site-header-gate";
 import { TRPCReactProvider } from "~/trpc/react";
@@ -50,12 +50,10 @@ export default function RootLayout({
     <html lang="en" className={geist.variable}>
       <body className="min-h-screen antialiased">
         <TRPCReactProvider>
-          <GlassProvider>
-            <SiteHeaderGate>
-              <SiteHeader />
-            </SiteHeaderGate>
-            {children}
-          </GlassProvider>
+          <SiteHeaderGate>
+            <SiteHeader />
+          </SiteHeaderGate>
+          {children}
         </TRPCReactProvider>
       </body>
     </html>

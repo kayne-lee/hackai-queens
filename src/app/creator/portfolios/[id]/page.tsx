@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { PortfolioEditor } from "~/components/portfolio/portfolio-editor";
 import { SectionHeading } from "~/components/ui/section-heading";
 import { auth } from "~/server/auth";
+
+
+export const metadata: Metadata = { title: "Edit portfolio" };
 
 export default async function PortfolioEditorPage({
   params,
@@ -11,7 +15,6 @@ export default async function PortfolioEditorPage({
 }) {
   const session = await auth();
   if (!session?.user) redirect("/sign-in");
-  if (session.user.role === "BUSINESS") redirect("/business");
 
   const { id } = await params;
 

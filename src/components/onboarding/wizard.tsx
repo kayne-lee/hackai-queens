@@ -4,19 +4,17 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { hintClass } from "~/components/ui/field";
+import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 
-/**
- * Shared neobrutalist form styling for the onboarding wizards. Kept here (as
- * plain consts) instead of editing the design primitives so the wizard shell
- * and both flows stay visually identical.
- */
-export const fieldClass =
-  "w-full rounded-chunky border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40 disabled:cursor-not-allowed disabled:bg-cool-sky-900 disabled:text-cool-sky-300";
-export const textareaClass = cn(fieldClass, "min-h-24 resize-y");
-export const labelClass = "flex flex-col gap-1.5 text-sm font-bold text-ink";
-export const hintClass = "text-xs font-medium text-cool-sky-300";
+// Form field styles live in ui/field; re-exported for existing imports.
+export {
+  fieldClass,
+  hintClass,
+  labelClass,
+  textareaClass,
+} from "~/components/ui/field";
 
 export type WizardStep = {
   id: string;
@@ -104,7 +102,7 @@ export function WizardSummary({
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-chunky border-ink shadow-brutal-sm min-w-0 border-2 bg-white/80 px-3 py-2"
+          className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow min-w-0 border-2 px-3 py-2"
         >
           <dt className="text-cool-sky-300 text-[0.65rem] font-black tracking-[0.14em] uppercase">
             {item.label}
@@ -186,10 +184,12 @@ export function Wizard({
   }
 
   return (
-    <GlassCard
-      brutal
-      rootClassName={cn("mx-auto w-full max-w-3xl", rootClassName)}
-      className={cn("flex flex-col gap-6 p-6 sm:p-8", className)}
+    <Card
+      className={cn(
+        "mx-auto flex w-full max-w-3xl flex-col gap-6 p-6 sm:p-8",
+        rootClassName,
+        className,
+      )}
     >
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -197,7 +197,7 @@ export function Wizard({
             <Badge tone="sky">
               Step {index + 1} of {total}
             </Badge>
-            {step.optional ? <Badge tone="glass">Optional</Badge> : null}
+            {step.optional ? <Badge tone="snow">Optional</Badge> : null}
           </div>
           <span
             aria-live="polite"
@@ -234,15 +234,15 @@ export function Wizard({
                     "rounded-chunky border-ink shadow-brutal-sm inline-flex items-center gap-1.5 border-2 px-2 py-1 text-xs font-bold",
                     active && "bg-cool-sky-500 text-ink",
                     done && "bg-royal-gold-500 text-ink",
-                    !active && !done && "text-cool-sky-300 bg-white",
+                    !active && !done && "text-cool-sky-300 bg-bright-snow",
                   )}
                 >
                   <span
                     aria-hidden
                     className={cn(
                       "border-ink inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[0.65rem] font-black",
-                      active && "text-ink bg-white",
-                      done && "text-ink bg-white",
+                      active && "text-ink bg-bright-snow",
+                      done && "text-ink bg-bright-snow",
                       !active && !done && "bg-bright-snow text-cool-sky-300",
                     )}
                   >
@@ -302,19 +302,20 @@ export function Wizard({
             type="button"
             variant={isLast ? "accent" : "primary"}
             onClick={() => void goNext()}
-            disabled={!canAdvance || pending}
+            busy={pending}
+            disabled={!canAdvance}
             className="sm:min-w-36"
           >
             {pending
               ? isLast
-                ? "Finishing…"
-                : "Saving…"
+                ? "Finishing"
+                : "Saving"
               : isLast
                 ? completeLabel
                 : `${nextLabel} →`}
           </BrutalButton>
         </div>
       </footer>
-    </GlassCard>
+    </Card>
   );
 }

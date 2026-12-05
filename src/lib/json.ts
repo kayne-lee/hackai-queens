@@ -49,16 +49,6 @@ export type PortfolioSection = z.infer<typeof portfolioSectionSchema>;
 
 export const zPortfolioSections = z.array(portfolioSectionSchema);
 
-export const businessSummarySchema = z.object({
-  summary: z.string().optional(),
-  category: z.string().optional(),
-  contentTypes: z.array(z.string()).optional(),
-  pastPartnerships: z.array(z.string()).optional(),
-  tone: z.string().optional(),
-  targetCreator: z.string().optional(),
-});
-export type BusinessSummary = z.infer<typeof businessSummarySchema>;
-
 export const scrapeResultSchema = z.object({
   platform: z.string(),
   handle: z.string(),

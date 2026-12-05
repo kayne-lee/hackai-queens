@@ -12,7 +12,7 @@ export function SignOutButton() {
       size="sm"
       onClick={() => void signOut({ callbackUrl: "/" })}
     >
-      Sign out
+      Sign Out
     </BrutalButton>
   );
 }

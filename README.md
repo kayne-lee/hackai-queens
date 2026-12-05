@@ -8,6 +8,8 @@ As a content creator you often profit or monetize through brand deals. To find s
 
 ## Solution
 
+Creator Circle is for **creators only**. Brands don't sign up; we find local brands from public data and show creators the ones that already work with UGC creators.
+
 ### 1. Finding mutual connections (people you follow and they follow you back) and ask them to make a warm intro for you to their brand deal(s)
 
 Instead of constantly researching and cold contacting local businesses, where it costs a lot of time and energy and can often lead to "We're not hiring UGC creators", we will use exisitng connections and utilize these connections as a warm introduction to local businesses that have shown to hire UGC creators.
@@ -15,10 +17,6 @@ Instead of constantly researching and cold contacting local businesses, where it
 ### 2. Finding local businesses and their current/active/past UGC creators that they can reach out to for an introduction
 
 Finding local creators / local businesses and identify ongoing brand deals. By finding this we can create introductions to similar people in local communities and potentially lead to a warm introduction to a local business for business deals.
-
-### 3. Businesses can post a portfolio and match their business with prospects (UGC Creators) that they can hire.
-
-A business can come onto the platform and paste in their instagram/tiktok handle (probably instagram); The platform will then pull up their instagram and website and try to gather information from them such as what type of content they already have and whether they've done any partnerships with creators beforehand. From the details it gathers from this it will then search for creators that are in the local vicinity and match the type of creator the business is looking for. While the "discovery" phase is running we should start asking the business questions to better understand what they are looking for like what type of business they are; if they already know what type of creator they are looking for. If there are already creators on the platform it should match those first.
 
 ## Onboarding (Influencers)
 
@@ -28,12 +26,6 @@ A business can come onto the platform and paste in their instagram/tiktok handle
    - Social media handle
    - Introduction (who you are, hobbies, what kind of content do you make, etc) (Maybe whisperflow)
    - View count, follower count
-
-## Onboarding (Businesses)
-
-1. Upload URL (IG, Tiktok, website, google maps, etc)
-2. Questionnaire (who you are, what kind of creators are you looking for)
-3. Maybe logistics (budget, how much you'll pay, etc)`
 
 ## UGC Dynamic Portfolio
 
@@ -124,10 +116,13 @@ scraping/AI degrade to manual entry. Create/replace keys at
 <https://opencode.ai/console/account#api-keys>.
 
 ### Demo accounts
-| Role     | Username | Password  |
-|----------|----------|-----------|
-| Creator  | `demo`   | `demo1234` |
-| Business | `brand`  | `demo1234` |
+All demo accounts are creators.
+
+| Username  | Password   | Notes |
+|-----------|------------|-------|
+| `demo`    | `demo1234` | Austin, TX creator with mutuals |
+| `naveini` | `demo1234` | Profile scraped from TikTok |
+| `ygk`     | `demo1234` | Kingston, ON — sees local-brand recommendations |
 
 ### Scripts
 | Command | What it does |

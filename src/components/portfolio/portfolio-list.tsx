@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
 
 export function PortfolioList() {
@@ -29,8 +29,8 @@ export function PortfolioList() {
 
   return (
     <div className="flex flex-col gap-8">
-      <GlassCard
-        brutal
+      <Card
+
         className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
@@ -47,14 +47,14 @@ export function PortfolioList() {
         >
           Build a portfolio →
         </BrutalButton>
-      </GlassCard>
+      </Card>
 
       <section>
         <h2 className="text-lg font-black text-ink">Your portfolios</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {portfolios.data?.length ? (
             portfolios.data.map((portfolio) => (
-              <GlassCard key={portfolio.id} brutal className="flex flex-col p-5">
+              <Card key={portfolio.id} className="flex flex-col p-5">
                 <h3 className="font-bold text-ink">
                   {portfolio.title ?? "Untitled portfolio"}
                 </h3>
@@ -94,7 +94,7 @@ export function PortfolioList() {
                     Delete
                   </BrutalButton>
                 </div>
-              </GlassCard>
+              </Card>
             ))
           ) : (
             <p className="text-sm text-cool-sky-300">

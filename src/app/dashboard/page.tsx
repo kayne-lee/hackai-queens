@@ -9,5 +9,5 @@ export default async function DashboardPage() {
     redirect("/sign-in");
   }
 
-  redirect(session.user.role === "BUSINESS" ? "/business" : "/creator");
+  redirect("/creator");
 }

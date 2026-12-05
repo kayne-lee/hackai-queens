@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
+import { SkeletonList } from "~/components/ui/loaders";
 
 /** Mutuals who already made content for a brand, with a ready intro message. */
 export function WarmIntrosFeed() {
@@ -13,21 +14,29 @@ export function WarmIntrosFeed() {
   const [copied, setCopied] = useState<string | null>(null);
 
   if (suggestions.isLoading) {
-    return <p className="text-sm font-bold text-cool-sky-300">Checking your mutuals…</p>;
+    return (
+      <SkeletonList label="Checking your mutuals" className="md:grid-cols-2" />
+    );
   }
   const items = suggestions.data ?? [];
 
   if (items.length === 0) {
     return (
-      <GlassCard brutal className="p-6">
-        <p className="max-w-prose text-sm font-bold text-ink">
-          None of your mutuals have worked with a brand we know about yet. Add the creators you
-          follow back, and we&apos;ll tell you when one of them has posted for a brand.
+      <Card className="p-6">
+        <p className="text-ink max-w-prose text-sm font-bold">
+          None of your mutuals have worked with a brand we know about yet. Add
+          the creators you follow back, and we&apos;ll tell you when one of them
+          has posted for a brand.
         </p>
-        <BrutalButton href="/creator/intros" size="sm" variant="primary" className="mt-4 w-fit">
-          Add mutuals
+        <BrutalButton
+          href="/creator/intros"
+          size="sm"
+          variant="primary"
+          className="mt-4 w-fit"
+        >
+          Add Mutuals
         </BrutalButton>
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -35,20 +44,23 @@ export function WarmIntrosFeed() {
     <ul className="flex flex-col gap-4">
       {items.map((item) => (
         <li key={item.id}>
-          <GlassCard brutal className="flex flex-col gap-3 p-5">
+          <Card className="flex flex-col gap-3 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xl font-black text-ink">{item.businessName ?? item.businessHandle}</p>
-                <p className="text-sm text-cool-sky-200">
-                  Your mutual <span className="font-bold text-ink">{item.mutual}</span> made content
-                  for them.
+                <p className="text-ink text-xl font-black">
+                  {item.businessName ?? item.businessHandle}
+                </p>
+                <p className="text-cool-sky-200 text-sm">
+                  Your mutual{" "}
+                  <span className="text-ink font-bold">{item.mutual}</span> made
+                  content for them.
                 </p>
               </div>
-              <Badge tone={item.stage === "ACTIVE" ? "rose" : "glass"}>
+              <Badge tone={item.stage === "ACTIVE" ? "rose" : "snow"}>
                 {item.stage === "ACTIVE" ? "Recent" : "Past"}
               </Badge>
             </div>
-            <p className="rounded-xl border-2 border-ink/15 bg-white px-3 py-2 text-sm text-ink">
+            <p className="rounded-chunky border-ink bg-bright-snow text-ink border-2 border-dashed px-3 py-2 text-sm">
               {item.message}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -65,20 +77,26 @@ export function WarmIntrosFeed() {
                   }
                 }}
               >
-                {copied === item.id ? "Intro message copied" : "Copy intro message"}
+                {copied === item.id
+                  ? "Copied!"
+                  : "Copy Intro Message"}
               </BrutalButton>
               {item.postUrl && (
                 <BrutalButton href={item.postUrl} size="sm" variant="ghost">
-                  See their post
+                  See Their Post
                 </BrutalButton>
               )}
               {item.localBusinessId && (
-                <BrutalButton href={`/creator/local-brands/${item.localBusinessId}`} size="sm" variant="ghost">
-                  View brand
+                <BrutalButton
+                  href={`/creator/local-brands/${item.localBusinessId}`}
+                  size="sm"
+                  variant="ghost"
+                >
+                  View Brand
                 </BrutalButton>
               )}
             </div>
-          </GlassCard>
+          </Card>
         </li>
       ))}
     </ul>

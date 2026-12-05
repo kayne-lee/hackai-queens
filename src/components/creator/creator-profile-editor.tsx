@@ -16,9 +16,10 @@ import {
 } from "~/components/onboarding/wizard";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
+import { PageLoader, ScrapeProgress } from "~/components/ui/loaders";
 
 type Form = {
   name: string;
@@ -45,13 +46,15 @@ const EMPTY: Form = {
 const TABS: Array<{ id: Tab; label: string; desc: string }> = [
   { id: "details", label: "Details", desc: "Name, handle, niche & intro" },
   { id: "videos", label: "Videos", desc: "Your TikTok portfolio" },
-  { id: "plan", label: "Business Plan", desc: "Shape your direction" },
+  { id: "plan", label: "Brand Plan", desc: "Shape your direction" },
 ];
 
 function toCount(value: string): number | undefined {
   if (!value.trim()) return undefined;
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : undefined;
+  return Number.isFinite(parsed) && parsed >= 0
+    ? Math.round(parsed)
+    : undefined;
 }
 
 function nicheTags(value: string): string[] {
@@ -132,7 +135,7 @@ export function CreatorProfileEditor() {
       return;
     }
     setImporting(true);
-    setNotice("Reading your TikTok and downloading your videos…");
+    setNotice(null);
     try {
       const res = await previewSocial.mutateAsync({ handle });
       setForm((prev) => ({
@@ -218,7 +221,7 @@ export function CreatorProfileEditor() {
     await utils.creator.getProfile.invalidate();
   }
 
-  if (isLoading) return <p className="text-cool-sky-200">Loading your profile…</p>;
+  if (isLoading) return <PageLoader label="Loading your profile…" />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -235,25 +238,29 @@ export function CreatorProfileEditor() {
               }}
               aria-pressed={active}
               className={cn(
-                "rounded-chunky border-2 border-ink p-5 text-left shadow-brutal transition-[transform,box-shadow,background-color] duration-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
-                active ? "bg-cool-sky-500" : "bg-white/80 hover:bg-cool-sky-900",
+                "rounded-chunky border-ink shadow-brutal border-2 p-5 text-left transition-[transform,box-shadow,background-color] duration-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+                active
+                  ? "bg-cool-sky-500"
+                  : "bg-bright-snow hover:bg-cool-sky-900",
               )}
             >
               <p className="text-ink text-lg font-black">{item.label}</p>
-              <p className="text-ink/70 mt-1 text-sm font-medium">{item.desc}</p>
+              <p className="text-ink/70 mt-1 text-sm font-medium">
+                {item.desc}
+              </p>
             </button>
           );
         })}
       </div>
 
       {notice ? (
-        <p className="rounded-chunky border-2 border-ink bg-royal-gold-900 px-3 py-2 text-sm font-medium text-royal-gold-100">
+        <p className="rounded-chunky border-ink bg-royal-gold-900 text-royal-gold-100 border-2 px-3 py-2 text-sm font-medium">
           {notice}
         </p>
       ) : null}
 
       {tab === "details" ? (
-        <GlassCard brutal className="p-6">
+        <Card className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-ink text-lg font-black">Your details</h2>
             <Badge tone="sky">TikTok-first</Badge>
@@ -328,27 +335,36 @@ export function CreatorProfileEditor() {
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             <BrutalButton
+              busy={updateProfile.isPending}
               type="button"
               variant="primary"
               onClick={() => void saveProfile()}
               disabled={updateProfile.isPending}
             >
-              {updateProfile.isPending ? "Saving…" : "Save details"}
+              {updateProfile.isPending ? "Saving" : "Save Details"}
             </BrutalButton>
             <BrutalButton
+              busy={importing}
               type="button"
               variant="accent"
               onClick={() => void importTiktok()}
               disabled={importing || previewSocial.isPending}
             >
-              {importing ? "Importing from TikTok…" : "Import from TikTok"}
+              {importing ? "Importing from TikTok" : "Import from TikTok"}
             </BrutalButton>
           </div>
-        </GlassCard>
+          {importing ? (
+            <ScrapeProgress
+              className="mt-5"
+              step={`Reading ${form.handleTiktok.trim() || "your TikTok"}'s latest videos`}
+              meta="Downloading covers into your portfolio"
+            />
+          ) : null}
+        </Card>
       ) : null}
 
       {tab === "videos" ? (
-        <GlassCard brutal className="p-6">
+        <Card className="p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-ink text-lg font-black">Your videos</h2>
             <span className="text-cool-sky-300 text-sm font-bold">
@@ -386,8 +402,8 @@ export function CreatorProfileEditor() {
               ))
             ) : (
               <p className="text-cool-sky-300 text-sm">
-                No videos yet — import from TikTok on the Details tab, or add one
-                below.
+                No videos yet — import from TikTok on the Details tab, or add
+                one below.
               </p>
             )}
           </div>
@@ -420,14 +436,14 @@ export function CreatorProfileEditor() {
             Import pulls your latest TikToks and stores the covers locally, so
             thumbnails don&apos;t expire.
           </p>
-        </GlassCard>
+        </Card>
       ) : null}
 
       {tab === "plan" ? (
-        <GlassCard brutal className="p-6">
-          <h2 className="text-ink text-lg font-black">Business Plan</h2>
+        <Card className="p-6">
+          <h2 className="text-ink text-lg font-black">Personal Brand Plan</h2>
           <BrandPlanChat initialPlan={data?.brandPlan ?? ""} />
-        </GlassCard>
+        </Card>
       ) : null}
     </div>
   );

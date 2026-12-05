@@ -47,7 +47,6 @@ export async function seedSamplePortfolio(db: PrismaClient) {
         { label: "Total likes", value: compact(creator.totalLikes) },
       ],
     },
-    { id: "charts", type: "charts", title: "Performance", itemIds: videoIds },
     {
       id: "contact",
       type: "contact",

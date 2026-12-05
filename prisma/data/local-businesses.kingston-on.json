@@ -1,8 +1,216 @@
 {
   "cityKey": "kingston-on",
-  "exportedAt": "2026-12-05T16:54:10.402Z",
+  "exportedAt": "2026-12-05T18:17:20.659Z",
   "businesses": [
     {
+      "id": "cmxam26l1000gcg0thb8tr9s7",
+      "cityKey": "kingston-on",
+      "nameKey": "atomica",
+      "name": "Atomica",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "Brock Street",
+      "lat": 44.2306933,
+      "lng": -76.4821424,
+      "websiteUrl": null,
+      "igHandle": "atomicakingston",
+      "tiktokHandle": null,
+      "igFollowers": 4968,
+      "source": "OSM",
+      "sourceId": "node/293253935",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 1,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DgKsdF9xOBC/\",\"caption\":\"Send this to whoever owes you a dinner date 🍝 #kingstoneats #food #foodreview #restaurant #ygk\",\"thumbnail\":\"/ugc/ig-DgKsdF9xOBC.jpg\",\"postedAt\":\"2026-11-25T14:01:23.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"natinextdoor\",\"weight\":3},{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/Dfr6YpcpCGh/\",\"caption\":\"i’ll be back for Nutella tiramisu asap\",\"thumbnail\":\"/ugc/ig-Dfr6YpcpCGh.jpg\",\"postedAt\":\"2026-11-13T15:07:48.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"jasskhannn\",\"weight\":3},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"naveini\",\"url\":\"https://www.tiktok.com/@naveini/video/7685564069473996052\",\"caption\":\"@Atomica you NEED to try that chocolate cake #queensuniversity #kingstonontario #foodfinds #restaurant #foodreviews\",\"thumbnail\":\"/ugc/tiktok-7685564069473996052.jpg\",\"views\":18146,\"postedAt\":\"2026-09-15T01:14:08.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"robertsmirle\",\"url\":\"https://www.tiktok.com/@robertsmirle/video/7677599640589454600\",\"caption\":\"#Foodie #food #kingston #ontario #atomica\",\"thumbnail\":\"/ugc/tiktok-7677599640589454600.jpg\",\"views\":725,\"postedAt\":\"2026-08-24T14:07:53.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"_hannah.madelinee\",\"url\":\"https://www.tiktok.com/@_hannah.madelinee/video/7450509603361672453\",\"caption\":\"come with me to dinner at atomica !! 🍷🍝🍰💌 #dinnerdate #italian #DinnerIdeas #dateideas #dateinspo #fyp #fypp #pasta #wine\",\"thumbnail\":\"/ugc/tiktok-7450509603361672453.jpg\",\"views\":1123,\"postedAt\":\"2024-12-20T15:02:34.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"cd.torontolife\",\"url\":\"https://www.tiktok.com/@cd.torontolife/video/7646790468533095700\",\"caption\":\"Looking for a cozy spot in downtown Kingston? 🍕🍝 @AtomicaKitchen is a great place to unwind after exploring the waterfront. They offer a wide variety of pizzas, pastas, fresh salads, and cocktails in a warm and inviti…\",\"thumbnail\":\"/ugc/tiktok-7646790468533095700.jpg\",\"views\":389,\"postedAt\":\"2026-06-02T13:32:34.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"courtneygenereaux\",\"url\":\"https://www.tiktok.com/@courtneygenereaux/video/7625966385117842708\",\"caption\":\"Atomica is one of those spots where you definitely want to go in hungry… and you leave already planning your next visit 😮‍💨 The flavours, the vibe, the menu - it all hits. But let’s talk about the real stars… polenta …\",\"thumbnail\":\"/ugc/tiktok-7625966385117842708.jpg\",\"views\":957,\"postedAt\":\"2026-04-07T10:44:30.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"natinextdoor\",\"jasskhannn\",\"naveini\",\"robertsmirle\",\"_hannah.madelinee\",\"cd.torontolife\",\"courtneygenereaux\"]",
+      "ugcNote": "7 creators featured them · 4 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T18:00:41.799Z"
+    },
+    {
+      "id": "cmxam26lf000vcg0tads2chou",
+      "cityKey": "kingston-on",
+      "nameKey": "crepe and cup",
+      "name": "Crepe & Cup",
+      "category": "cafe",
+      "rawCategory": "amenity=cafe",
+      "address": null,
+      "lat": 44.2295525,
+      "lng": -76.4927812,
+      "websiteUrl": null,
+      "igHandle": "crepeandcup.queens",
+      "tiktokHandle": null,
+      "igFollowers": 121,
+      "source": "OSM",
+      "sourceId": "node/447590156",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 1,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"foodiesofontario\",\"url\":\"https://www.tiktok.com/@foodiesofontario/video/7705864082922032392\",\"caption\":\"🍓 New dessert spot in Kingston! We tried their crepes and they were really good! 🥞✨ Can’t wait to go back and explore the rest of the menu. Definitely one to add to your foodie list! #kingstonontario #crepe #dessertlo…\",\"thumbnail\":\"/ugc/tiktok-7705864082922032392.jpg\",\"views\":7036,\"postedAt\":\"2026-11-08T18:08:31.000Z\",\"sponsored\":true,\"weight\":3.5},{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DfasZqPR8-W/\",\"caption\":\"Tried out @crepeandcup.queens on campus and was so delighted by their crepes. Along with a huge selection of coffee and smoothies, this is the perfect spot to drop in in between classes for a little pick me up. Thank yo…\",\"thumbnail\":\"/ugc/ig-DfasZqPR8-W.jpg\",\"postedAt\":\"2026-11-06T22:38:58.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"sarahhcheung\",\"weight\":3},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"naveini\",\"url\":\"https://www.tiktok.com/@naveini/video/7705553507641773333\",\"caption\":\"@crepe & cup #queensu\",\"thumbnail\":\"/ugc/tiktok-7705553507641773333.jpg\",\"views\":13177,\"postedAt\":\"2026-11-07T22:03:16.000Z\",\"sponsored\":false,\"weight\":1.5},{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DdzSnAjJ0sz/\",\"caption\":\"Queens university students review our coffee! ☕️ #kingston #crepeandcup #queens\",\"thumbnail\":\"/ugc/ig-DdzSnAjJ0sz.jpg\",\"postedAt\":\"2026-09-27T18:49:27.000Z\",\"sponsored\":false,\"kind\":\"BUSINESS_TAG\",\"creatorHandle\":\"sarahhcheung\",\"weight\":0.5}]",
+      "ugcCreators": "[\"foodiesofontario\",\"sarahhcheung\",\"naveini\"]",
+      "ugcNote": "3 creators featured them (incl. sponsored/gifted posts) · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:56:56.270Z"
+    },
+    {
+      "id": "cmxam26kj0001cg0tkmo1ypqe",
+      "cityKey": "kingston-on",
+      "nameKey": "pilot house",
+      "name": "Pilot House",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "265 King Street East",
+      "lat": 44.2289006,
+      "lng": -76.4822738,
+      "websiteUrl": "http://www.pilothousekingston.ca/",
+      "igHandle": "pilothousekingston",
+      "tiktokHandle": null,
+      "igFollowers": 1040,
+      "source": "OSM",
+      "sourceId": "node/32273776",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 1,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"johnrobinson.writer\",\"url\":\"https://www.tiktok.com/@johnrobinson.writer/video/7690141930159738125\",\"caption\":\"JOHNS FOOD REVIEWS EPISODE 7: Pilot House Bar & Grill 😋😋 editing these vids is so annoying to me so sorry it takes so long to put another vid out #rockaway #farrockaway #farrock #farrockeats #rockawaybeach check me ou…\",\"thumbnail\":\"/ugc/tiktok-7690141930159738125.jpg\",\"views\":3329,\"postedAt\":\"2026-09-27T09:19:53.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"krissyexplores\",\"url\":\"https://www.tiktok.com/@krissyexplores/video/7701031249447554317\",\"caption\":\"Ever wondered what it looks like inside a real Great Lakes pilot house? 👀⚓️ From the controls used to navigate the waters to a little peek at the Canadian shoreline, this spot on Belle Isle is full of unexpected detail…\",\"thumbnail\":\"/ugc/tiktok-7701031249447554317.jpg\",\"views\":2779,\"postedAt\":\"2026-10-26T17:34:37.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"ashleyyjanellee\",\"url\":\"https://www.tiktok.com/@ashleyyjanellee/video/7674764538822053151\",\"caption\":\"One of my favorites places in kennebunkport, Maine! If you have the chance to check out the spirit at pilot house I highly recommend. The Bloody Mary, rum punch, fish tacos and the service was so good! I cannot wait to …\",\"thumbnail\":\"/ugc/tiktok-7674764538822053151.jpg\",\"views\":12736,\"postedAt\":\"2026-08-16T22:46:19.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"captjrock.2020\",\"url\":\"https://www.tiktok.com/@captjrock.2020/video/7684543562079374606\",\"caption\":\"PILOT HOUSE of a TOWBOAT - come ride along #onthisday #towboat #mississippiriver #maritime #career\",\"thumbnail\":\"/ugc/tiktok-7684543562079374606.jpg\",\"views\":10743,\"postedAt\":\"2026-09-12T07:14:01.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"nicolesingley0228\",\"url\":\"https://www.tiktok.com/@nicolesingley0228/video/7689959131259735309\",\"caption\":\"The pilot house #letseat #food #nc #seafood #riverwalk\",\"thumbnail\":\"/ugc/tiktok-7689959131259735309.jpg\",\"views\":255,\"postedAt\":\"2026-09-26T21:29:16.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"mudslide03\",\"url\":\"https://www.tiktok.com/@mudslide03/video/7650620611869412621\",\"caption\":\"It’s been a fun Journey! Thanks to everyone who is taking the ride with us!! #1millionviews #fyp #thanks @The Pilot House\",\"thumbnail\":\"/ugc/tiktok-7650620611869412621.jpg\",\"views\":1153,\"postedAt\":\"2026-06-12T21:15:52.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"johnrobinson.writer\",\"krissyexplores\",\"ashleyyjanellee\",\"captjrock.2020\",\"nicolesingley0228\",\"mudslide03\"]",
+      "ugcNote": "6 creators featured them",
+      "checkedAt": "2026-12-05T18:00:36.991Z"
+    },
+    {
+      "id": "cmxam26lr001gcg0tbs8ijcds",
+      "cityKey": "kingston-on",
+      "nameKey": "harper s burger bar",
+      "name": "Harper's Burger Bar",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "93 Princess Street",
+      "lat": 44.2316523,
+      "lng": -76.4821737,
+      "websiteUrl": "https://harpersburgerbar.com",
+      "igHandle": "harperskingston",
+      "tiktokHandle": "harperskingston",
+      "igFollowers": 3532,
+      "source": "OSM",
+      "sourceId": "node/603338600",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.75,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DfpQI5NJmus/\",\"caption\":\"Where to get BBQ? Easy. #visitkingston #ygk #mydowntownktown #bbq\",\"thumbnail\":\"/ugc/ig-DfpQI5NJmus.jpg\",\"postedAt\":\"2026-11-12T14:23:20.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"natinextdoor\",\"weight\":3},{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DfAFy3epAuR/\",\"caption\":\"The beef brisket platter is a MUST try, let this be your sign get BBQ this week!! 🔥 #KingstonOntario #VisitKingston #DowntownKingston #KingstonBBQ #QueensUniversity\",\"thumbnail\":\"/ugc/ig-DfAFy3epAuR.jpg\",\"postedAt\":\"2026-10-27T14:39:35.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"jasskhannn\",\"weight\":3}]",
+      "ugcCreators": "[\"natinextdoor\",\"jasskhannn\"]",
+      "ugcNote": "2 creators featured them · 6 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:28.340Z"
+    },
+    {
+      "id": "cmxamkfn40008cgmici0n6i3r",
+      "cityKey": "kingston-on",
+      "nameKey": "great chow",
+      "name": "Great Chow",
+      "category": "food",
+      "rawCategory": "amenity=fast_food",
+      "address": null,
+      "lat": 44.2390326,
+      "lng": -76.506108,
+      "websiteUrl": "http://www.greatchow.ca/",
+      "igHandle": null,
+      "tiktokHandle": null,
+      "igFollowers": null,
+      "source": "OSM",
+      "sourceId": "node/279228697",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.625,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"iaint_gotnosense\",\"url\":\"https://www.tiktok.com/@iaint_gotnosense/video/7586161934353960206\",\"caption\":\"Great Chow Buffet & Grill Food review 🔥 🔥 🔥 FRESH food, Friendly atmosphere, & all for a great price 😎🤝🏾‼️‼️‼️ A wins a WIN!!!! #fyp #foodreview #augustafoodspots #contentcreator\",\"thumbnail\":\"/ugc/tiktok-7586161934353960206.jpg\",\"views\":33294,\"postedAt\":\"2025-12-21T04:23:22.000Z\",\"sponsored\":true,\"weight\":3.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"jameso_comedian\",\"url\":\"https://www.tiktok.com/@jameso_comedian/video/7702646662535105822\",\"caption\":\"Augusta, get ready! 🍽️🔥 I’m taking you inside Great Chow Buffet & Grill! 🇺🇸🥢 So much FOOD, so many OPTIONS! 🍗🍤🍜 But the big question is… am I brave enough to try everything? 😂 Come along and see what’s on my pl…\",\"thumbnail\":\"/ugc/tiktok-7702646662535105822.jpg\",\"views\":3976,\"postedAt\":\"2026-10-31T02:03:09.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"iaint_gotnosense\",\"jameso_comedian\"]",
+      "ugcNote": "2 creators featured them (incl. sponsored/gifted posts) · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:19.954Z"
+    },
+    {
+      "id": "cmxam26n9004zcg0towzyc5gt",
+      "cityKey": "kingston-on",
+      "nameKey": "bella bistro",
+      "name": "Bella Bistro",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": null,
+      "lat": 44.2412227,
+      "lng": -76.6097929,
+      "websiteUrl": null,
+      "igHandle": "bellabistrokingston",
+      "tiktokHandle": null,
+      "igFollowers": 4874,
+      "source": "OSM",
+      "sourceId": "node/7343566415",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.5625,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DZKpUx0lifr/\",\"caption\":\"🍽️ BELLA BISTRO - Kingston Some restaurants surprise you. Bella Bistro wasn’t originally on my radar, but after hearing good things, I decided to stop in and see what it was all about. The star of the evening was undou…\",\"thumbnail\":\"/ugc/ig-DZKpUx0lifr.jpg\",\"postedAt\":\"2026-06-04T13:53:03.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"kingstonsfinestdining\",\"weight\":3},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"ella.of.scotland\",\"url\":\"https://www.tiktok.com/@ella.of.scotland/video/7671606973963439393\",\"caption\":\"Hey my loves 🤍✨ I’m so excited to finally share something special with you 🥹 I just launched my food business @Bella Bistro 🥰 Please follow for Nigerian meals, tasty chops & all kinds of African delicacies 🍽️💗 Base…\",\"thumbnail\":\"/ugc/tiktok-7671606973963439393.jpg\",\"views\":8152,\"postedAt\":\"2026-08-08T10:33:13.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"kingstonsfinestdining\",\"ella.of.scotland\"]",
+      "ugcNote": "2 creators featured them · 3 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T18:00:58.667Z"
+    },
+    {
+      "id": "cmxam26m8002jcg0teghl0sv4",
+      "cityKey": "kingston-on",
+      "nameKey": "bread and butter",
+      "name": "Bread & Butter",
+      "category": "dessert",
+      "rawCategory": "shop=bakery",
+      "address": "1530 Bath Road",
+      "lat": 44.2372092,
+      "lng": -76.5591771,
+      "websiteUrl": "https://breadandbutter.ca/",
+      "igHandle": "breadandbutterbakery",
+      "tiktokHandle": null,
+      "igFollowers": 4420,
+      "source": "OSM",
+      "sourceId": "node/852010429",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 0.5625,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"threelittlebirdsbz\",\"url\":\"https://www.tiktok.com/@threelittlebirdsbz/video/7701003821870222600\",\"caption\":\"10/10 on everything The Bread & Butter bakery in belize city, located at belama phase 1 love park (Albert hoy street) was so good! All the baked goods were delicious, definitely coming back for more\",\"thumbnail\":\"/ugc/tiktok-7701003821870222600.jpg\",\"views\":42099,\"postedAt\":\"2026-10-26T15:48:01.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"forkedandfedhv\",\"url\":\"https://www.tiktok.com/@forkedandfedhv/video/7639311693742492958\",\"caption\":\"Eliza is a European-inspired neighborhood bistro in Kingston, NY Eliza brings elevated Hudson Valley dining with a cozy, historic vibe that feels both upscale and welcoming. What we ordered 🍴 🍞Bread & Butter 🦪Oysters…\",\"thumbnail\":\"/ugc/tiktok-7639311693742492958.jpg\",\"views\":1259,\"postedAt\":\"2026-05-13T09:51:18.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"myronbackagain2\",\"url\":\"https://www.tiktok.com/@myronbackagain2/video/7626041554376936717\",\"caption\":\"Had to stop by my favorite place bread and butter! #comment #share\",\"thumbnail\":\"/ugc/tiktok-7626041554376936717.jpg\",\"views\":1746,\"postedAt\":\"2026-04-07T15:36:17.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"stellas_soul\",\"url\":\"https://www.tiktok.com/@stellas_soul/video/7692817453352602911\",\"caption\":\"I am learning how to enjoy being alone. One of my favorite things to do is to go to Bread and Butter in Covington to try different things on the menu.\",\"thumbnail\":\"/ugc/tiktok-7692817453352602911.jpg\",\"views\":925,\"postedAt\":\"2026-10-04T14:21:03.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"threelittlebirdsbz\",\"forkedandfedhv\",\"myronbackagain2\",\"stellas_soul\"]",
+      "ugcNote": "4 creators featured them · 2 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:57:08.824Z"
+    },
+    {
+      "id": "cmxamkfnb000mcgmihuupd1r9",
+      "cityKey": "kingston-on",
+      "nameKey": "ali baba kebab",
+      "name": "Ali Baba Kebab",
+      "category": "food",
+      "rawCategory": "amenity=fast_food",
+      "address": null,
+      "lat": 44.2359415,
+      "lng": -76.4987548,
+      "websiteUrl": null,
+      "igHandle": null,
+      "tiktokHandle": null,
+      "igFollowers": null,
+      "source": "OSM",
+      "sourceId": "node/476289044",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 0.5,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"jackeatseverything\",\"url\":\"https://www.tiktok.com/@jackeatseverything/video/7707334293864844566\",\"caption\":\"Tonight me and Jas headed out to another highly recommend kebab spot! I made a video the other day having a kebab and since I’ve had loads of messages and comments from everyone saying their favourite spots so tonight I…\",\"thumbnail\":\"/ugc/tiktok-7707334293864844566.jpg\",\"views\":46664,\"postedAt\":\"2026-11-12T17:13:29.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"fredandklive\",\"url\":\"https://www.tiktok.com/@fredandklive/video/7593883928382016790\",\"caption\":\"ali baba kebab shop review - Say banquet boys in store to get a 10% discount 😉#fyp #food #review #mukbang #kebab\",\"thumbnail\":\"/ugc/tiktok-7593883928382016790.jpg\",\"views\":26710,\"postedAt\":\"2026-01-10T23:48:13.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"01sheikhsaruar\",\"url\":\"https://www.tiktok.com/@01sheikhsaruar/video/7642529802552872212\",\"caption\":\"🔥 “Ali Baba Kebab – Good food, amazing people & unforgettable vibes ✨#foryoupage #vairalvideo #01sheikhsaruar\",\"thumbnail\":\"/ugc/tiktok-7642529802552872212.jpg\",\"views\":410,\"postedAt\":\"2026-05-22T01:58:58.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"jackeatseverything\",\"fredandklive\",\"01sheikhsaruar\"]",
+      "ugcNote": "3 creators featured them · No Instagram account found",
+      "checkedAt": "2026-12-05T18:00:24.760Z"
+    },
+    {
+      "id": "cmxam26mi0037cg0t23r66lwv",
+      "cityKey": "kingston-on",
+      "nameKey": "days on front restaurant",
+      "name": "days on front Restaurant",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "730 Front Road",
+      "lat": 44.2187764,
+      "lng": -76.5709522,
+      "websiteUrl": "https://www.daysonfront.com/",
+      "igHandle": "daysonfront",
+      "tiktokHandle": null,
+      "igFollowers": 4503,
+      "source": "OSM",
+      "sourceId": "node/2899132152",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.5,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DYHy4kKjo78/\",\"caption\":\"Perfect gift idea for Mother’s Day or anytime! Give the gift you know they will love 🌸🌸💛💛\",\"thumbnail\":\"/ugc/ig-DYHy4kKjo78.jpg\",\"postedAt\":\"2026-05-09T14:48:19.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"norasygk\",\"weight\":3},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"akshayfoodblog\",\"url\":\"https://www.tiktok.com/@akshayfoodblog/video/7488158076973927735\",\"caption\":\"Tuna tartare at its peak! This place has a contemporary take on Canadian fare using local and seasonal ingredients. @daysonfront #canadianfoodie #food #Foodie #foodporn #canada #canadianfood #daysonfront #localfood #Foo…\",\"thumbnail\":\"/ugc/tiktok-7488158076973927735.jpg\",\"views\":148,\"postedAt\":\"2025-04-01T01:57:49.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"norasygk\",\"akshayfoodblog\"]",
+      "ugcNote": "2 creators featured them · 2 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:57:52.178Z"
+    },
+    {
+      "id": "cmxam26n7004vcg0tdumjn877",
       "cityKey": "kingston-on",
       "nameKey": "crave coffee house and bakery",
       "name": "CRAVE Coffee House & Bakery",
@@ -25,6 +233,7 @@
       "checkedAt": "2026-12-05T16:28:51.690Z"
     },
     {
+      "id": "cmxam26ng005gcg0tg617glk7",
       "cityKey": "kingston-on",
       "nameKey": "northside",
       "name": "Northside",
@@ -47,6 +256,99 @@
       "checkedAt": "2026-12-05T16:29:07.777Z"
     },
     {
+      "id": "cmxam26ny006pcg0tqu1m8lod",
+      "cityKey": "kingston-on",
+      "nameKey": "stacked pancake house",
+      "name": "Stacked Pancake House",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "1177 Midland Avenue",
+      "lat": 44.264125,
+      "lng": -76.5748486,
+      "websiteUrl": "https://www.stackedpancakehouse.ca",
+      "igHandle": "stackedpancake",
+      "tiktokHandle": "stacked.pancake",
+      "igFollowers": 69830,
+      "source": "OSM",
+      "sourceId": "node/11062499919",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.375,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DgdzGATvVeK/\",\"caption\":\"STACKED NEW MENU ITEMSSSS 🥞🍳🥑🧇🍎 @stackedpancake #stackedbreakfast #stacked #toronto #torontofoodie #newmenu\",\"thumbnail\":\"/ugc/ig-DgdzGATvVeK.jpg\",\"postedAt\":\"2026-12-03T00:07:49.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"wtfnagz\",\"weight\":3}]",
+      "ugcCreators": "[\"wtfnagz\"]",
+      "ugcNote": "1 creator featured them",
+      "checkedAt": "2026-12-05T17:59:40.831Z"
+    },
+    {
+      "id": "cmxam26o50076cg0toollu8ou",
+      "cityKey": "kingston-on",
+      "nameKey": "the shuroop",
+      "name": "The Shuroop",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "354 King Street East",
+      "lat": 44.231172,
+      "lng": -76.4811828,
+      "websiteUrl": "https://www.theshuroop.com/",
+      "igHandle": "the_shuroop",
+      "tiktokHandle": null,
+      "igFollowers": 968,
+      "source": "OSM",
+      "sourceId": "node/11935769558",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.375,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DKVbYg0ge5o/\",\"caption\":\"Hidden gem alert! 🤤 This cozy little spot has been on my foodie bucket list for months and let me tell you, it did not disappoint, especially on a cold rainy afternoon! After a stroll through the @downtownkingston publ…\",\"thumbnail\":\"/ugc/ig-DKVbYg0ge5o.jpg\",\"postedAt\":\"2025-05-31T22:31:58.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"rosalyngambhir\",\"weight\":3}]",
+      "ugcCreators": "[\"rosalyngambhir\"]",
+      "ugcNote": "1 creator featured them · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T18:00:05.715Z"
+    },
+    {
+      "id": "cmxam26lt001kcg0ts8aljzlc",
+      "cityKey": "kingston-on",
+      "nameKey": "union italian kitchen and bar",
+      "name": "Union Italian Kitchen & Bar",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "182 Princess Street",
+      "lat": 44.2319131,
+      "lng": -76.4853741,
+      "websiteUrl": "https://unionkingston.com/",
+      "igHandle": "unionkitchencocktails",
+      "tiktokHandle": null,
+      "igFollowers": 5381,
+      "source": "OSM",
+      "sourceId": "node/630886094",
+      "ugcStatus": "CONFIRMED",
+      "ugcScore": 0.375,
+      "ugcEvidence": "[{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/Dcte49VJ5bL/\",\"caption\":\"the best spot for a casual date or girls night out !! #happyhour #queensuniversity #spritz #sangria #kingston\",\"thumbnail\":\"/ugc/ig-Dcte49VJ5bL.jpg\",\"postedAt\":\"2026-08-31T16:10:15.000Z\",\"sponsored\":false,\"kind\":\"COAUTHOR\",\"creatorHandle\":\"_hannah.madeline\",\"weight\":3}]",
+      "ugcCreators": "[\"_hannah.madeline\"]",
+      "ugcNote": "1 creator featured them · 3 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T18:00:16.660Z"
+    },
+    {
+      "id": "cmxam26nb0055cg0tzi5cegxd",
+      "cityKey": "kingston-on",
+      "nameKey": "miss bao restaurant cocktail bar",
+      "name": "Miss Bāo Restaurant + Cocktail Bar",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "286 Princess Street",
+      "lat": 44.2323877,
+      "lng": -76.4883666,
+      "websiteUrl": "https://www.missbao.ca/",
+      "igHandle": "missbaokingston",
+      "tiktokHandle": null,
+      "igFollowers": 5897,
+      "source": "OSM",
+      "sourceId": "node/8753080034",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 0.3125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"westcoastdaria\",\"url\":\"https://www.tiktok.com/@westcoastdaria/video/7495426653120630071\",\"caption\":\"🇨🇦 Kingston, ON has the most restaurants per capita, and no shortage of delicious eats. If you're ever in town, make sure to visit @missbaokingston - my favourite Asian fusion restaurant. 🛋 In addition to delicious f…\",\"thumbnail\":\"/ugc/tiktok-7495426653120630071.jpg\",\"views\":5418,\"postedAt\":\"2025-04-20T16:03:38.000Z\",\"sponsored\":false,\"weight\":1.5},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"foodwithhanshah\",\"url\":\"https://www.tiktok.com/@foodwithhanshah/video/7554229955807218951\",\"caption\":\"Honestly everything was absolutely delicious 🤤 @missbaokingston #eating #bao\",\"thumbnail\":\"/ugc/tiktok-7554229955807218951.jpg\",\"views\":799,\"postedAt\":\"2025-09-26T03:10:27.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"westcoastdaria\",\"foodwithhanshah\"]",
+      "ugcNote": "2 creators featured them · 3 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:08.158Z"
+    },
+    {
+      "id": "cmxam26o60079cg0tbfrg9k3c",
       "cityKey": "kingston-on",
       "nameKey": "sens cafe",
       "name": "Sens Cafe",
@@ -69,6 +371,53 @@
       "checkedAt": "2026-12-05T16:29:10.451Z"
     },
     {
+      "id": "cmxam26kz000ecg0taasnwffo",
+      "cityKey": "kingston-on",
+      "nameKey": "chez piggy",
+      "name": "Chez Piggy",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "68 Princess Street",
+      "lat": 44.2311007,
+      "lng": -76.4815269,
+      "websiteUrl": "https://chezpiggy.ca/",
+      "igHandle": "chezpiggy",
+      "tiktokHandle": null,
+      "igFollowers": 5598,
+      "source": "OSM",
+      "sourceId": "node/293253628",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 0.25,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"sheismmsm\",\"url\":\"https://www.tiktok.com/@sheismmsm/video/7690760142165396744\",\"caption\":\"Dinner at Chez Piggy 🍴✨ Had their steak tartare + marrow butter, confit duck leg, and chef’s cut steak! So good😋 #kingston #downtownkingston #restaurants #kingstonontario #canada\",\"thumbnail\":\"/ugc/tiktok-7690760142165396744.jpg\",\"views\":1296,\"postedAt\":\"2026-09-29T01:17:26.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"beyondthebubble0\",\"url\":\"https://www.tiktok.com/@beyondthebubble0/video/7573808816509226258\",\"caption\":\"Beyond the Bubble Adventures Episode 4: Chez Piggy Restaurant #chezpiggy #kingston #queens #restaurant #eats\",\"thumbnail\":\"/ugc/tiktok-7573808816509226258.jpg\",\"views\":1018,\"postedAt\":\"2025-11-17T21:26:33.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"sheismmsm\",\"beyondthebubble0\"]",
+      "ugcNote": "2 creators featured them · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:57:38.784Z"
+    },
+    {
+      "id": "cmxam26mo003mcg0t05qb00xq",
+      "cityKey": "kingston-on",
+      "nameKey": "dianne s fish shack and smokehouse",
+      "name": "Dianne's Fish Shack & Smokehouse",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "195 Ontario Street",
+      "lat": 44.22892,
+      "lng": -76.4807298,
+      "websiteUrl": "https://www.dianneskingston.com/",
+      "igHandle": null,
+      "tiktokHandle": "dianneskingston",
+      "igFollowers": null,
+      "source": "OSM",
+      "sourceId": "node/3238063790",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 0.25,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"househusbandad\",\"url\":\"https://www.tiktok.com/@househusbandad/video/7665540292304588052\",\"caption\":\"Had a lovely family lunch at @dianneskingston today. Tried their beef and shrimp tacos, lobster rolls, tuna ceviche, fish and chips and shrimp. Delicious meal, even better I didn't have to pay for it haha. I don't go do…\",\"thumbnail\":\"/ugc/tiktok-7665540292304588052.jpg\",\"views\":252,\"postedAt\":\"2026-07-23T02:11:32.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"gayvoyageur\",\"url\":\"https://www.tiktok.com/@gayvoyageur/video/7560011186188651797\",\"caption\":\"Le restaurant Dianne’s Fish Shack & Smokehouse à Kingston est l’endroit parfait pour savourer un délicieux fish and chips tout en profitant d’une ambiance détendue et gay friendly. 🐟✨ Avec sa touche maritime et son acc…\",\"thumbnail\":\"/ugc/tiktok-7560011186188651797.jpg\",\"views\":735,\"postedAt\":\"2025-10-11T17:04:38.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"househusbandad\",\"gayvoyageur\"]",
+      "ugcNote": "2 creators featured them · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:54.989Z"
+    },
+    {
+      "id": "cmxam26mo003ncg0t7846yz5b",
       "cityKey": "kingston-on",
       "nameKey": "kingston coffee house",
       "name": "Kingston Coffee House",
@@ -91,6 +440,191 @@
       "checkedAt": "2026-12-05T16:28:58.874Z"
     },
     {
+      "id": "cmxam26n4004mcg0thjz2akzz",
+      "cityKey": "kingston-on",
+      "nameKey": "mandarin",
+      "name": "Mandarin",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "1300 Bath Road",
+      "lat": 44.2393795,
+      "lng": -76.5465857,
+      "websiteUrl": "https://www.mandarinrestaurant.com/locations/kingston/",
+      "igHandle": "themandarinrestaurants",
+      "tiktokHandle": "themandarinrestaurants",
+      "igFollowers": 22581,
+      "source": "OSM",
+      "sourceId": "node/6047632918",
+      "ugcStatus": "LIKELY",
+      "ugcScore": 0.25,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"manuellapararas\",\"url\":\"https://www.tiktok.com/@manuellapararas/video/7686223924455148808\",\"caption\":\"Went for a 2 hour drive to Kingston Ontario to have my birthday family lunch at Mandarin. Pretty country drive and when we reached it, I didnt expect it to be in an outlet mall but at least there was plenty of parking. …\",\"thumbnail\":\"/ugc/tiktok-7686223924455148808.jpg\",\"views\":450,\"postedAt\":\"2026-09-16T19:54:41.000Z\",\"sponsored\":false,\"weight\":1},{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"kittyk38backup\",\"url\":\"https://www.tiktok.com/@kittyk38backup/video/7470651593394752774\",\"caption\":\"Had lunch with Jamie and Jayden at Mandarin and omg it was delicious!!! #fyp #foryou #restaurant #mandarin #yummy #food #family #trendingvideo #viralvideos #❤️ #greatday\",\"thumbnail\":\"/ugc/tiktok-7470651593394752774.jpg\",\"views\":1594,\"postedAt\":\"2025-02-12T21:43:45.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"manuellapararas\",\"kittyk38backup\"]",
+      "ugcNote": "2 creators featured them · 4 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:55.035Z"
+    },
+    {
+      "id": "cmxam26m20024cg0the8tm7sn",
+      "cityKey": "kingston-on",
+      "nameKey": "cambodian village",
+      "name": "Cambodian Village",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "347 King Street East",
+      "lat": 44.2309821,
+      "lng": -76.480859,
+      "websiteUrl": null,
+      "igHandle": "cambodianvillagekingston",
+      "tiktokHandle": null,
+      "igFollowers": 3752,
+      "source": "OSM",
+      "sourceId": "node/790667663",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"effortlesslyang\",\"url\":\"https://www.tiktok.com/@effortlesslyang/video/7663342316492475662\",\"caption\":\"This experience in Cambodia still has me 🤯 Went into a Cambodian village, cut a woman’s hair, paid her, and got it wefted the next day. Talk about a culture clash!!! Experiencing this full circle moment really depended…\",\"thumbnail\":\"/ugc/tiktok-7663342316492475662.jpg\",\"views\":10507,\"postedAt\":\"2026-07-17T04:02:26.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"effortlesslyang\"]",
+      "ugcNote": "No creator collaborations found · 3 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T18:01:19.906Z"
+    },
+    {
+      "id": "cmxam26ne005bcg0tx7hkkkpf",
+      "cityKey": "kingston-on",
+      "nameKey": "card s bakery",
+      "name": "Card's Bakery",
+      "category": "dessert",
+      "rawCategory": "shop=bakery",
+      "address": "115 Princess Street",
+      "lat": 44.2317583,
+      "lng": -76.482909,
+      "websiteUrl": null,
+      "igHandle": "cardsbakery",
+      "tiktokHandle": null,
+      "igFollowers": 3397,
+      "source": "OSM",
+      "sourceId": "node/9077117933",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"yeyi_salazar\",\"url\":\"https://www.tiktok.com/@yeyi_salazar/video/7708414480652274952\",\"caption\":\"Calling all sweet tooths! 🍪🤤 I think we just found a baked goods paradise in downtown Kingston! From delicious treats to freshly baked goodies, **Card's Bakery & Goods** is the kind of place where you'll want to try a…\",\"thumbnail\":\"/ugc/tiktok-7708414480652274952.jpg\",\"views\":408,\"postedAt\":\"2026-11-15T15:05:16.000Z\",\"sponsored\":false,\"weight\":1},{\"platform\":\"INSTAGRAM\",\"url\":\"https://www.instagram.com/p/DfMygS0PaQS/\",\"caption\":\"We’re not saying it’s too early for Christmas… but @cardsbakery is definitely not waiting!🎄 Did you know Card’s Bakery has been part of Kingston’s story for generations? What started as a roadside bakery in the late 19…\",\"thumbnail\":\"/ugc/ig-DfMygS0PaQS.jpg\",\"postedAt\":\"2026-11-01T13:00:08.000Z\",\"sponsored\":false,\"kind\":\"BUSINESS_TAG\",\"creatorHandle\":\"rosalyngambhir\",\"weight\":0.5}]",
+      "ugcCreators": "[\"yeyi_salazar\",\"rosalyngambhir\"]",
+      "ugcNote": "No creator collaborations found · 7 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:57:20.068Z"
+    },
+    {
+      "id": "cmxamkfnc000ocgmiml8kid6d",
+      "cityKey": "kingston-on",
+      "nameKey": "coffee way donuts",
+      "name": "Coffee Way Donuts",
+      "category": "dessert",
+      "rawCategory": "amenity=fast_food",
+      "address": null,
+      "lat": 44.2422702,
+      "lng": -76.4953591,
+      "websiteUrl": null,
+      "igHandle": "coffeewaydonuts",
+      "tiktokHandle": null,
+      "igFollowers": 585,
+      "source": "OSM",
+      "sourceId": "node/476295186",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"thekingatqueens\",\"url\":\"https://www.tiktok.com/@thekingatqueens/video/7558898294672444680\",\"caption\":\"Food Review No.1: Coffee Way Donuts 😋 #kingston #donuts #food #review #coffee\",\"thumbnail\":\"/ugc/tiktok-7558898294672444680.jpg\",\"views\":9421,\"postedAt\":\"2025-10-08T17:05:59.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"thekingatqueens\"]",
+      "ugcNote": "No creator collaborations found",
+      "checkedAt": "2026-12-05T17:57:23.024Z"
+    },
+    {
+      "id": "cmxamkfpb005bcgmi8mozw3v4",
+      "cityKey": "kingston-on",
+      "nameKey": "fryway",
+      "name": "FryWay",
+      "category": "food",
+      "rawCategory": "amenity=fast_food",
+      "address": "21 Stuart Street",
+      "lat": 44.2247778,
+      "lng": -76.4922871,
+      "websiteUrl": "https://www.fryway.ca/",
+      "igHandle": "fryway33",
+      "tiktokHandle": null,
+      "igFollowers": 1016,
+      "source": "OSM",
+      "sourceId": "way/1168833291",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"meghanburry\",\"url\":\"https://www.tiktok.com/@meghanburry/video/7692253301705821458\",\"caption\":\"run don’t walk to try the Thanksgiving dinner specials @FryWay in Kingston! this poutine might actually be the best I’ve ever had… 👀 #kingstonontario #ygk #fryway #poutine #thanksgivingdinner\",\"thumbnail\":\"/ugc/tiktok-7692253301705821458.jpg\",\"views\":15891,\"postedAt\":\"2026-10-03T01:51:37.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"meghanburry\"]",
+      "ugcNote": "No creator collaborations found · 3 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:15.952Z"
+    },
+    {
+      "id": "cmxam26ku0008cg0ta46el6m7",
+      "cityKey": "kingston-on",
+      "nameKey": "iguana",
+      "name": "Iguana",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "515 Days Road",
+      "lat": 44.2367964,
+      "lng": -76.5716436,
+      "websiteUrl": "https://www.iguanakingston.com",
+      "igHandle": "iguana_foundation",
+      "tiktokHandle": null,
+      "igFollowers": 9157,
+      "source": "OSM",
+      "sourceId": "node/276037363",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"mads.wigg\",\"url\":\"https://www.tiktok.com/@mads.wigg/video/7494320140343840022\",\"caption\":\"come and try the new @lasiguanaskingston bottomless tapas menu #newmenu #lasiguanas #bottomlesstapas #bottomlessdrinks #food #teamwork #fyp #tiktok #foryoupage #viralvideos #duet #trending #followme #repost #levelup #fe…\",\"thumbnail\":\"/ugc/tiktok-7494320140343840022.jpg\",\"views\":4353,\"postedAt\":\"2025-04-17T16:29:45.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"mads.wigg\"]",
+      "ugcNote": "No creator collaborations found · 16 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:37.957Z"
+    },
+    {
+      "id": "cmxamkfox004bcgmikx6rct72",
+      "cityKey": "kingston-on",
+      "nameKey": "meltwich food",
+      "name": "Meltwich Food",
+      "category": "food",
+      "rawCategory": "amenity=fast_food",
+      "address": "495 Princess Street",
+      "lat": 44.2346671,
+      "lng": -76.4956295,
+      "websiteUrl": "https://meltwich.com/",
+      "igHandle": null,
+      "tiktokHandle": "meltwich",
+      "igFollowers": null,
+      "source": "OSM",
+      "sourceId": "node/11398828371",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"moosom.a\",\"url\":\"https://www.tiktok.com/@moosom.a/video/7505032031504534806\",\"caption\":\"Live, laugh, love @meltwich 💙 cheers to the owners/the lady working there: thank you for being my kingston’s sanctuary lolll #kingstonontario #kingstoneats #queensuniversity #gaels #meltwich #meltwichfoodco #kingstonre…\",\"thumbnail\":\"/ugc/tiktok-7505032031504534806.jpg\",\"views\":9833,\"postedAt\":\"2025-05-16T13:17:23.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"moosom.a\"]",
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:55.469Z"
+    },
+    {
+      "id": "cmxam26oi0083cg0t8jp8wk77",
+      "cityKey": "kingston-on",
+      "nameKey": "sakura",
+      "name": "Sakura",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "1350 Bath Road",
+      "lat": 44.238163,
+      "lng": -76.5480235,
+      "websiteUrl": "http://www.sakurakingston.com/",
+      "igHandle": "sakura_kingston",
+      "tiktokHandle": null,
+      "igFollowers": 127,
+      "source": "OSM",
+      "sourceId": "way/30011223",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.1875,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"alicia_garbutt\",\"url\":\"https://www.tiktok.com/@alicia_garbutt/video/7710693601767918854\",\"caption\":\"AYCE SUSHI!!🍣🍱🍤🥟 #sushi #allyoucaneat #sakura #kingston #fyp\",\"thumbnail\":\"/ugc/tiktok-7710693601767918854.jpg\",\"views\":6513,\"postedAt\":\"2026-11-21T18:30:00.000Z\",\"sponsored\":false,\"weight\":1.5}]",
+      "ugcCreators": "[\"alicia_garbutt\"]",
+      "ugcNote": "No creator collaborations found · 2 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:28.939Z"
+    },
+    {
+      "id": "cmxam26nq0064cg0th0pncbiq",
       "cityKey": "kingston-on",
       "nameKey": "the tea room",
       "name": "The Tea Room",
@@ -113,6 +647,7 @@
       "checkedAt": "2026-12-05T16:29:24.921Z"
     },
     {
+      "id": "cmxam26mj003acg0t8nrz44si",
       "cityKey": "kingston-on",
       "nameKey": "amadeus cafe",
       "name": "Amadeus Cafe",
@@ -135,6 +670,122 @@
       "checkedAt": "2026-12-05T16:29:32.516Z"
     },
     {
+      "id": "cmxam26ls001jcg0t9ekag1bn",
+      "cityKey": "kingston-on",
+      "nameKey": "cafe church",
+      "name": "Café Church",
+      "category": "cafe",
+      "rawCategory": "amenity=cafe",
+      "address": null,
+      "lat": 44.2313142,
+      "lng": -76.4791449,
+      "websiteUrl": null,
+      "igHandle": null,
+      "tiktokHandle": null,
+      "igFollowers": null,
+      "source": "OSM",
+      "sourceId": "node/603342804",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"jio_san\",\"url\":\"https://www.tiktok.com/@jio_san/video/7565661330271767838\",\"caption\":\"Cafe church #praisethelord #Jesussaves\",\"thumbnail\":\"/ugc/tiktok-7565661330271767838.jpg\",\"views\":192,\"postedAt\":\"2025-10-26T22:30:12.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"jio_san\"]",
+      "ugcNote": "No creator collaborations found · No Instagram account found · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:56:38.953Z"
+    },
+    {
+      "id": "cmxam26lw001rcg0ty8ta2lkq",
+      "cityKey": "kingston-on",
+      "nameKey": "casa domenico",
+      "name": "Casa Domenico",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "35 Brock Street",
+      "lat": 44.2304792,
+      "lng": -76.4807445,
+      "websiteUrl": "http://www.casadomenico.com/",
+      "igHandle": "casadomenico",
+      "tiktokHandle": null,
+      "igFollowers": 2881,
+      "source": "OSM",
+      "sourceId": "node/642325570",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"meghanburry\",\"url\":\"https://www.tiktok.com/@meghanburry/video/7665463115873520914\",\"caption\":\"dinner at Casa Domenico in Kingston, Ontario (last month for my husband’s birthday!) 🥳 #kingstonontario #kingston\",\"thumbnail\":\"/ugc/tiktok-7665463115873520914.jpg\",\"views\":1186,\"postedAt\":\"2026-07-22T21:12:00.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"meghanburry\"]",
+      "ugcNote": "No creator collaborations found",
+      "checkedAt": "2026-12-05T17:57:33.740Z"
+    },
+    {
+      "id": "cmxam26nz006rcg0tq8nu4myp",
+      "cityKey": "kingston-on",
+      "nameKey": "cha cha tea",
+      "name": "Cha Cha Tea",
+      "category": "cafe",
+      "rawCategory": "shop=tea",
+      "address": null,
+      "lat": 44.2365869,
+      "lng": -76.5702537,
+      "websiteUrl": null,
+      "igHandle": "kaoru_at_chachatea",
+      "tiktokHandle": null,
+      "igFollowers": 1019,
+      "source": "OSM",
+      "sourceId": "node/11367697254",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"lanihaque\",\"url\":\"https://www.tiktok.com/@lanihaque/video/7608621217855180052\",\"caption\":\"This post is a little late but very special. I visited Cha Cha Tea during Covid times when we couldn't go inside some businesses including Cha Cha. I still stood outside the entrance talking with the owner while selecti…\",\"thumbnail\":\"/ugc/tiktok-7608621217855180052.jpg\",\"views\":193,\"postedAt\":\"2026-02-19T16:56:28.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"lanihaque\"]",
+      "ugcNote": "No creator collaborations found · 6 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:56:40.208Z"
+    },
+    {
+      "id": "cmxam26og007ycg0tev61urim",
+      "cityKey": "kingston-on",
+      "nameKey": "nora s coffee",
+      "name": "Nora's Coffee",
+      "category": "cafe",
+      "rawCategory": "amenity=cafe",
+      "address": null,
+      "lat": 44.2369704,
+      "lng": -76.579024,
+      "websiteUrl": null,
+      "igHandle": "norasygk",
+      "tiktokHandle": null,
+      "igFollowers": 4801,
+      "source": "OSM",
+      "sourceId": "node/13685399500",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"nikkinoori\",\"url\":\"https://www.tiktok.com/@nikkinoori/video/7608121144427793695\",\"caption\":\"Preparing my little city away from the city…A #coffeeshop was definitely a necessary buy! #bricktok #blocktok #brikkiNikki ☕️🍃Nora’s Coffee Shop\",\"thumbnail\":\"/ugc/tiktok-7608121144427793695.jpg\",\"views\":176,\"postedAt\":\"2026-02-18T08:37:25.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"nikkinoori\"]",
+      "ugcNote": "No creator collaborations found",
+      "checkedAt": "2026-12-05T17:56:51.819Z"
+    },
+    {
+      "id": "cmxam26kx000bcg0tdmiaqbvu",
+      "cityKey": "kingston-on",
+      "nameKey": "olivea",
+      "name": "Olivea",
+      "category": "food",
+      "rawCategory": "amenity=restaurant",
+      "address": "39 Brock Street",
+      "lat": 44.2305137,
+      "lng": -76.480967,
+      "websiteUrl": "https://www.olivea.ca/",
+      "igHandle": "olivearestaurant",
+      "tiktokHandle": null,
+      "igFollowers": 4051,
+      "source": "OSM",
+      "sourceId": "node/293238184",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"vivalavibecanada\",\"url\":\"https://www.tiktok.com/@vivalavibecanada/video/7711771137549651220\",\"caption\":\"Delicious food definitely makes me happy 😊 #oliveakingston #ottawafoodies #kingstonontario #kingstonrestaurant #kingstonontario🇨🇦\",\"thumbnail\":\"/ugc/tiktok-7711771137549651220.jpg\",\"views\":171,\"postedAt\":\"2026-11-24T16:10:42.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"vivalavibecanada\"]",
+      "ugcNote": "No creator collaborations found · 4 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:28.247Z"
+    },
+    {
+      "id": "cmxam26ll0015cg0t6rvkmtby",
       "cityKey": "kingston-on",
       "nameKey": "pan chancho bakery",
       "name": "Pan Chancho Bakery",
@@ -157,6 +808,7 @@
       "checkedAt": "2026-12-05T16:34:23.362Z"
     },
     {
+      "id": "cmxam26oh007zcg0txxrvog9n",
       "cityKey": "kingston-on",
       "nameKey": "the elm cafe",
       "name": "The Elm Cafe",
@@ -179,28 +831,30 @@
       "checkedAt": "2026-12-05T16:29:24.301Z"
     },
     {
+      "id": "cmxamkfn10003cgmixt4czkys",
       "cityKey": "kingston-on",
-      "nameKey": "ali baba kebab",
-      "name": "Ali Baba Kebab",
-      "category": "food",
+      "nameKey": "white mountain ice cream",
+      "name": "White Mountain Ice Cream",
+      "category": "dessert",
       "rawCategory": "amenity=fast_food",
-      "address": null,
-      "lat": 44.2359415,
-      "lng": -76.4987548,
+      "address": "176 Ontario Street",
+      "lat": 44.22857,
+      "lng": -76.4814741,
       "websiteUrl": null,
-      "igHandle": null,
+      "igHandle": "whitemountainkingston",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 1763,
       "source": "OSM",
-      "sourceId": "node/476289044",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "sourceId": "node/175924707",
+      "ugcStatus": "NONE_FOUND",
+      "ugcScore": 0.125,
+      "ugcEvidence": "[{\"kind\":\"TIKTOK_MENTION\",\"platform\":\"TIKTOK\",\"creatorHandle\":\"moosom.a\",\"url\":\"https://www.tiktok.com/@moosom.a/video/7542924704013765910\",\"caption\":\"My K town non-negotiable & who doesn’t love support local family business💗🍨 @White Mountain Ice Cream #kingstonontario #kingstoneats #queensuniversity #queensu #kingstonfood\",\"thumbnail\":\"/ugc/tiktok-7542924704013765910.jpg\",\"views\":1973,\"postedAt\":\"2025-08-26T16:00:19.000Z\",\"sponsored\":false,\"weight\":1}]",
+      "ugcCreators": "[\"moosom.a\"]",
+      "ugcNote": "No creator collaborations found · 4 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:57:51.895Z"
     },
     {
+      "id": "cmxam26lh000zcg0t6pb4s3n8",
       "cityKey": "kingston-on",
       "nameKey": "aquaterra restobistro",
       "name": "Aquaterra Restobistro",
@@ -215,36 +869,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/465120439",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:00:22.220Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "atomica",
-      "name": "Atomica",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "Brock Street",
-      "lat": 44.2306933,
-      "lng": -76.4821424,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/293253935",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26of007vcg0tsccwxaoc",
       "cityKey": "kingston-on",
       "nameKey": "awesome cool treats",
       "name": "Awesome Cool Treats",
@@ -259,14 +892,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/13422068561",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:57:13.366Z"
     },
     {
+      "id": "cmxamkfoj003dcgmizklxxl17",
       "cityKey": "kingston-on",
       "nameKey": "bbq babes",
       "name": "BBQ BABES",
@@ -276,41 +910,20 @@
       "lat": 44.262906,
       "lng": -76.5001235,
       "websiteUrl": null,
-      "igHandle": null,
+      "igHandle": "bbqbabesont",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 1076,
       "source": "OSM",
       "sourceId": "node/8637536170",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found",
+      "checkedAt": "2026-12-05T18:00:37.731Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "bella bistro",
-      "name": "Bella Bistro",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": null,
-      "lat": 44.2412227,
-      "lng": -76.6097929,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/7343566415",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxamkfoy004dcgmi8qa7i722",
       "cityKey": "kingston-on",
       "nameKey": "big bites",
       "name": "Big Bites",
@@ -320,19 +933,20 @@
       "lat": 44.2569221,
       "lng": -76.4835977,
       "websiteUrl": null,
-      "igHandle": null,
+      "igHandle": "bigbitesbathroadkingston",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 24,
       "source": "OSM",
       "sourceId": "node/11457482850",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · 3 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T18:00:54.754Z"
     },
     {
+      "id": "cmxamkfpb005acgmiqrdv4lah",
       "cityKey": "kingston-on",
       "nameKey": "big bob s classic pizza and pasta",
       "name": "Big Bob's Classic Pizza and Pasta",
@@ -347,14 +961,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "way/1030246374",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:00:47.236Z"
     },
     {
+      "id": "cmxam26n6004rcg0tdbk6ulvg",
       "cityKey": "kingston-on",
       "nameKey": "bistro stefan",
       "name": "Bistro Stefan",
@@ -369,14 +984,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/6175337819",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:00:54.584Z"
     },
     {
+      "id": "cmxam26lv001ocg0tqtlem9ow",
       "cityKey": "kingston-on",
       "nameKey": "blu martini",
       "name": "Blu Martini",
@@ -391,14 +1007,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/642325565",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found · 2 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T18:01:02.253Z"
     },
     {
+      "id": "cmxam26lk0014cg0tkgn0umqy",
       "cityKey": "kingston-on",
       "nameKey": "brandee s restaurant and lounge",
       "name": "Brandee's Restaurant & Lounge",
@@ -413,36 +1030,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/481023057",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:01:00.376Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "bread and butter",
-      "name": "Bread & Butter",
-      "category": "dessert",
-      "rawCategory": "shop=bakery",
-      "address": "1530 Bath Road",
-      "lat": 44.2372092,
-      "lng": -76.5591771,
-      "websiteUrl": "https://breadandbutter.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/852010429",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26md002vcg0tllrsg853",
       "cityKey": "kingston-on",
       "nameKey": "bubba s pizzeria",
       "name": "Bubba's Pizzeria",
@@ -457,14 +1053,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/790667662",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T18:01:08.979Z"
     },
     {
+      "id": "cmxam26lp001ccg0tnl99qvj6",
       "cityKey": "kingston-on",
       "nameKey": "cafe le matin",
       "name": "Cafe le Matin",
@@ -479,80 +1076,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/603337398",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:56:27.868Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "cafe church",
-      "name": "Café Church",
-      "category": "cafe",
-      "rawCategory": "amenity=cafe",
-      "address": null,
-      "lat": 44.2313142,
-      "lng": -76.4791449,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/603342804",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
-      "cityKey": "kingston-on",
-      "nameKey": "cambodian village",
-      "name": "Cambodian Village",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "347 King Street East",
-      "lat": 44.2309821,
-      "lng": -76.480859,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/790667663",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
-      "cityKey": "kingston-on",
-      "nameKey": "card s bakery",
-      "name": "Card's Bakery",
-      "category": "dessert",
-      "rawCategory": "shop=bakery",
-      "address": "115 Princess Street",
-      "lat": 44.2317583,
-      "lng": -76.482909,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/9077117933",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26nu006gcg0tm3o9vw3d",
       "cityKey": "kingston-on",
       "nameKey": "carmelinda s family restaurant",
       "name": "Carmelinda’s Family Restaurant",
@@ -567,58 +1099,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/9871151681",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:01:07.720Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "casa domenico",
-      "name": "Casa Domenico",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "35 Brock Street",
-      "lat": 44.2304792,
-      "lng": -76.4807445,
-      "websiteUrl": "http://www.casadomenico.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/642325570",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
-      "cityKey": "kingston-on",
-      "nameKey": "cha cha tea",
-      "name": "Cha Cha Tea",
-      "category": "cafe",
-      "rawCategory": "shop=tea",
-      "address": null,
-      "lat": 44.2365869,
-      "lng": -76.5702537,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/11367697254",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxamkfp2004ncgmict004lwq",
       "cityKey": "kingston-on",
       "nameKey": "chez brucie",
       "name": "Chez Brucie",
@@ -633,36 +1122,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/13007127150",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:01:13.804Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "chez piggy",
-      "name": "Chez Piggy",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "68 Princess Street",
-      "lat": 44.2311007,
-      "lng": -76.4815269,
-      "websiteUrl": "https://chezpiggy.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/293253628",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26l0000fcg0t3suj9dsp",
       "cityKey": "kingston-on",
       "nameKey": "chien noir",
       "name": "Chien Noir",
@@ -677,14 +1145,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/293253932",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:01:14.166Z"
     },
     {
+      "id": "cmxam26mw0045cg0tregxjrtt",
       "cityKey": "kingston-on",
       "nameKey": "chungchun cafe and beer",
       "name": "Chungchun Cafe & Beer",
@@ -699,14 +1168,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/3669613081",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:01:18.671Z"
     },
     {
+      "id": "cmxamkfp3004pcgmiqv4xo0y4",
       "cityKey": "kingston-on",
       "nameKey": "clove and spice",
       "name": "Clove & Spice",
@@ -729,6 +1199,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26ls001icg0tghiagyci",
       "cityKey": "kingston-on",
       "nameKey": "coffee and company",
       "name": "Coffee & Company",
@@ -743,36 +1214,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/603340129",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:56:37.683Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "coffee way donuts",
-      "name": "Coffee Way Donuts",
-      "category": "dessert",
-      "rawCategory": "amenity=fast_food",
-      "address": null,
-      "lat": 44.2422702,
-      "lng": -76.4953591,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/476295186",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26nq0066cg0tgn792ks0",
       "cityKey": "kingston-on",
       "nameKey": "common ground coffeehouse",
       "name": "Common Ground Coffeehouse",
@@ -795,6 +1245,7 @@
       "checkedAt": "2026-12-05T16:28:42.926Z"
     },
     {
+      "id": "cmxam26mt003xcg0th4zihfge",
       "cityKey": "kingston-on",
       "nameKey": "copper penny",
       "name": "Copper Penny",
@@ -817,28 +1268,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "crepe and cup",
-      "name": "Crepe & Cup",
-      "category": "cafe",
-      "rawCategory": "amenity=cafe",
-      "address": null,
-      "lat": 44.2295525,
-      "lng": -76.4927812,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/447590156",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26lu001mcg0t1j80koma",
       "cityKey": "kingston-on",
       "nameKey": "curry original",
       "name": "Curry Original",
@@ -861,6 +1291,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n8004wcg0tyh3faigy",
       "cityKey": "kingston-on",
       "nameKey": "danibie sushi",
       "name": "Danibie Sushi",
@@ -883,28 +1314,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "dianne s fish shack and smokehouse",
-      "name": "Dianne's Fish Shack & Smokehouse",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "195 Ontario Street",
-      "lat": 44.22892,
-      "lng": -76.4807298,
-      "websiteUrl": "https://www.dianneskingston.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/3238063790",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26mx0047cg0t1rjkwwfl",
       "cityKey": "kingston-on",
       "nameKey": "dim sum kingston",
       "name": "Dim Sum Kingston",
@@ -919,14 +1329,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/3675199921",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:58.417Z"
     },
     {
+      "id": "cmxamkfo6002ncgmizh75knym",
       "cityKey": "kingston-on",
       "nameKey": "dingaling s chicken wings",
       "name": "DingALing's Chicken Wings",
@@ -949,6 +1360,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m9002ncg0tcgcj5g1j",
       "cityKey": "kingston-on",
       "nameKey": "division fish and chips",
       "name": "Division Fish & Chips",
@@ -971,6 +1383,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n90051cg0tmw37gx5x",
       "cityKey": "kingston-on",
       "nameKey": "dough box",
       "name": "Dough Box",
@@ -993,6 +1406,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26lz001ycg0twfg6rntl",
       "cityKey": "kingston-on",
       "nameKey": "east side village restaurant",
       "name": "East Side Village Restaurant",
@@ -1007,14 +1421,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/679274144",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:57.050Z"
     },
     {
+      "id": "cmxam26nr0068cg0t9tfatnqt",
       "cityKey": "kingston-on",
       "nameKey": "eat up canada",
       "name": "Eat Up Canada",
@@ -1037,6 +1452,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26ni005ncg0t46bmmr8z",
       "cityKey": "kingston-on",
       "nameKey": "eggstatic",
       "name": "Eggstatic",
@@ -1059,6 +1475,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfnd000scgmijkiiffrh",
       "cityKey": "kingston-on",
       "nameKey": "eunice sushi",
       "name": "Eunice Sushi",
@@ -1081,6 +1498,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mp003pcg0tzahtia20",
       "cityKey": "kingston-on",
       "nameKey": "flavours of india",
       "name": "Flavours of India",
@@ -1103,6 +1521,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfoi0039cgmiq77nkqxr",
       "cityKey": "kingston-on",
       "nameKey": "flip it",
       "name": "Flip It!",
@@ -1117,14 +1536,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/7386290464",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found · 7 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:05.920Z"
     },
     {
+      "id": "cmxam26mh0035cg0tj3qbvwh7",
       "cityKey": "kingston-on",
       "nameKey": "frankie pestos",
       "name": "Frankie Pestos",
@@ -1139,36 +1559,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/2705020626",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:01.805Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "fryway",
-      "name": "FryWay",
-      "category": "food",
-      "rawCategory": "amenity=fast_food",
-      "address": "21 Stuart Street",
-      "lat": 44.2247778,
-      "lng": -76.4922871,
-      "websiteUrl": "https://www.fryway.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "way/1168833291",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26ms003vcg0t54d855m2",
       "cityKey": "kingston-on",
       "nameKey": "goitalian",
       "name": "GOItalian",
@@ -1191,6 +1590,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26my004acg0tdl3y7vyp",
       "cityKey": "kingston-on",
       "nameKey": "gaby s breakfast and lunch",
       "name": "Gaby's Breakfast & Lunch",
@@ -1213,6 +1613,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mw0044cg0tnthj0mfe",
       "cityKey": "kingston-on",
       "nameKey": "gang nam style",
       "name": "Gang Nam Style",
@@ -1235,6 +1636,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfp2004ocgmi6f2f4vg7",
       "cityKey": "kingston-on",
       "nameKey": "ghost taco",
       "name": "Ghost Taco",
@@ -1257,6 +1659,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26o1006wcg0t6m7oomki",
       "cityKey": "kingston-on",
       "nameKey": "gina s grill and takeout",
       "name": "Gina's Grill & Takeout",
@@ -1279,6 +1682,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n5004qcg0tj61yspvp",
       "cityKey": "kingston-on",
       "nameKey": "gladstone s bar and grill",
       "name": "Gladstone's Bar & Grill",
@@ -1293,14 +1697,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/6160676585",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:09.390Z"
     },
     {
+      "id": "cmxam26o50077cg0tu6mo2isq",
       "cityKey": "kingston-on",
       "nameKey": "golden viet thai restaurant",
       "name": "Golden Viet Thai Restaurant",
@@ -1315,14 +1720,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/11939446178",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:17.433Z"
     },
     {
+      "id": "cmxam26ny006ocg0tcberqft8",
       "cityKey": "kingston-on",
       "nameKey": "goodes cafe",
       "name": "Goodes Cafe",
@@ -1345,28 +1751,7 @@
       "checkedAt": "2026-12-05T16:28:47.557Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "great chow",
-      "name": "Great Chow",
-      "category": "food",
-      "rawCategory": "amenity=fast_food",
-      "address": null,
-      "lat": 44.2390326,
-      "lng": -76.506108,
-      "websiteUrl": "http://www.greatchow.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/279228697",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26lg000xcg0t7jhh8lbh",
       "cityKey": "kingston-on",
       "nameKey": "grecos",
       "name": "Grecos",
@@ -1389,6 +1774,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mt003wcg0twwx9oxhm",
       "cityKey": "kingston-on",
       "nameKey": "greek town grill and takeout",
       "name": "Greek Town Grill and Takeout",
@@ -1411,6 +1797,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m5002ccg0tqlfzg15u",
       "cityKey": "kingston-on",
       "nameKey": "hakka himalaya",
       "name": "Hakka Himalaya",
@@ -1433,28 +1820,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "harper s burger bar",
-      "name": "Harper's Burger Bar",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "93 Princess Street",
-      "lat": 44.2316523,
-      "lng": -76.4821737,
-      "websiteUrl": "https://harpersburgerbar.com",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/603338600",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxamkfop003qcgmi4ff1x8eu",
       "cityKey": "kingston-on",
       "nameKey": "heal",
       "name": "Heal",
@@ -1477,6 +1843,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfou0044cgmik2avy7bm",
       "cityKey": "kingston-on",
       "nameKey": "house of donair",
       "name": "House of Donair",
@@ -1499,28 +1866,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "iguana",
-      "name": "Iguana",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "515 Days Road",
-      "lat": 44.2367964,
-      "lng": -76.5716436,
-      "websiteUrl": "https://www.iguanakingston.com",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/276037363",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26mp003ocg0tjjltw9u8",
       "cityKey": "kingston-on",
       "nameKey": "it s all about the dough cookie s",
       "name": "It’s All About The Dough Cookie’s",
@@ -1535,14 +1881,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/3238161387",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:18.716Z"
     },
     {
+      "id": "cmxam26mx0048cg0t5pyizhu3",
       "cityKey": "kingston-on",
       "nameKey": "izumo japanese restaurant",
       "name": "Izumo Japanese Restaurant",
@@ -1557,14 +1904,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/3675199922",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:25.375Z"
     },
     {
+      "id": "cmxamkfp6004xcgmi9kpcf5ym",
       "cityKey": "kingston-on",
       "nameKey": "jade garden restaurant",
       "name": "Jade Garden Restaurant",
@@ -1587,6 +1935,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mn003kcg0tuu6m9vyu",
       "cityKey": "kingston-on",
       "nameKey": "jiffy grill",
       "name": "Jiffy Grill",
@@ -1609,6 +1958,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26li0011cg0t665c17w7",
       "cityKey": "kingston-on",
       "nameKey": "jina sushi",
       "name": "Jina Sushi",
@@ -1623,14 +1973,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/466877737",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:58:30.933Z"
     },
     {
+      "id": "cmxam26nw006lcg0tadtm8rom",
       "cityKey": "kingston-on",
       "nameKey": "k house",
       "name": "K-House",
@@ -1653,6 +2004,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfol003icgmitxl5hr20",
       "cityKey": "kingston-on",
       "nameKey": "k pop subsushi",
       "name": "K-Pop SubSushi",
@@ -1662,19 +2014,20 @@
       "lat": 44.2345614,
       "lng": -76.4954118,
       "websiteUrl": "https://www.facebook.com/kpopsubsushi/",
-      "igHandle": null,
+      "igHandle": "kpopsubsushi",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 207,
       "source": "OSM",
       "sourceId": "node/9141495817",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · 2 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:41.065Z"
     },
     {
+      "id": "cmxam26oc007ocg0thni7khf0",
       "cityKey": "kingston-on",
       "nameKey": "khao",
       "name": "KHAO",
@@ -1697,6 +2050,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26na0052cg0t8texelmq",
       "cityKey": "kingston-on",
       "nameKey": "ksc shawarma curries",
       "name": "KSC Shawarma Curries",
@@ -1719,6 +2073,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfos003zcgmin4r27ox6",
       "cityKey": "kingston-on",
       "nameKey": "kai s delight",
       "name": "Kai’s Delight",
@@ -1741,6 +2096,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26og007xcg0teop0h8vs",
       "cityKey": "kingston-on",
       "nameKey": "kami sushi",
       "name": "Kami Sushi",
@@ -1763,6 +2119,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfp5004wcgmi6nu7frh5",
       "cityKey": "kingston-on",
       "nameKey": "kebab 44",
       "name": "Kebab 44",
@@ -1785,6 +2142,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mu0040cg0t4nbf4nuk",
       "cityKey": "kingston-on",
       "nameKey": "kenko sushi",
       "name": "Kenko Sushi",
@@ -1807,6 +2165,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26o7007ccg0tckou2ixn",
       "cityKey": "kingston-on",
       "nameKey": "kino s sushi and asian cuisines",
       "name": "Kino’s Sushi and Asian Cuisines",
@@ -1816,19 +2175,20 @@
       "lat": 44.2381528,
       "lng": -76.573435,
       "websiteUrl": "https://kinossushi.ca/",
-      "igHandle": null,
+      "igHandle": "kinoskingston",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 1201,
       "source": "OSM",
       "sourceId": "node/11951839924",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found",
+      "checkedAt": "2026-12-05T17:58:38.765Z"
     },
     {
+      "id": "cmxam26lu001ncg0t04wfcujy",
       "cityKey": "kingston-on",
       "nameKey": "lasalle",
       "name": "LaSalle",
@@ -1851,6 +2211,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26ml003ecg0tt2splci9",
       "cityKey": "kingston-on",
       "nameKey": "lay low",
       "name": "Lay Low",
@@ -1873,6 +2234,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfo6002ocgmibp5slzpc",
       "cityKey": "kingston-on",
       "nameKey": "limestone kabob house",
       "name": "Limestone Kabob House",
@@ -1895,6 +2257,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26km0003cg0t7dzwiuop",
       "cityKey": "kingston-on",
       "nameKey": "lone star grill",
       "name": "Lone Star Grill",
@@ -1917,6 +2280,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nd0059cg0tyx7okjhl",
       "cityKey": "kingston-on",
       "nameKey": "m and j cakes and cookies",
       "name": "M&J Cakes & Cookies",
@@ -1931,14 +2295,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/9071187577",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:23.546Z"
     },
     {
+      "id": "cmxam26n5004ocg0td4se6ih9",
       "cityKey": "kingston-on",
       "nameKey": "maki sushi and noodle",
       "name": "Maki sushi and noodle",
@@ -1961,28 +2326,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "mandarin",
-      "name": "Mandarin",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "1300 Bath Road",
-      "lat": 44.2393795,
-      "lng": -76.5465857,
-      "websiteUrl": "https://www.mandarinrestaurant.com/locations/kingston/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/6047632918",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26lm0018cg0tsuaon3ck",
       "cityKey": "kingston-on",
       "nameKey": "mango thai and pan asian cuisine",
       "name": "Mango Thai & Pan-Asian Cuisine",
@@ -2005,6 +2349,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfp90055cgmipdcu4rdg",
       "cityKey": "kingston-on",
       "nameKey": "manoosheh",
       "name": "Manoosheh",
@@ -2027,6 +2372,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nm005vcg0t8g1u7j7r",
       "cityKey": "kingston-on",
       "nameKey": "master lanzhou noodle",
       "name": "Master Lanzhou Noodle",
@@ -2049,6 +2395,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26md002wcg0tft78auav",
       "cityKey": "kingston-on",
       "nameKey": "mekong vietnamese restaurant",
       "name": "Mekong Vietnamese Restaurant",
@@ -2071,6 +2418,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nm005ucg0t6s3b6iac",
       "cityKey": "kingston-on",
       "nameKey": "melt and grill",
       "name": "Melt & Grill",
@@ -2093,28 +2441,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "meltwich food",
-      "name": "Meltwich Food",
-      "category": "food",
-      "rawCategory": "amenity=fast_food",
-      "address": "495 Princess Street",
-      "lat": 44.2346671,
-      "lng": -76.4956295,
-      "websiteUrl": "https://meltwich.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/11398828371",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26o6007acg0t7fr67yxk",
       "cityKey": "kingston-on",
       "nameKey": "mermaid avenue sandwich factory",
       "name": "Mermaid Avenue Sandwich Factory",
@@ -2124,19 +2451,20 @@
       "lat": 44.2329553,
       "lng": -76.4821794,
       "websiteUrl": "https://www.mermaidsandwichfactory.com/",
-      "igHandle": null,
+      "igHandle": "mermaidavenuesandwiches",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 2861,
       "source": "OSM",
       "sourceId": "node/11951810491",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · 11 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:58:53.422Z"
     },
     {
+      "id": "cmxamkfnw001xcgmim0ssefjx",
       "cityKey": "kingston-on",
       "nameKey": "mino s village takeout",
       "name": "Mino's Village Takeout",
@@ -2159,6 +2487,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n0004fcg0txxi1su03",
       "cityKey": "kingston-on",
       "nameKey": "minos",
       "name": "Minos",
@@ -2181,6 +2510,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26o7007bcg0tgbxtkujv",
       "cityKey": "kingston-on",
       "nameKey": "minos take out",
       "name": "Minos Take Out",
@@ -2195,36 +2525,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/11951810492",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:59:05.056Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "miss bao restaurant cocktail bar",
-      "name": "Miss Bāo Restaurant + Cocktail Bar",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "286 Princess Street",
-      "lat": 44.2323877,
-      "lng": -76.4883666,
-      "websiteUrl": "https://www.missbao.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/8753080034",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26l8000ocg0t5oztsl5j",
       "cityKey": "kingston-on",
       "nameKey": "morrison s restaurant",
       "name": "Morrison's Restaurant",
@@ -2247,6 +2556,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n4004ncg0tjznq9hk1",
       "cityKey": "kingston-on",
       "nameKey": "musiikki",
       "name": "Musiikki",
@@ -2269,6 +2579,7 @@
       "checkedAt": "2026-12-05T16:34:23.361Z"
     },
     {
+      "id": "cmxam26ob007kcg0t984ntfoq",
       "cityKey": "kingston-on",
       "nameKey": "naan stop express",
       "name": "Naan Stop Express",
@@ -2291,6 +2602,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nb0054cg0t2lnhrf5i",
       "cityKey": "kingston-on",
       "nameKey": "namaste kingston",
       "name": "Namaste Kingston",
@@ -2300,19 +2612,20 @@
       "lat": 44.2286484,
       "lng": -76.4814092,
       "websiteUrl": "https://www.namastekingston.com",
-      "igHandle": null,
+      "igHandle": "kingstonnamaste",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 123,
       "source": "OSM",
       "sourceId": "node/8419735289",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:09.533Z"
     },
     {
+      "id": "cmxam26ma002pcg0t7j98r2hp",
       "cityKey": "kingston-on",
       "nameKey": "new garden chop suey",
       "name": "New Garden Chop Suey",
@@ -2335,28 +2648,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "nora s coffee",
-      "name": "Nora's Coffee",
-      "category": "cafe",
-      "rawCategory": "amenity=cafe",
-      "address": null,
-      "lat": 44.2369704,
-      "lng": -76.579024,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/13685399500",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26o1006xcg0tviccmsao",
       "cityKey": "kingston-on",
       "nameKey": "north roast coffee roaster",
       "name": "North Roast Coffee Roaster",
@@ -2371,14 +2663,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/11377851952",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:56:45.425Z"
     },
     {
+      "id": "cmxam26ln0019cg0to3k1biw9",
       "cityKey": "kingston-on",
       "nameKey": "northern chinese barbeque",
       "name": "Northern Chinese Barbeque",
@@ -2401,6 +2694,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26o60078cg0t1cd5spvs",
       "cityKey": "kingston-on",
       "nameKey": "nosh kingston",
       "name": "Nosh Kingston",
@@ -2415,36 +2709,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/11939446179",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:59:10.616Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "olivea",
-      "name": "Olivea",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "39 Brock Street",
-      "lat": 44.2305137,
-      "lng": -76.480967,
-      "websiteUrl": "https://www.olivea.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/293238184",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26ma002qcg0t30yxedyw",
       "cityKey": "kingston-on",
       "nameKey": "paradiso",
       "name": "Paradiso",
@@ -2467,6 +2740,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mv0042cg0tuynp8cvy",
       "cityKey": "kingston-on",
       "nameKey": "paradiso pizza and bar",
       "name": "Paradiso Pizza & Bar",
@@ -2489,6 +2763,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26ot008vcg0txf6yi7p5",
       "cityKey": "kingston-on",
       "nameKey": "pat s restaurant",
       "name": "Pat's Restaurant",
@@ -2511,6 +2786,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26l7000ncg0twko8i90s",
       "cityKey": "kingston-on",
       "nameKey": "peter s place",
       "name": "Peter's Place",
@@ -2533,6 +2809,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfp4004ucgmimc4xt8ck",
       "cityKey": "kingston-on",
       "nameKey": "philthy philly s",
       "name": "Philthy Philly’s",
@@ -2555,6 +2832,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m20025cg0ty029xubc",
       "cityKey": "kingston-on",
       "nameKey": "phnom penh restaurant cambodian and thai cuisine",
       "name": "Phnom-Penh Restaurant Cambodian & Thai Cuisine",
@@ -2577,6 +2855,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nu006fcg0tat6409oy",
       "cityKey": "kingston-on",
       "nameKey": "pho kingston",
       "name": "Pho Kingston",
@@ -2599,28 +2878,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "pilot house",
-      "name": "Pilot House",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "265 King Street East",
-      "lat": 44.2289006,
-      "lng": -76.4822738,
-      "websiteUrl": "http://www.pilothousekingston.ca/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/32273776",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26nk005pcg0tz8fyhddn",
       "cityKey": "kingston-on",
       "nameKey": "poke 1 bowl",
       "name": "Poke 1 Bowl",
@@ -2643,6 +2901,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26my0049cg0tuefo91ui",
       "cityKey": "kingston-on",
       "nameKey": "rahim s cuisine",
       "name": "Rahim's Cuisine",
@@ -2665,6 +2924,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26kv0009cg0tjfujmr7u",
       "cityKey": "kingston-on",
       "nameKey": "ramekins casual restaurant",
       "name": "Ramekins Casual Restaurant",
@@ -2687,6 +2947,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m0001zcg0t7b5e07n0",
       "cityKey": "kingston-on",
       "nameKey": "royal angkor restaurant",
       "name": "Royal Angkor Restaurant",
@@ -2701,14 +2962,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/766972809",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:59:16.260Z"
     },
     {
+      "id": "cmxam26m6002gcg0t811dtrpl",
       "cityKey": "kingston-on",
       "nameKey": "sima sushi",
       "name": "SIMA Sushi",
@@ -2723,14 +2985,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/796689797",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:38.851Z"
     },
     {
+      "id": "cmxam26ot008wcg0te1vlkkhi",
       "cityKey": "kingston-on",
       "nameKey": "saigon delights",
       "name": "Saigon Delights",
@@ -2753,6 +3016,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m00020cg0t5xwkdy3g",
       "cityKey": "kingston-on",
       "nameKey": "saigon delights fine vietnamese cuisine",
       "name": "Saigon Delights Fine Vietnamese Cuisine",
@@ -2775,28 +3039,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "sakura",
-      "name": "Sakura",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "1350 Bath Road",
-      "lat": 44.238163,
-      "lng": -76.5480235,
-      "websiteUrl": "http://www.sakurakingston.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "way/30011223",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26mz004ccg0t8ox17fqf",
       "cityKey": "kingston-on",
       "nameKey": "sapporo sushi",
       "name": "Sapporo Sushi",
@@ -2819,6 +3062,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfns001mcgmi90coerin",
       "cityKey": "kingston-on",
       "nameKey": "shawarma culture",
       "name": "Shawarma Culture",
@@ -2841,6 +3085,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfn20005cgmirq0j3f7m",
       "cityKey": "kingston-on",
       "nameKey": "shawarma el mina",
       "name": "Shawarma El Mina",
@@ -2863,6 +3108,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26ms003ucg0t67snsw1t",
       "cityKey": "kingston-on",
       "nameKey": "siem reap restaurant",
       "name": "Siem Reap Restaurant",
@@ -2885,6 +3131,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m7002icg0t108txjv6",
       "cityKey": "kingston-on",
       "nameKey": "silver wok restaurant",
       "name": "Silver Wok Restaurant",
@@ -2907,6 +3154,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m30028cg0tirjjbbls",
       "cityKey": "kingston-on",
       "nameKey": "sindibad",
       "name": "Sindibad",
@@ -2929,6 +3177,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mk003dcg0tkkz4kgou",
       "cityKey": "kingston-on",
       "nameKey": "sipps",
       "name": "Sipps",
@@ -2938,19 +3187,20 @@
       "lat": 44.2304653,
       "lng": -76.4806026,
       "websiteUrl": null,
-      "igHandle": null,
+      "igHandle": "sippscoffee",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 857,
       "source": "OSM",
       "sourceId": "node/3080792724",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found",
+      "checkedAt": "2026-12-05T17:56:54.640Z"
     },
     {
+      "id": "cmxam26nu006ecg0tpuwoyeih",
       "cityKey": "kingston-on",
       "nameKey": "smoke n barrel",
       "name": "Smoke ‘N Barrel",
@@ -2973,6 +3223,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nf005fcg0th3750raz",
       "cityKey": "kingston-on",
       "nameKey": "sophie s noodle house",
       "name": "Sophie's Noodle House",
@@ -2995,6 +3246,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26oi0082cg0tbbjtuci1",
       "cityKey": "kingston-on",
       "nameKey": "spelt bakery",
       "name": "Spelt Bakery",
@@ -3009,36 +3261,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/14096480580",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:00.918Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "stacked pancake house",
-      "name": "Stacked Pancake House",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "1177 Midland Avenue",
-      "lat": 44.264125,
-      "lng": -76.5748486,
-      "websiteUrl": "https://www.stackedpancakehouse.ca",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/11062499919",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26mh0034cg0tsbpcbb30",
       "cityKey": "kingston-on",
       "nameKey": "star diner",
       "name": "Star Diner",
@@ -3061,6 +3292,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26oj0086cg0tqt6l3rw8",
       "cityKey": "kingston-on",
       "nameKey": "stollery s",
       "name": "Stollery's",
@@ -3083,6 +3315,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfno001ecgmimlb9koo3",
       "cityKey": "kingston-on",
       "nameKey": "stuff d urban eats",
       "name": "Stuff'd Urban Eats",
@@ -3105,6 +3338,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nk005rcg0tgli8tyyw",
       "cityKey": "kingston-on",
       "nameKey": "sunflower chinese restaurant",
       "name": "Sunflower Chinese Restaurant",
@@ -3119,14 +3353,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/9206639226",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found · 1 non-creator account ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:47.013Z"
     },
     {
+      "id": "cmxam26os008scg0trvprrlnj",
       "cityKey": "kingston-on",
       "nameKey": "sushi haru",
       "name": "Sushi Haru",
@@ -3149,6 +3384,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26nn005wcg0tccog8zay",
       "cityKey": "kingston-on",
       "nameKey": "sushi leehan",
       "name": "Sushi Leehan",
@@ -3171,6 +3407,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mv0041cg0t0ncw672w",
       "cityKey": "kingston-on",
       "nameKey": "tait s bakery and deli",
       "name": "Tait's Bakery & Deli",
@@ -3185,14 +3422,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/3655955619",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:57:24.816Z"
     },
     {
+      "id": "cmxam26lp001dcg0t10ohfpe4",
       "cityKey": "kingston-on",
       "nameKey": "taj curry house",
       "name": "Taj Curry House",
@@ -3215,6 +3453,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m10023cg0tv2fvf4p2",
       "cityKey": "kingston-on",
       "nameKey": "tango nouveau",
       "name": "Tango Nouveau",
@@ -3229,14 +3468,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/790667661",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T17:59:51.664Z"
     },
     {
+      "id": "cmxam26ml003fcg0t83g4x41b",
       "cityKey": "kingston-on",
       "nameKey": "thai house cuisine",
       "name": "Thai House Cuisine",
@@ -3259,6 +3499,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26od007pcg0t4o3a95x0",
       "cityKey": "kingston-on",
       "nameKey": "the brew",
       "name": "The Brew",
@@ -3281,6 +3522,7 @@
       "checkedAt": "2026-12-05T16:29:10.228Z"
     },
     {
+      "id": "cmxam26lw001scg0thwao1ev1",
       "cityKey": "kingston-on",
       "nameKey": "the buckle",
       "name": "The Buckle",
@@ -3303,6 +3545,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n5004pcg0trke6xp5y",
       "cityKey": "kingston-on",
       "nameKey": "the duchess",
       "name": "The Duchess",
@@ -3325,6 +3568,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26ld000ucg0t4rkgfxlp",
       "cityKey": "kingston-on",
       "nameKey": "the grad club",
       "name": "The Grad Club",
@@ -3347,6 +3591,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mf0031cg0t0xg6mkbl",
       "cityKey": "kingston-on",
       "nameKey": "the greek islands",
       "name": "The Greek Islands",
@@ -3356,19 +3601,20 @@
       "lat": 44.2401925,
       "lng": -76.5276336,
       "websiteUrl": "https://thegreekislandskingston.com",
-      "igHandle": null,
+      "igHandle": "the.greekislandskingston",
       "tiktokHandle": null,
-      "igFollowers": null,
+      "igFollowers": 63,
       "source": "OSM",
       "sourceId": "node/1957385017",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · 4 non-creator accounts ignored (llm)",
+      "checkedAt": "2026-12-05T17:59:57.607Z"
     },
     {
+      "id": "cmxam26lj0012cg0tse2qfc7h",
       "cityKey": "kingston-on",
       "nameKey": "the hoagie house",
       "name": "The Hoagie House",
@@ -3391,6 +3637,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26lz001xcg0tyf1vuhbu",
       "cityKey": "kingston-on",
       "nameKey": "the library cafe",
       "name": "The Library Cafe",
@@ -3413,6 +3660,7 @@
       "checkedAt": "2026-12-05T16:29:25.241Z"
     },
     {
+      "id": "cmxam26l6000lcg0tm45j1vl7",
       "cityKey": "kingston-on",
       "nameKey": "the merchant tap house",
       "name": "The Merchant Tap House",
@@ -3435,6 +3683,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26n1004gcg0tbyn9p9yw",
       "cityKey": "kingston-on",
       "nameKey": "the pasta shelf",
       "name": "The Pasta Shelf",
@@ -3457,6 +3706,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26m30027cg0tldil7dlz",
       "cityKey": "kingston-on",
       "nameKey": "the river mill restaurant",
       "name": "The River Mill Restaurant",
@@ -3479,6 +3729,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26me002zcg0t78uujnb1",
       "cityKey": "kingston-on",
       "nameKey": "the rose and crown family restaurant and pub",
       "name": "The Rose and Crown Family Restaurant and Pub",
@@ -3501,28 +3752,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "the shuroop",
-      "name": "The Shuroop",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "354 King Street East",
-      "lat": 44.231172,
-      "lng": -76.4811828,
-      "websiteUrl": "https://www.theshuroop.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/11935769558",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26m40029cg0tn2j4o2ys",
       "cityKey": "kingston-on",
       "nameKey": "tommy s diner",
       "name": "Tommy's Diner",
@@ -3545,6 +3775,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfo2002ecgmi4mb6d3nr",
       "cityKey": "kingston-on",
       "nameKey": "tony s pizza",
       "name": "Tony's Pizza",
@@ -3567,6 +3798,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfp6004ycgmicahswha4",
       "cityKey": "kingston-on",
       "nameKey": "torino pizza",
       "name": "Torino Pizza",
@@ -3589,6 +3821,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26od007rcg0t2is7vx73",
       "cityKey": "kingston-on",
       "nameKey": "trinity social",
       "name": "Trinity Social",
@@ -3611,28 +3844,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "union italian kitchen and bar",
-      "name": "Union Italian Kitchen & Bar",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "182 Princess Street",
-      "lat": 44.2319131,
-      "lng": -76.4853741,
-      "websiteUrl": "https://unionkingston.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/630886094",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26mc002ucg0tfkxq9nhf",
       "cityKey": "kingston-on",
       "nameKey": "vip chinese restaurant",
       "name": "VIP Chinese Restaurant",
@@ -3647,36 +3859,15 @@
       "igFollowers": null,
       "source": "OSM",
       "sourceId": "node/1345307181",
-      "ugcStatus": "UNCHECKED",
+      "ugcStatus": "NONE_FOUND",
       "ugcScore": 0,
       "ugcEvidence": "[]",
       "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
+      "ugcNote": "No creator collaborations found · No Instagram account found",
+      "checkedAt": "2026-12-05T18:00:15.977Z"
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "white mountain ice cream",
-      "name": "White Mountain Ice Cream",
-      "category": "dessert",
-      "rawCategory": "amenity=fast_food",
-      "address": "176 Ontario Street",
-      "lat": 44.22857,
-      "lng": -76.4814741,
-      "websiteUrl": null,
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/175924707",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxam26n8004ycg0t1ixj36kh",
       "cityKey": "kingston-on",
       "nameKey": "wing central",
       "name": "Wing Central",
@@ -3699,6 +3890,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26mi0036cg0txt8t8z2w",
       "cityKey": "kingston-on",
       "nameKey": "wok in",
       "name": "Wok-In",
@@ -3721,6 +3913,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26l3000icg0tt6shm72h",
       "cityKey": "kingston-on",
       "nameKey": "wong s garden restaurant",
       "name": "Wong's Garden Restaurant",
@@ -3743,6 +3936,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26lv001pcg0tfaa38ddf",
       "cityKey": "kingston-on",
       "nameKey": "wooden heads",
       "name": "Wooden Heads",
@@ -3765,6 +3959,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26kq0006cg0t1lgpzbgp",
       "cityKey": "kingston-on",
       "nameKey": "woodon korean bbq house",
       "name": "Woodon Korean BBQ House",
@@ -3787,6 +3982,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxam26no0061cg0t9m3oufnq",
       "cityKey": "kingston-on",
       "nameKey": "yellow river chinese restaurant",
       "name": "Yellow River Chinese Restaurant",
@@ -3809,6 +4005,7 @@
       "checkedAt": null
     },
     {
+      "id": "cmxamkfnk0012cgmi33xih7ps",
       "cityKey": "kingston-on",
       "nameKey": "zapies",
       "name": "Zapies",
@@ -3831,28 +4028,7 @@
       "checkedAt": null
     },
     {
-      "cityKey": "kingston-on",
-      "nameKey": "days on front restaurant",
-      "name": "days on front Restaurant",
-      "category": "food",
-      "rawCategory": "amenity=restaurant",
-      "address": "730 Front Road",
-      "lat": 44.2187764,
-      "lng": -76.5709522,
-      "websiteUrl": "https://www.daysonfront.com/",
-      "igHandle": null,
-      "tiktokHandle": null,
-      "igFollowers": null,
-      "source": "OSM",
-      "sourceId": "node/2899132152",
-      "ugcStatus": "UNCHECKED",
-      "ugcScore": 0,
-      "ugcEvidence": "[]",
-      "ugcCreators": "[]",
-      "ugcNote": null,
-      "checkedAt": null
-    },
-    {
+      "id": "cmxamkfo5002mcgmi1ka7xnfv",
       "cityKey": "kingston-on",
       "nameKey": "tata s house of pizza and pasta",
       "name": "tata's House of Pizza & Pasta",

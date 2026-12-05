@@ -25,7 +25,7 @@ import {
 } from "~/components/portfolio/portfolio-view";
 import { VideoPicker } from "~/components/portfolio/video-picker";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import type {
   PortfolioMetric,
   PortfolioSection,
@@ -418,7 +418,7 @@ export function PortfolioEditor({ id }: { id: string }) {
       <div className="grid items-start gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
         {/* Left rail */}
         <div className="flex flex-col gap-3">
-          <GlassCard brutal className="p-4">
+          <Card className="p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-black text-ink">Sections</h2>
               <span className="text-xs font-bold text-cool-sky-300">
@@ -460,10 +460,10 @@ export function PortfolioEditor({ id }: { id: string }) {
                 </BrutalButton>
               ))}
             </div>
-          </GlassCard>
+          </Card>
 
           {selected ? (
-            <GlassCard brutal className="flex flex-col gap-3 p-4">
+            <Card className="flex flex-col gap-3 p-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-black text-ink">
                   Edit {selected.type}
@@ -607,13 +607,13 @@ export function PortfolioEditor({ id }: { id: string }) {
                   </div>
                 </div>
               ) : null}
-            </GlassCard>
+            </Card>
           ) : (
-            <GlassCard brutal className="p-4">
+            <Card className="p-4">
               <p className="text-sm font-bold text-ink">
                 Select a section to edit it, or drag the ⠿ handle to reorder.
               </p>
-            </GlassCard>
+            </Card>
           )}
         </div>
 
