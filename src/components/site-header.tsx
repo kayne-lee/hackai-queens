@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { BRAND, BrandMark } from "~/components/brand";
+import { BRAND, BrandLockup, BrandMark } from "~/components/brand";
 import { SignOutButton } from "~/components/sign-out-button";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
@@ -22,12 +22,11 @@ export async function SiteHeader() {
           <Link
             href="/"
             aria-label={`${BRAND.name} home`}
-            className="group flex items-center gap-2.5 text-lg font-black tracking-tight text-ink"
+            className="group flex items-center"
           >
-            <BrandMark className="h-9 w-9 transition-transform duration-200 group-hover:-rotate-12" />
-            <span className="hidden tracking-[-0.035em] sm:inline">
-              {BRAND.name}
-            </span>
+            {/* Exact kit lockup from sm up; mark only on narrow screens. */}
+            <BrandMark className="h-8 w-8 transition-transform duration-200 group-hover:-rotate-12 sm:hidden" />
+            <BrandLockup className="hidden h-8 sm:block" />
           </Link>
 
           <nav className="flex items-center gap-2 text-sm">

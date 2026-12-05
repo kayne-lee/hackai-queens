@@ -66,7 +66,7 @@ export function BrandHero() {
 
         <span
           aria-hidden
-          className="cc-mark relative block h-20 w-20 shrink-0 sm:h-28 sm:w-28"
+          className="cc-mark relative block h-14 w-14 shrink-0 sm:h-20 sm:w-20 md:h-24 md:w-24"
         >
           <span className="pointer-events-none absolute inset-0">
             {Array.from({ length: 8 }, (_, i) => (
