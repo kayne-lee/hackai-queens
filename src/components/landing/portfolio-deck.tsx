@@ -26,6 +26,14 @@ const ROWS = [
   ],
 ];
 
+/**
+ * The hero and How it works screens show covers 0–8, so the deck starts
+ * after them and gives each card its own 3 covers (10 cards → 30 videos).
+ * With fewer covers in the manifest, `post()` wraps around.
+ */
+const DECK_START = 9;
+const PER_CARD = 3;
+
 export function PortfolioDeck() {
   return (
     <div
@@ -47,7 +55,7 @@ export function PortfolioDeck() {
                 key={card.brand}
                 brand={card.brand}
                 accent={card.accent}
-                offset={r * 5 + i * 2}
+                offset={DECK_START + (r * row.length + i) * PER_CARD}
               />
             ))}
           </div>

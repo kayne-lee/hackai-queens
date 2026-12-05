@@ -636,7 +636,10 @@ Key mutations:
   demo creator @naveini's covers/avatar from `tiktok-media.json` +
   `public/landing/tiktok/` (committed), refreshed with
   `bun scripts/landing-media.ts [handle]` (needs `SCRAPECREATORS_API_KEY`;
-  resizes with `magick` or macOS `sips`). An empty manifest falls back to
+  resizes with `magick` or macOS `sips`). It keeps 40 covers (first one
+  540px for the hero phone, the rest 360px tiles): screens use covers 0–8
+  and the portfolio deck gives each of its 10 cards its own 3
+  (`DECK_START`), so no two mocks repeat a video. An empty manifest falls back to
   palette gradient tiles. CSS is "Landing motion" in globals.css; anything
   hidden/offset is gated on `html.cc-motion-on`, which is never set without
   JS or with reduced motion, so the static page is always complete. Reveals

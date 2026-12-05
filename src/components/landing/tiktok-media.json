@@ -1,56 +1,248 @@
 {
   "handle": "@naveini",
   "name": "nav",
-  "followers": 7998,
+  "followers": 7997,
   "avatar": "/landing/tiktok/avatar.jpg",
   "posts": [
     {
       "src": "/landing/tiktok/cover-1.jpg",
       "caption": "@laylowcafe ",
-      "views": 107725,
+      "views": 107727,
       "likes": 18031
     },
     {
       "src": "/landing/tiktok/cover-2.jpg",
       "caption": "girl dad asf",
-      "views": 2196957,
+      "views": 2196960,
       "likes": 143465
     },
     {
       "src": "/landing/tiktok/cover-3.jpg",
       "caption": "#kingstonontario #dayinmylife #queensuniversity ",
-      "views": 22782,
+      "views": 22783,
       "likes": 802
     },
     {
       "src": "/landing/tiktok/cover-4.jpg",
       "caption": "@Stan #Stan ",
-      "views": 700,
-      "likes": 51
+      "views": 1022,
+      "likes": 68
     },
     {
       "src": "/landing/tiktok/cover-5.jpg",
       "caption": "legally blonde moment #Tech #startup #stan @Stan ",
-      "views": 3767,
-      "likes": 201
+      "views": 3848,
+      "likes": 203
     },
     {
       "src": "/landing/tiktok/cover-6.jpg",
       "caption": "@Stan #startups #Tech #womeninste ",
-      "views": 3969,
+      "views": 3997,
       "likes": 136
     },
     {
       "src": "/landing/tiktok/cover-7.jpg",
       "caption": "@Stan #hackathon #grwm #startups #Tech ",
-      "views": 13133,
-      "likes": 462
+      "views": 13228,
+      "likes": 463
     },
     {
       "src": "/landing/tiktok/cover-8.jpg",
       "caption": "",
-      "views": 7096,
+      "views": 7104,
       "likes": 398
+    },
+    {
+      "src": "/landing/tiktok/cover-9.jpg",
+      "caption": "",
+      "views": 8162,
+      "likes": 247
+    },
+    {
+      "src": "/landing/tiktok/cover-10.jpg",
+      "caption": "used to cry over a 90",
+      "views": 14062,
+      "likes": 1012
+    },
+    {
+      "src": "/landing/tiktok/cover-11.jpg",
+      "caption": "",
+      "views": 5683,
+      "likes": 546
+    },
+    {
+      "src": "/landing/tiktok/cover-12.jpg",
+      "caption": "",
+      "views": 1432,
+      "likes": 80
+    },
+    {
+      "src": "/landing/tiktok/cover-13.jpg",
+      "caption": "",
+      "views": 1892,
+      "likes": 150
+    },
+    {
+      "src": "/landing/tiktok/cover-14.jpg",
+      "caption": "",
+      "views": 6251,
+      "likes": 362
+    },
+    {
+      "src": "/landing/tiktok/cover-15.jpg",
+      "caption": "#Stan #Hackathon #Tech #Startups #womenintech ",
+      "views": 4210,
+      "likes": 271
+    },
+    {
+      "src": "/landing/tiktok/cover-16.jpg",
+      "caption": "",
+      "views": 8342,
+      "likes": 664
+    },
+    {
+      "src": "/landing/tiktok/cover-17.jpg",
+      "caption": "",
+      "views": 6327,
+      "likes": 221
+    },
+    {
+      "src": "/landing/tiktok/cover-18.jpg",
+      "caption": "@laylowcafe ",
+      "views": 4659,
+      "likes": 188
+    },
+    {
+      "src": "/landing/tiktok/cover-19.jpg",
+      "caption": "#queensu #queensuniversity today!!",
+      "views": 3432,
+      "likes": 96
+    },
+    {
+      "src": "/landing/tiktok/cover-20.jpg",
+      "caption": "",
+      "views": 5789,
+      "likes": 273
+    },
+    {
+      "src": "/landing/tiktok/cover-21.jpg",
+      "caption": "@Aritzia #tamil #aritzia ",
+      "views": 2628,
+      "likes": 109
+    },
+    {
+      "src": "/landing/tiktok/cover-22.jpg",
+      "caption": "#studytok ",
+      "views": 4721,
+      "likes": 349
+    },
+    {
+      "src": "/landing/tiktok/cover-23.jpg",
+      "caption": "",
+      "views": 1650,
+      "likes": 49
+    },
+    {
+      "src": "/landing/tiktok/cover-24.jpg",
+      "caption": "",
+      "views": 1919,
+      "likes": 68
+    },
+    {
+      "src": "/landing/tiktok/cover-25.jpg",
+      "caption": "#queensu #queensuniversity ",
+      "views": 1351,
+      "likes": 34
+    },
+    {
+      "src": "/landing/tiktok/cover-26.jpg",
+      "caption": "",
+      "views": 9251,
+      "likes": 617
+    },
+    {
+      "src": "/landing/tiktok/cover-27.jpg",
+      "caption": "@Aritzia Please watch this entire video it’s the best thing I have ever done #aritz ",
+      "views": 12001,
+      "likes": 616
+    },
+    {
+      "src": "/landing/tiktok/cover-28.jpg",
+      "caption": "",
+      "views": 154269,
+      "likes": 19199
+    },
+    {
+      "src": "/landing/tiktok/cover-29.jpg",
+      "caption": "@Aritzia @Kotn @Lisa Gozlan Jewelry #blackfriday #shoppinghaul ",
+      "views": 9783,
+      "likes": 338
+    },
+    {
+      "src": "/landing/tiktok/cover-30.jpg",
+      "caption": "@Aritzia ",
+      "views": 112854,
+      "likes": 16997
+    },
+    {
+      "src": "/landing/tiktok/cover-31.jpg",
+      "caption": "",
+      "views": 7267,
+      "likes": 211
+    },
+    {
+      "src": "/landing/tiktok/cover-32.jpg",
+      "caption": "",
+      "views": 35941,
+      "likes": 4929
+    },
+    {
+      "src": "/landing/tiktok/cover-33.jpg",
+      "caption": "",
+      "views": 3692,
+      "likes": 135
+    },
+    {
+      "src": "/landing/tiktok/cover-34.jpg",
+      "caption": "@Aritzia #blackfriday #aritzia #university ",
+      "views": 3699,
+      "likes": 64
+    },
+    {
+      "src": "/landing/tiktok/cover-35.jpg",
+      "caption": "",
+      "views": 3525,
+      "likes": 140
+    },
+    {
+      "src": "/landing/tiktok/cover-36.jpg",
+      "caption": "",
+      "views": 2889,
+      "likes": 121
+    },
+    {
+      "src": "/landing/tiktok/cover-37.jpg",
+      "caption": "",
+      "views": 1311,
+      "likes": 41
+    },
+    {
+      "src": "/landing/tiktok/cover-38.jpg",
+      "caption": "code: NAVEINI10 @Edikted #edikted #ediktedad ",
+      "views": 1566,
+      "likes": 37
+    },
+    {
+      "src": "/landing/tiktok/cover-39.jpg",
+      "caption": "#queensuniversity #kingstonontario #shotonsonyzve10ii #photography ",
+      "views": 2982,
+      "likes": 178
+    },
+    {
+      "src": "/landing/tiktok/cover-40.jpg",
+      "caption": "they invite 60 of the brightest engineers",
+      "views": 7686,
+      "likes": 306
     }
   ]
 }
