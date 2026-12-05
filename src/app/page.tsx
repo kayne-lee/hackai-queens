@@ -30,21 +30,21 @@ export default function Home() {
         {/* Crisp brutalist accents — also give the glass something to refract. */}
         <div
           aria-hidden
-          className="cc-blob pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 md:block"
+          className="cc-blob pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 lg:block"
           style={{ animationDelay: "0ms" }}
         >
           <div className="h-full w-full rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal" />
         </div>
         <div
           aria-hidden
-          className="cc-blob pointer-events-none absolute right-0 top-32 hidden h-14 w-14 md:block"
+          className="cc-blob pointer-events-none absolute right-0 top-32 hidden h-14 w-14 lg:block"
           style={{ animationDelay: "70ms" }}
         >
           <div className="h-full w-full -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal" />
         </div>
         <div
           aria-hidden
-          className="cc-blob pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 md:block"
+          className="cc-blob pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 lg:block"
           style={{ animationDelay: "140ms" }}
         >
           <div className="h-full w-full rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm" />
