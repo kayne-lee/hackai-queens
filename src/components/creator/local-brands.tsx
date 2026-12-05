@@ -47,9 +47,28 @@ export function businessVideos(business: {
     onPlatform: true,
   }));
   const seen = new Set(platform.map((video) => video.url));
-  const discovered: UgcVideo[] = business.evidence
-    .filter((item) => item.url && !seen.has(item.url))
-    .map((item) => ({
+  // One post can appear once per creator (e.g. an IG collab with two
+  // co-authors): show it once and credit every creator on it.
+  const discovered = new Map<string, UgcVideo>();
+  const handles = new Map<string, string[]>();
+  for (const item of business.evidence) {
+    if (!item.url || seen.has(item.url)) continue;
+    const existing = discovered.get(item.url);
+    if (existing) {
+      const credited = handles.get(item.url) ?? [];
+      const handle = item.creatorHandle.replace(/^@/, "");
+      if (handle && !credited.includes(handle)) {
+        credited.push(handle);
+        handles.set(item.url, credited);
+        // Rendered as "@a + @b" (the tile adds the first "@").
+        existing.handle = credited.join(" + @");
+      }
+      existing.sponsored = existing.sponsored || item.sponsored;
+      existing.thumbnail = existing.thumbnail ?? item.thumbnail;
+      continue;
+    }
+    handles.set(item.url, [item.creatorHandle.replace(/^@/, "")]);
+    discovered.set(item.url, {
       key: `e-${item.url}`,
       url: item.url,
       thumbnail: item.thumbnail,
@@ -58,8 +77,9 @@ export function businessVideos(business: {
       views: item.views,
       sponsored: item.sponsored,
       label: KIND_LABEL[item.kind] ?? item.kind,
-    }));
-  return [...platform, ...discovered];
+    });
+  }
+  return [...platform, ...discovered.values()];
 }
 
 const CATEGORY_LABEL: Record<string, string> = {
