@@ -1,9 +1,11 @@
 import { PrismaClient } from "../generated/prisma";
 import { hashPassword } from "../src/server/auth/password";
 import { closeOpenCodeHost } from "../src/server/opencode/client";
+import { importFollowerSnapshots } from "../src/server/connections/tiktok-followers";
 import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
 import { seedSamplePitches } from "./sample-pitches";
 import { seedSamplePortfolio } from "./sample-portfolio";
+import { loadCreatorSnapshot } from "./creator-snapshot";
 import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
 
@@ -132,7 +134,21 @@ function hashtags(text: string | undefined): string[] {
 }
 
 async function scrapeProfiles() {
-  console.log("Scraping the live TikTok profile with the app's scraper service…");
+  // The committed snapshot (prisma/data/tiktok-creator.naveini.json) is the
+  // source of truth, so seeding never re-scrapes TikTok. Refresh it with
+  // `bun scripts/creator-snapshot.ts naveini`. Live scraping is only the
+  // fallback when the snapshot is missing.
+  const snapshot = await loadCreatorSnapshot("naveini");
+  if (snapshot) {
+    console.log(
+      `Loaded @naveini from snapshot — ${snapshot.followerCount ?? "?"} followers · ${
+        snapshot.posts?.length ?? 0
+      } posts (no scrape)`,
+    );
+    return snapshot;
+  }
+
+  console.log("No @naveini snapshot; scraping the live TikTok profile…");
   console.log("  → TikTok @naveini");
 
   // Creators are TikTok-first: TikTok is viewable without logging in, so this
@@ -417,6 +433,13 @@ async function main() {
   // Needs the Kingston businesses above (pitches reference them by id).
   console.log("Seeding sample pitches for ygk…");
   console.log(`  ${await seedSamplePitches(db)} pitches`);
+
+  // TikTok followers (warm intros) from prisma/data/tiktok-followers.<handle>.json,
+  // written by `pnpm sync:followers`. No network, no credits.
+  console.log("Loading TikTok follower snapshots…");
+  for (const { handle, count } of await importFollowerSnapshots()) {
+    console.log(`  @${handle}: ${count} followers`);
+  }
 
   console.log("\nSeed complete.");
   console.log(`Demo creator login:   demo / ${DEMO_PASSWORD}`);

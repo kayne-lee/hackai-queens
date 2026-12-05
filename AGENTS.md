@@ -25,7 +25,7 @@ Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
 ```bash
 pnpm install
 pnpm prisma migrate dev
-pnpm db:seed        # seeds demo data AND live-scrapes @naveiniv / @naveini
+pnpm db:seed        # seeds demo data; @naveini comes from a committed snapshot (no scraping)
 pnpm dev            # = `bun --bun next dev --turbo`
 pnpm typecheck      # the gate — do NOT run `next build` during development
 ```
@@ -436,13 +436,90 @@ every food spot.
   on every seed, and a cascade would wipe pitches. `businessName` is
   snapshotted for the same reason.
 
+## 9d. Warm intros from TikTok followers (`src/server/connections`)
+
+- **TikTok following lists are not readable.** ScrapeCreators'
+  `/v1/tiktok/user/following` returns an empty list for every account (tested
+  2026-12-05 on @naveini, @charlidamelio, @mrbeast) and still charges 1 credit.
+  TikTok's official APIs don't expose the graph either. **Followers work**:
+  `/v1/tiktok/user/followers` (`tiktokFollowers()` in `scrapecreators.ts`),
+  50 per page via the `min_time` cursor, 1 credit per page, roughly 6s per
+  page (7.8k followers took about 15 minutes). Pages are cached 3 days per cursor.
+- `syncTikTokFollowers(creatorId)` stores **every** follower as a `Connection`
+  (`platform: TIKTOK`, `followsYou: true`, `isMutual: false`) so brands
+  discovered later match without a re-fetch. Bulk createMany/updateMany
+  (SQLite has no `skipDuplicates`). Unfollows are not removed yet.
+- Matching = followers ∩ `KnownDeal.creatorHandle` (filled from local-business
+  UGC evidence). `connection.suggestions` includes `isMutual OR followsYou` and
+  returns `relation: MUTUAL | FOLLOWER`; `connection.list` hides follower-only
+  rows (can be thousands); `connection.followerStatus` summarises them.
+- Triggered by the creator (button in `FollowerSync`, `/creator/intros` + the
+  dashboard intros tab) → `SYNC_TIKTOK_FOLLOWERS` job (`{ creatorId }`), or
+  `pnpm sync:followers <username> [--pages N]`. Not auto-run on onboarding
+  because it costs about followers/50 credits. Default cap 200 pages (10k followers).
+  It blocks the single job poller while running.
+- The full follower sync can take more than 10 minutes for a large account. Its
+  progress shows in the UI (follower count every 500).
+- **Committed snapshot**: `pnpm sync:followers <username>` also writes
+  `prisma/data/tiktok-followers.<tiktok-handle>.json` (handle + nickname,
+  one per line). The seed loads every such file onto the creator with that
+  TikTok handle (`importFollowerSnapshots`, no network, <1s), so **commit the
+  snapshot** after a re-sync. `--export` rewrites it from the DB, `--import`
+  loads all snapshots. @naveini's (7,673 followers, 8 brand-creator matches →
+  10 intros) is committed.
+- **@naveini's profile is a snapshot too** (`prisma/creator-snapshot.ts`):
+  `prisma/data/tiktok-creator.naveini.json` (a `ScrapeResult`: name, bio,
+  follower/following/like totals, avg views, 10 latest videos with stats) +
+  covers in **`public/seed/tiktok/` (committed;** `public/uploads` is not, so
+  the seed must never point at `/uploads`). The seed loads it and only
+  live-scrapes when the file is missing, so a failed scrape can no longer
+  re-seed naveini as "Naveen" with no followers. Refresh with
+  `bun scripts/creator-snapshot.ts naveini` (or `--from-db`); degraded or empty
+  results are never written. Commit the JSON and the covers.
+
+## 9e. Agent-written warm intro messages (`src/server/intros/draft.ts`)
+
+Warm intros are a personal DM to the follower/mutual who made content for the
+brand, written by an agent that researches first. No templates in the UI.
+
+- `draftWarmIntro({ creatorId, personHandle, localBusinessId | businessHandle,
+  force?, onStep })` research steps (each streamed as a step):
+  1. the person's TikTok bio + latest ~10 captions (`tiktokProfileFeed`,
+     `/v3/tiktok/profile/videos`, 1 credit, cached 7d),
+  2. their posts about the brand (`LocalBusiness.ugcEvidence` for that handle
+     + `KnownDeal` captions),
+  3. common ground (`findCommonGround`: city terms/hashtags from
+     `DiscoveryCity`, shared non-generic hashtags, niche words),
+  4. `runAgentPrompt` (60s) → JSON `{ message, hooks }`. `hooks` are the
+     details it used, shown as "Based on" chips.
+- Prompt rules that mattered in testing: open with one concrete detail from
+  *their* content; never invent shared history **or the creator's own
+  experiences** (the model claimed "the first time I went" until told not to);
+  no follower counts/views/sponsorship, no "I researched you"; no em dashes;
+  hooks use they/their. `withSignOff` puts the creator's first name on its own
+  line (models run it into the last sentence or drop it).
+- Creator context is `creatorContext()` (profile, niche, bio, brand plan,
+  city, portfolio captions). **New onboarding answers go there** so every
+  draft uses them.
+- Drafts are cached in `ScrapeCache` (`intro-draft:v1:<creatorId>:<person>:
+  <businessId|handle>`, 30d; `force` rewrites). Only AI drafts are cached;
+  without the model it returns a template built from the same research
+  (`ai: false`, the UI says so). `connection.suggestions` attaches cached
+  drafts (`draft`), and still returns the template `message`.
+- Route: `POST /api/intros/draft` streams NDJSON `{step}` … `{done, draft}` /
+  `{error}`. UI: `src/components/creator/intro-draft.tsx` (`IntroDraft`:
+  "Write a Personal Message" → live steps → editable draft, Copy, Open on
+  TikTok, Rewrite), used on `/creator/intros`, the dashboard intros feed and
+  the warm-intro box in `PitchComposer`. About 15–20s and about 1 credit per new
+  person.
+
 ## 10. Job worker quirks
 
 - DB-backed `Job` table + an **in-process poller** started by
   `src/instrumentation.ts` at server boot (`startJobWorker`, 2.5s interval).
 - Job types: `SCRAPE_INSTAGRAM|SCRAPE_TIKTOK|SCRAPE_WEBSITE|PARSE_FILE|
-  DISCOVER_LOCAL_BUSINESSES`. Nothing enqueues the four scrape types right
-  now (the business flow did); the handlers stay for reuse.
+  DISCOVER_LOCAL_BUSINESSES|SYNC_TIKTOK_FOLLOWERS`. Nothing enqueues the four
+  scrape types right now (the business flow did); the handlers stay for reuse.
   `DISCOVER_LOCAL_BUSINESSES` (`{ cityKey, limit?, force? }`) can run for
   minutes and blocks the single poller meanwhile.
 - Statuses: `PENDING → RUNNING → DONE|FAILED`; `payload`/`result` are JSON strings.
@@ -479,7 +556,8 @@ Key mutations:
   `CreatorProfile.handleIg` stays in the schema for backward-compat but creators
   no longer set it.
 - portfolio: `list`, `getById`, `getBySlug`, `create`, `update`, `remove`.
-- connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros).
+- connection: `list`, `add`, `remove`, `import`, `suggestions` (warm intros),
+  `syncTikTokFollowers` / `followerStatus` (see §9d).
 - creator (discovery): `localBusinesses` (recommendations + discovery status),
   `refreshLocalBusinesses` (enqueue city discovery).
 - pitch (§9c): `list`, `statuses`, `forBusiness`, `findContact`, `create`,
@@ -639,7 +717,8 @@ Key mutations:
   includes the creator's name)
 - `/r/[token]` tracked pitch link (logs a view, redirects; see §9c)
 - API: `/api/auth/[...nextauth]`, `/api/trpc/[trpc]`, `/api/brand-plan/stream`
-  (NDJSON token stream for the brand-plan chat), `/api/upload` (saves to
+  (NDJSON token stream for the brand-plan chat), `/api/intros/draft` (NDJSON
+  warm-intro research steps + draft), `/api/upload` (saves to
   `public/uploads`, 25 MB limit, images/pdf/mp4)
 
 ## 14. Env & secrets
@@ -679,8 +758,10 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm dev` | `bun --bun next dev --turbo` (Bun required) |
 | `pnpm start` | `bun --bun next start` |
 | `pnpm typecheck` | the gate |
-| `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
+| `pnpm db:seed` | `bun prisma/seed.ts` (offline: @naveini + followers from `prisma/data/` snapshots) |
+| `bun scripts/creator-snapshot.ts [handle]` | refresh @naveini's seed snapshot by live scrape (`--from-db` exports the DB instead, no credits) |
 | `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import --phones --thumbs`) |
+| `pnpm sync:followers <username>` | import a creator's TikTok followers, report warm-intro matches, write the seed snapshot (`--pages N`, `--export`, `--import`) |
 | `pnpm db:reset` | migrate reset + seed |
 | `bun scripts/landing-media.ts` | refresh the landing page's real TikTok covers/avatar (@naveini) |
 | `bun prisma/sample-pitches.ts` | (re)create `ygk`'s demo pitches without re-seeding |
@@ -957,6 +1038,24 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   `jwt` callback signs out sessions whose user no longer exists, and seeded
   users get stable ids, fixing `pitch.forBusiness` "Creator profile not
   found" after a re-seed.
+- 2026-12-05 — Warm intros from **TikTok followers** (§9d): following lists
+  aren't readable, so we import followers via ScrapeCreators and match them
+  against `KnownDeal` creators. `Connection.followsYou` (migration
+  `connection_follows_you`), `SYNC_TIKTOK_FOLLOWERS` job, `FollowerSync` card,
+  `pnpm sync:followers`. Followers are snapshotted to
+  `prisma/data/tiktok-followers.<handle>.json` and loaded by the seed.
+- 2026-12-05 — Warm intro messages are **agent-written** (§9e): research the
+  person's TikTok, their video about the brand and common ground, then draft a
+  personal DM with "Based on" hooks. `POST /api/intros/draft` (NDJSON steps),
+  `IntroDraft` component replaces the template on all intro surfaces,
+  `tiktokProfileFeed` (cached), drafts cached 30d.
+- 2026-12-05 — **Seeding no longer scrapes TikTok.** @naveini's profile,
+  stats and 10 videos come from `prisma/data/tiktok-creator.naveini.json`
+  with covers in committed `public/seed/tiktok/` (`prisma/creator-snapshot.ts`,
+  `scripts/creator-snapshot.ts`). Before this, a degraded scrape re-seeded
+  naveini with placeholder data (no followers) and the committed DB pointed
+  at uncommitted `/uploads` covers. Dashboard counts say "connections"
+  (followers + mutuals) instead of calling all 7,673 followers mutuals.
 
 ## 20. Open TODOs / next steps
 

@@ -11,6 +11,7 @@
     "db:push": "prisma db push",
     "db:seed": "bun prisma/seed.ts",
     "discover:local": "bun scripts/discover-local.ts",
+    "sync:followers": "bun scripts/sync-tiktok-followers.ts",
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
     "dev": "bun --bun next dev --turbo",

@@ -12,7 +12,7 @@ import { creatorCity } from "~/server/discovery";
 export const metadata: Metadata = { title: "Creator dashboard" };
 
 function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
+  return `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
 }
 
 /**
@@ -46,7 +46,8 @@ export default async function CreatorDashboard({
 
   const located = await creatorCity(profile.id);
   const videos = profile._count.portfolioItems;
-  const mutuals = profile._count.connections;
+  // Mutuals plus imported TikTok followers, so don't call them all "mutuals".
+  const connections = profile._count.connections;
   const portfolios = profile._count.dynamicPortfolios;
   const name = profile.name ?? session.user.name ?? session.user.username;
 
@@ -61,7 +62,7 @@ export default async function CreatorDashboard({
         : "Add Your City",
       href: "/creator/profile",
     },
-    mutuals === 0 && {
+    connections === 0 && {
       label: "Add Mutuals for Warm Intros",
       href: "/creator/intros",
     },
@@ -72,7 +73,7 @@ export default async function CreatorDashboard({
     videos === 0
       ? `Import your videos so we can match you with brands${where}.`
       : `You're set up${where} with ${plural(videos, "video")} and ${
-          mutuals ? plural(mutuals, "mutual") : "no mutuals yet"
+          connections ? plural(connections, "connection") : "no connections yet"
         }.`;
 
   const kit = [
@@ -86,7 +87,11 @@ export default async function CreatorDashboard({
       value: portfolios,
       href: "/creator/portfolios",
     },
-    { label: "Mutuals & warm intros", value: mutuals, href: "/creator/intros" },
+    {
+      label: "Followers, mutuals & warm intros",
+      value: connections,
+      href: "/creator/intros",
+    },
   ];
 
   return (

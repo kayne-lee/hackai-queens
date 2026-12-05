@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { parseJson, stringifyJson, type JobProgressStep } from "~/lib/json";
 import { db } from "~/server/db";
+import { syncTikTokFollowers } from "~/server/connections/tiktok-followers";
 import { discoverCity } from "~/server/discovery";
 import type { ProgressUpdate } from "~/server/opencode/client";
 import { scraperService } from "~/server/scrape";
@@ -81,6 +82,11 @@ function createJobProgressWriter(jobId: string) {
 }
 
 const handlers: Record<JobType, Handler> = {
+  SYNC_TIKTOK_FOLLOWERS: (payload, ctx) =>
+    syncTikTokFollowers(typeof payload.creatorId === "string" ? payload.creatorId : "", {
+      onProgress: ctx.onProgress,
+    }),
+
   DISCOVER_LOCAL_BUSINESSES: (payload, ctx) =>
     discoverCity(typeof payload.cityKey === "string" ? payload.cityKey : "", {
       limit: typeof payload.limit === "number" ? payload.limit : undefined,

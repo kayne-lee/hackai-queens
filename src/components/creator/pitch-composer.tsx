@@ -10,6 +10,7 @@ import {
   pitchTimeline,
   type Pitch,
 } from "~/components/creator/pitch-ui";
+import { IntroDraft } from "~/components/creator/intro-draft";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
@@ -70,40 +71,16 @@ function Chips<T extends string>({
 }
 
 /** Warm path first: when a mutual already worked with them, ask for an intro. */
-function WarmIntro({ mutuals, message }: { mutuals: string[]; message: string }) {
-  const [copied, setCopied] = useState(false);
+function WarmIntro({ mutuals, businessId }: { mutuals: string[]; businessId: string }) {
   return (
     <div className="rounded-chunky border-ink bg-rose-kiss-800 flex flex-col gap-3 border-2 p-4">
       <p className="text-ink text-sm font-black">
-        Your mutual {mutuals.map((m) => `@${m}`).join(", ")} already made a video for them.
+        {mutuals.map((m) => `@${m}`).join(", ")} from your circle already made a video for them.
       </p>
       <p className="text-ink text-sm">
         A warm intro from them usually gets a faster yes than a cold message. Ask them first.
       </p>
-      <div className="flex flex-wrap gap-2">
-        <BrutalButton
-          size="sm"
-          variant="accent"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(message);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1800);
-            } catch {
-              setCopied(false);
-            }
-          }}
-        >
-          {copied ? "Copied!" : "Copy Intro Request"}
-        </BrutalButton>
-        <BrutalButton
-          size="sm"
-          variant="ghost"
-          href={`https://www.tiktok.com/@${mutuals[0] ?? ""}`}
-        >
-          Open @{mutuals[0]} on TikTok
-        </BrutalButton>
-      </div>
+      <IntroDraft personHandle={mutuals[0] ?? ""} localBusinessId={businessId} />
     </div>
   );
 }
@@ -525,7 +502,7 @@ export function PitchComposer({
           ) : (
             <>
               {query.data.introMessage && (
-                <WarmIntro mutuals={query.data.mutuals} message={query.data.introMessage} />
+                <WarmIntro mutuals={query.data.mutuals} businessId={businessId} />
               )}
               <StartPitch
                 businessId={businessId}

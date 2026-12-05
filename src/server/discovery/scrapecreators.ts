@@ -378,6 +378,138 @@ export async function tiktokProfileBio(handle: string): Promise<TikTokProfileBio
   return { handle: user.uniqueId ?? handle, bio: user.signature ?? "", link: user.bioLink?.link ?? undefined };
 }
 
+const tiktokFollowersSchema = z
+  .object({
+    followers: z
+      .array(
+        z
+          .object({
+            unique_id: z.string().optional(),
+            nickname: z.string().optional(),
+            follower_count: z.number().optional(),
+            signature: z.string().optional(),
+          })
+          .partial(),
+      )
+      .optional(),
+    total: z.number().optional(),
+    min_time: z.union([z.number(), z.string()]).optional(),
+  })
+  .partial();
+
+export type TikTokFollower = {
+  handle: string;
+  nickname?: string;
+  followers?: number;
+  bio?: string;
+};
+
+export type TikTokFollowersPage = {
+  followers: TikTokFollower[];
+  total?: number;
+};
+
+/**
+ * A TikTok account's followers (newest first), paged 50 at a time via
+ * `min_time`. Costs 1 credit per uncached page; pages are cached 3 days per
+ * cursor, so a re-run walks the same cursors for free.
+ *
+ * Note: the sibling `/v1/tiktok/user/following` endpoint returns an empty list
+ * for every account (verified 2026-12-05, still charges a credit), so
+ * followers are the only social graph we can read.
+ */
+export async function tiktokFollowers(
+  handle: string,
+  options: { maxPages?: number; onPage?: (page: TikTokFollowersPage, fetched: number) => void } = {},
+): Promise<TikTokFollowersPage> {
+  const clean = handle.replace(/^@/, "").trim().toLowerCase();
+  const maxPages = options.maxPages ?? 200;
+  const seen = new Set<string>();
+  const all: TikTokFollower[] = [];
+  let total: number | undefined;
+  let cursor: string | undefined;
+
+  for (let page = 0; page < maxPages; page += 1) {
+    const params: Record<string, string> = { handle: clean, trim: "true" };
+    if (cursor) params.min_time = cursor;
+    const raw = await scGet("/v1/tiktok/user/followers", params, 3 * DAY, tiktokFollowersSchema);
+    const parsed = tiktokFollowersSchema.safeParse(raw).data;
+    if (!parsed) break;
+    total ??= parsed.total;
+
+    const batch: TikTokFollower[] = [];
+    for (const user of parsed.followers ?? []) {
+      const id = user.unique_id?.toLowerCase();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      batch.push({ handle: id, nickname: user.nickname, followers: user.follower_count, bio: user.signature });
+    }
+    all.push(...batch);
+    options.onPage?.({ followers: batch, total }, all.length);
+
+    const next = parsed.min_time === undefined ? undefined : String(parsed.min_time);
+    // Stop on an empty page, a missing/stuck cursor, or once we have everyone.
+    if (!batch.length || !next || next === cursor) break;
+    if (total !== undefined && all.length >= total) break;
+    cursor = next;
+  }
+  return { followers: all, total };
+}
+
+const tiktokFeedSchema = z
+  .object({
+    aweme_list: z
+      .array(
+        awemeSchema.extend({
+          author: z
+            .object({
+              unique_id: z.string().optional(),
+              nickname: z.string().optional(),
+              signature: z.string().optional(),
+              follower_count: z.number().optional(),
+            })
+            .partial()
+            .optional(),
+        }),
+      )
+      .optional(),
+  })
+  .partial();
+
+export type TikTokProfileFeed = {
+  handle: string;
+  nickname?: string;
+  bio?: string;
+  followers?: number;
+  videos: { url?: string; caption: string; postedAt?: string; views?: number; paidPartnership: boolean }[];
+};
+
+/**
+ * A TikTok account's bio + latest ~10 videos in one call (the profile fields
+ * ride along on each video's `author`). 1 credit, cached 7 days. Used to
+ * research a follower before drafting a warm intro.
+ */
+export async function tiktokProfileFeed(handle: string): Promise<TikTokProfileFeed | null> {
+  const clean = handle.replace(/^@/, "").trim().toLowerCase();
+  const raw = await scGet("/v3/tiktok/profile/videos", { handle: clean, trim: "true" }, 7 * DAY, tiktokFeedSchema);
+  const list = tiktokFeedSchema.safeParse(raw).data?.aweme_list ?? [];
+  const author = list.find((item) => item.author?.unique_id)?.author;
+  if (!list.length && !author) return null;
+  return {
+    handle: author?.unique_id?.toLowerCase() ?? clean,
+    nickname: author?.nickname,
+    bio: author?.signature,
+    followers: author?.follower_count,
+    videos: list.map((item) => ({
+      url: item.aweme_id ? `https://www.tiktok.com/@${clean}/video/${item.aweme_id}` : undefined,
+      caption: item.desc ?? "",
+      postedAt: toIso(item.create_time),
+      views: item.statistics?.play_count,
+      paidPartnership: Boolean(item.is_paid_partnership ?? item.is_ad),
+    })),
+  };
+}
+
 /**
  * Rewrite already-cached ScrapeCreators responses to just the fields we read
  * (see scGet). Run `bun scripts/compact-cache.ts` before committing the DB.
@@ -389,6 +521,8 @@ export async function compactScrapeCache(): Promise<{ rows: number; before: numb
     ["sc:/v1/instagram/profile?", igProfileSchema],
     ["sc:/v1/google/search?", googleSchema],
     ["sc:/v1/tiktok/profile?", tiktokProfileSchema],
+    ["sc:/v1/tiktok/user/followers?", tiktokFollowersSchema],
+    ["sc:/v3/tiktok/profile/videos?", tiktokFeedSchema],
   ];
   let rows = 0;
   let before = 0;
