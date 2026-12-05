@@ -68,7 +68,7 @@ export default function Home() {
             style={{ animationDelay: "1300ms" }}
           >
             <BrutalButton
-              href="/sign-up"
+              href="/sign-up?role=creator"
               size="lg"
               variant="primary"
               className="w-full sm:w-auto"
@@ -76,7 +76,7 @@ export default function Home() {
               Join as a creator
             </BrutalButton>
             <BrutalButton
-              href="/sign-up"
+              href="/sign-up?role=business"
               size="lg"
               variant="ghost"
               className="w-full sm:w-auto"

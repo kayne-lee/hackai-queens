@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { use, useState } from "react";
 
 import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
@@ -15,9 +15,19 @@ type Role = "CREATOR" | "BUSINESS";
 const inputClass =
   "w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
 
-export default function SignUpPage() {
+/** `?role=business` / `?role=creator` preselects the account type (landing CTAs). */
+function roleFromParam(value: string | string[] | undefined): Role {
+  return value === "business" ? "BUSINESS" : "CREATOR";
+}
+
+export default function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string | string[] }>;
+}) {
+  const { role: roleParam } = use(searchParams);
   const router = useRouter();
-  const [role, setRole] = useState<Role>("CREATOR");
+  const [role, setRole] = useState<Role>(() => roleFromParam(roleParam));
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
