@@ -57,6 +57,7 @@ src/
     liquikit/          # vendored LiquiKit (Base UI) components — do not hand-edit
     ui/                # design-system primitives: GlassCard, BrutalButton, Badge,
                        # SectionHeading (glass-first + neobrutalist accents)
+    onboarding/        # shared multi-step wizard shell (progress, nav, validation)
     glass-provider.tsx # GlassThemeProvider + GlassScope wrapper (in root layout)
     creator/ business/ portfolio/  # feature client components
   lib/
@@ -231,6 +232,14 @@ Key mutations:
   (`mx-auto`, margins) go on `rootClassName`. A plain `.glass-card >
   .glass-pane__content` rule in globals.css makes that wrapper fill stretched
   cards.
+- **Onboarding is a shared 5-step wizard.** `src/components/onboarding/wizard.tsx`
+  exports `Wizard` (controlled `current` + `steps` array, numbered indicator,
+  progress bar, Back/Next, per-step `isValid`/`onNext`), plus `WizardNotice`,
+  `WizardSummary`, and the form field consts (`fieldClass`, `labelClass`, …).
+  It is presentational — no tRPC — so both flows reuse it. Steps persist
+  progressively via each step's `onNext`; the final step calls `onComplete`.
+  Onboarding pages use `SectionHeading` + `GlassCard`; do not regress to the
+  old single-page `glass-surface` forms.
 
 ## 13. Routes
 
@@ -323,6 +332,13 @@ EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
   tokens/hard shadows/chunky radii in globals.css, flat cream + blueprint-grid
   body, and refactored landing/auth/dashboard/intros/portfolio/business/public
   portfolio surfaces. Documented LiquiKit's unlayered-CSS precedence quirk.
+- 2026-12-05 — Replaced the single-page creator/business onboarding forms with
+  a shared 5-step wizard (`src/components/onboarding/wizard.tsx`: progress bar,
+  numbered indicator, per-step validation + progressive persistence). Creator
+  steps: handle/socials → social prefill → portfolio → questionnaire → review.
+  Business steps: info/URLs → enrich → questions → budget → review. Answers are
+  deduped against fresh `getProfile` before `addAnswer`; wizard uses
+  `GlassCard`/`BrutalButton`/`Badge` + shared field consts.
 
 ## 20. Open TODOs / next steps
 
