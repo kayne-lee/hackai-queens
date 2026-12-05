@@ -5,6 +5,7 @@ import { importFollowerSnapshots } from "../src/server/connections/tiktok-follow
 import { DISCOVERY_CITIES, importCitySnapshot } from "../src/server/discovery";
 import { seedSamplePitches } from "./sample-pitches";
 import { seedSamplePortfolio } from "./sample-portfolio";
+import { loadCreatorSnapshot } from "./creator-snapshot";
 import { scraperService } from "../src/server/scrape";
 import type { ScrapeResult } from "../src/lib/json";
 
@@ -133,7 +134,21 @@ function hashtags(text: string | undefined): string[] {
 }
 
 async function scrapeProfiles() {
-  console.log("Scraping the live TikTok profile with the app's scraper service…");
+  // The committed snapshot (prisma/data/tiktok-creator.naveini.json) is the
+  // source of truth, so seeding never re-scrapes TikTok. Refresh it with
+  // `bun scripts/creator-snapshot.ts naveini`. Live scraping is only the
+  // fallback when the snapshot is missing.
+  const snapshot = await loadCreatorSnapshot("naveini");
+  if (snapshot) {
+    console.log(
+      `Loaded @naveini from snapshot — ${snapshot.followerCount ?? "?"} followers · ${
+        snapshot.posts?.length ?? 0
+      } posts (no scrape)`,
+    );
+    return snapshot;
+  }
+
+  console.log("No @naveini snapshot; scraping the live TikTok profile…");
   console.log("  → TikTok @naveini");
 
   // Creators are TikTok-first: TikTok is viewable without logging in, so this
