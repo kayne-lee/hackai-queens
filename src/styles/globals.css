@@ -150,12 +150,14 @@
   --cc-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Background blobs pop in, then float gently. */
+/* Background blobs pop in, then bob a couple of times at their own pace
+   (--float-dur set inline) and settle, finishing well inside 5s so the page
+   has no endless motion (WCAG 2.2.2). */
 .cc-blob {
   animation: cc-blob-pop 450ms var(--cc-out) both;
 }
 .cc-blob > * {
-  animation: cc-float 5s ease-in-out 600ms infinite alternate both;
+  animation: cc-float var(--float-dur, 1.8s) ease-in-out 500ms 2 alternate both;
 }
 @keyframes cc-blob-pop {
   from { transform: scale(0) rotate(-120deg); opacity: 0; }
@@ -163,8 +165,8 @@
   to { transform: none; opacity: 1; }
 }
 @keyframes cc-float {
-  from { transform: translateY(-6px); }
-  to { transform: translateY(8px); }
+  from { transform: none; }
+  to { transform: translateY(8px) rotate(4deg); }
 }
 
 /* The two arcs fly in from opposite corners and land. */

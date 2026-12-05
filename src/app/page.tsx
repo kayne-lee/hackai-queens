@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { BrandHero } from "~/components/brand-hero";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
@@ -33,21 +35,30 @@ export default function Home() {
           className="cc-blob pointer-events-none absolute -left-2 top-8 hidden h-20 w-20 lg:block"
           style={{ animationDelay: "0ms" }}
         >
-          <div className="h-full w-full rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal" />
+          <div
+            style={{ "--float-dur": "2s" } as CSSProperties}
+            className="h-full w-full rotate-12 rounded-chunky border-2 border-ink bg-rose-kiss-500 shadow-brutal"
+          />
         </div>
         <div
           aria-hidden
           className="cc-blob pointer-events-none absolute right-0 top-32 hidden h-14 w-14 lg:block"
           style={{ animationDelay: "70ms" }}
         >
-          <div className="h-full w-full -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal" />
+          <div
+            style={{ "--float-dur": "1.6s" } as CSSProperties}
+            className="h-full w-full -rotate-12 rounded-chunky border-2 border-ink bg-cool-sky-500 shadow-brutal"
+          />
         </div>
         <div
           aria-hidden
           className="cc-blob pointer-events-none absolute -bottom-6 right-24 hidden h-10 w-10 lg:block"
           style={{ animationDelay: "140ms" }}
         >
-          <div className="h-full w-full rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm" />
+          <div
+            style={{ "--float-dur": "1.8s" } as CSSProperties}
+            className="h-full w-full rotate-6 rounded-chunky border-2 border-ink bg-royal-gold-500 shadow-brutal-sm"
+          />
         </div>
 
         <BrandHero />
