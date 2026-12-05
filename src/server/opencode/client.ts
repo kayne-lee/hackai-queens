@@ -49,7 +49,14 @@ export async function isOpenCodeAvailable(): Promise<boolean> {
 const WORKSPACE = process.cwd();
 const DEFAULT_TIMEOUT_MS = 120_000;
 
-/** Run a single-shot agent prompt and return the assistant's text. */
+/**
+ * Run a full agent turn (including tool/MCP calls) and return the assistant's
+ * final text.
+ *
+ * Note: `sessions.generate()` only returns the first assistant message and does
+ * not wait for tool execution. The correct flow is prompt → wait for idle →
+ * read messages.
+ */
 export async function runAgentPrompt(
   prompt: string,
   timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -60,13 +67,28 @@ export async function runAgentPrompt(
     location: { directory: WORKSPACE },
   });
 
-  const generation = host.sessions.generate({
-    sessionID: session.id,
-    prompt,
-  });
+  const run = async () => {
+    await host.sessions.prompt({ sessionID: session.id, text: prompt });
+    await host.sessions.wait({ sessionID: session.id });
+    const messages = await host.sessions.context({ sessionID: session.id });
+    return assistantText(messages);
+  };
 
-  const result = await withTimeout(generation, timeoutMs);
-  return result.text;
+  return withTimeout(run(), timeoutMs);
+}
+
+function assistantText(
+  messages: Awaited<ReturnType<OpenCodeHost["sessions"]["context"]>>,
+): string {
+  const parts: string[] = [];
+  for (const message of messages) {
+    if (message.type === "assistant") {
+      for (const part of message.content) {
+        if (part.type === "text") parts.push(part.text);
+      }
+    }
+  }
+  return parts.join("\n").trim();
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
