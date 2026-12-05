@@ -17,8 +17,9 @@ function instagramPrompt(handle: string): string {
 Open https://www.instagram.com/${user}/ and read the public profile.
 Extract whatever is visible: display name, bio, follower count, average recent views, city,
 and the 10 most recent videos, newest first (caption, permalink, likes, views, postedAt, tagged @handles).
+For each post also include "thumbnail": the video cover image URL (og:image / poster), not the video file.
 ${JSON_ONLY}
-Shape: {"platform":"INSTAGRAM","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"likes":number,"views":number,"postedAt":string,"taggedHandles":string[]}]}`;
+Shape: {"platform":"INSTAGRAM","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"thumbnail":string,"likes":number,"views":number,"postedAt":string,"taggedHandles":string[]}]}`;
 }
 
 function tiktokPrompt(handle: string): string {
@@ -27,8 +28,9 @@ function tiktokPrompt(handle: string): string {
 Open https://www.tiktok.com/@${user} and read the profile and the post descriptions.
 Extract whatever is visible: display name, bio, follower count, average views, city,
 and the 10 most recent videos, newest first (description text, url, likes, views, postedAt, tagged @handles).
+For each post also include "thumbnail": the video cover image URL (poster), not the video file.
 ${JSON_ONLY}
-Shape: {"platform":"TIKTOK","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"likes":number,"views":number,"postedAt":string,"taggedHandles":string[]}]}`;
+Shape: {"platform":"TIKTOK","handle":"@${user}","displayName":string,"bio":string,"followerCount":number,"avgViews":number,"city":string,"posts":[{"caption":string,"url":string,"thumbnail":string,"likes":number,"views":number,"postedAt":string,"taggedHandles":string[]}]}`;
 }
 
 function degraded(

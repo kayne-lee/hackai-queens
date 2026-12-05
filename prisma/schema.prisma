@@ -102,10 +102,11 @@ model PortfolioItem {
   id          String   @id @default(cuid())
   creatorId   String
   type        String // VIDEO | IMAGE | PDF | LINK
-  url         String
-  title       String?
-  description String?
-  tags        String   @default("[]") // JSON string[]
+  url          String
+  thumbnailUrl String?
+  title        String?
+  description  String?
+  tags         String   @default("[]") // JSON string[]
   createdAt   DateTime @default(now())
 
   creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)

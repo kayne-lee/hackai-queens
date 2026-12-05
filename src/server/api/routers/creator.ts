@@ -8,6 +8,7 @@ import { scraperService } from "~/server/scrape";
 const portfolioInput = z.object({
   type: z.enum(["VIDEO", "IMAGE", "PDF", "LINK"]),
   url: z.string().min(1).max(2000),
+  thumbnailUrl: z.string().max(2000).optional(),
   title: z.string().max(160).optional(),
   description: z.string().max(1000).optional(),
   tags: z.array(z.string().max(40)).max(20).optional(),
@@ -90,6 +91,7 @@ export const creatorRouter = createTRPCRouter({
           creatorId,
           type: input.type,
           url: input.url,
+          thumbnailUrl: input.thumbnailUrl,
           title: input.title,
           description: input.description,
           tags: stringifyJson(input.tags ?? []),

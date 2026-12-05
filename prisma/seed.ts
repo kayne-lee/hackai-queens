@@ -262,6 +262,7 @@ async function seedScrapedCreator(
             create: latestVideos.map((post, index) => ({
               type: "VIDEO",
               url: post.url as string,
+              thumbnailUrl: post.thumbnail,
               title: (post.caption ?? `Post ${index + 1}`).slice(0, 100),
               description: post.caption,
               tags: JSON.stringify(

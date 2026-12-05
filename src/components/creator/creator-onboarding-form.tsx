@@ -23,6 +23,7 @@ export function CreatorOnboardingForm() {
     onSuccess: () => {
       setUrl("");
       setTitle("");
+      setThumbnail("");
       void utils.creator.getProfile.invalidate();
     },
   });
@@ -56,6 +57,7 @@ export function CreatorOnboardingForm() {
   }, [data]);
 
   const [url, setUrl] = useState("");
+  const [thumbnail, setThumbnail] = useState("");
   const [title, setTitle] = useState("");
   const [type, setType] = useState<"VIDEO" | "IMAGE" | "PDF" | "LINK">("VIDEO");
   const [uploading, setUploading] = useState(false);
@@ -289,6 +291,12 @@ export function CreatorOnboardingForm() {
           />
           <input
             className={inputClass}
+            placeholder="Thumbnail image URL (optional — shown instead of loading the video)"
+            value={thumbnail}
+            onChange={(e) => setThumbnail(e.target.value)}
+          />
+          <input
+            className={inputClass}
             placeholder="Title (optional)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -297,7 +305,12 @@ export function CreatorOnboardingForm() {
             type="button"
             disabled={!url || addItem.isPending}
             onClick={() =>
-              addItem.mutate({ type, url, title: title || undefined })
+              addItem.mutate({
+                type,
+                url,
+                thumbnailUrl: thumbnail || undefined,
+                title: title || undefined,
+              })
             }
             className="rounded-xl bg-cool-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-cool-sky-400 disabled:opacity-50"
           >

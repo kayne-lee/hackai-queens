@@ -172,6 +172,7 @@ export const portfolioRouter = createTRPCRouter({
           id: item.id,
           type: item.type,
           url: item.url,
+          thumbnailUrl: item.thumbnailUrl,
           title: item.title,
           description: item.description,
           tags: parseStringArray(item.tags),

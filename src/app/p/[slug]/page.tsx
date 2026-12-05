@@ -40,6 +40,7 @@ export default async function PublicPortfolioPage({
     id: item.id,
     type: item.type,
     url: item.url,
+    thumbnailUrl: item.thumbnailUrl,
     title: item.title,
     description: item.description,
     tags: parseStringArray(item.tags),
@@ -112,6 +113,19 @@ export default async function PublicPortfolioPage({
                           className="block rounded-2xl bg-white/70 p-4 shadow-sm outline-offset-2 hover:outline hover:outline-2"
                           style={{ outlineColor: theme.accent }}
                         >
+                          {item.thumbnailUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.thumbnailUrl}
+                              alt={item.title ?? "Video thumbnail"}
+                              loading="lazy"
+                              className="mb-3 aspect-video w-full rounded-xl object-cover"
+                            />
+                          ) : (
+                            <div className="mb-3 flex aspect-video w-full items-center justify-center rounded-xl bg-black/10 text-xs font-semibold uppercase tracking-wide opacity-50">
+                              {item.type}
+                            </div>
+                          )}
                           <p className="text-xs font-semibold uppercase tracking-wide opacity-60">
                             {item.type}
                           </p>
