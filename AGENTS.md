@@ -301,6 +301,15 @@ Key mutations:
   (`mx-auto`, margins) go on `rootClassName`. A plain `.glass-card >
   .glass-pane__content` rule in globals.css makes that wrapper fill stretched
   cards.
+- **Brand = Creator Circle** ("Turn your circle into brand deals." /
+  "Warm intros beat cold outreach"). Assets live in `public/brand/` (two-arc
+  mark in sky + rose with ink hard shadow, wordmark, horizontal/stacked
+  lockups, app icons, `intro.mp4`, `intro.html` with the brand notes). Use
+  `src/components/brand.tsx` (`BRAND` constants, `BrandMark`, `BrandLockup`)
+  and never hand-type the name or redraw the mark. Favicon is
+  `/brand/favicon.svg` + `/favicon.ico`; apple icon `/brand/apple-icon.png`
+  (PNG/ICO rendered from the SVGs with macOS `qlmanage` + `sips`). The brand
+  wordmark font is Geist 900, which matches the app font.
 - **Onboarding is a shared 5-step wizard.** `src/components/onboarding/wizard.tsx`
   exports `Wizard` (controlled `current` + `steps` array, numbered indicator,
   progress bar, Back/Next, per-step `isValid`/`onNext`), plus `WizardNotice`,
@@ -463,6 +472,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Documented macOS local setup (corepack pnpm, Bun installer,
   `CHROME_PATH`, per-machine `browse` MCP) and added `CHROME_PATH` to
   `.env.example`.
+
+- 2026-12-05 — Rebranded to **Creator Circle** using `public/brand/`: new
+  `src/components/brand.tsx`, logo in header + auth pages, landing hero
+  lockup + tagline + intro video, "Made with Creator Circle" footer on public
+  portfolios, SVG favicon/apple icon/OG metadata, renamed remaining
+  "UGC Connections" strings.
 
 ## 20. Open TODOs / next steps
 

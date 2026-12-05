@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
+import { BRAND, BrandLockup } from "~/components/brand";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
 
@@ -42,6 +43,13 @@ export default function SignInPage() {
 
   return (
     <main className="mx-auto flex max-w-md flex-col px-4 py-20">
+      <Link
+        href="/"
+        aria-label={`${BRAND.name} home`}
+        className="mb-6 self-center"
+      >
+        <BrandLockup className="h-10" />
+      </Link>
       <GlassCard brutal className="p-8">
         <p className="text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300">
           Welcome back

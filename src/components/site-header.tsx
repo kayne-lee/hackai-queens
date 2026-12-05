@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BRAND, BrandMark } from "~/components/brand";
 import { SignOutButton } from "~/components/sign-out-button";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
@@ -20,12 +21,13 @@ export async function SiteHeader() {
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-base font-black tracking-tight text-ink"
+            aria-label={`${BRAND.name} home`}
+            className="group flex items-center gap-2.5 text-lg font-black tracking-tight text-ink"
           >
-            <span className="inline-flex h-8 w-8 -rotate-6 items-center justify-center rounded-md border-2 border-ink bg-royal-gold-500 text-sm font-black text-ink shadow-brutal-sm transition-transform group-hover:rotate-0">
-              UC
+            <BrandMark className="h-9 w-9 transition-transform duration-200 group-hover:-rotate-12" />
+            <span className="hidden tracking-[-0.035em] sm:inline">
+              {BRAND.name}
             </span>
-            <span>UGC Connections</span>
           </Link>
 
           <nav className="flex items-center gap-2 text-sm">

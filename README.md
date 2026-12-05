@@ -1,4 +1,8 @@
-# Find connections for potential leads for content creators
+<p align="center"><img src="public/brand/horizontal.svg" alt="Creator Circle" width="420"></p>
+
+# Creator Circle
+
+**Turn your circle into brand deals.** Find connections for potential leads for content creators.
 
 As a content creator you often profit or monetize through brand deals. To find specific brands you have to research local businesses with a cold outreach for a potential opportunity. The problem is that a lot of time and energy is used for this discovery process and often leads to response saying that they don't hire UGC Creators.
 

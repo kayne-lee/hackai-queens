@@ -1,3 +1,4 @@
+import { BRAND, BrandMark } from "~/components/brand";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
@@ -44,20 +45,28 @@ export default function Home() {
         <div className="relative mx-auto max-w-3xl text-center">
           <Badge tone="gold">
             <span className="h-2 w-2 rounded-full bg-rose-kiss-500" />
-            Warm intros beat cold outreach
+            {BRAND.promise}
           </Badge>
 
-          <h1 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight text-ink sm:text-6xl">
-            Find brand deals through{" "}
-            <span className="bg-royal-gold-500 px-2 text-ink [box-decoration-break:clone]">
-              people, not cold calls
+          <h1 className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+            <BrandMark className="h-20 w-20 sm:h-28 sm:w-28" />
+            <span className="text-5xl font-black leading-none tracking-[-0.035em] text-ink sm:text-7xl">
+              {BRAND.name}
             </span>
           </h1>
 
+          <p className="mt-6 text-2xl font-bold tracking-tight text-ink sm:text-4xl">
+            Turn your circle into{" "}
+            <span className="bg-royal-gold-500 px-2 text-ink [box-decoration-break:clone]">
+              brand deals.
+            </span>
+          </p>
+
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200">
-            Turn your existing connections into warm introductions, discover
-            local brands that already hire UGC creators, and build a targeted
-            portfolio for every single pitch.
+            Your mutuals already know the brands you want to work with.
+            Creator Circle turns those connections into warm intros, finds
+            local businesses that already hire UGC creators, and builds a
+            targeted portfolio for every pitch.
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -78,6 +87,25 @@ export default function Home() {
               I&apos;m a business
             </BrutalButton>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="intro-heading" className="mt-20">
+        <h2 id="intro-heading" className="sr-only">
+          Meet {BRAND.name}
+        </h2>
+        <div className="mx-auto max-w-4xl overflow-hidden rounded-chunky border-2 border-ink bg-bright-snow shadow-brutal-lg">
+          <video
+            src="/brand/intro.mp4"
+            className="block aspect-video w-full"
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls
+            preload="metadata"
+            aria-label={`${BRAND.name} intro: ${BRAND.tagline}`}
+          />
         </div>
       </section>
 
@@ -111,7 +139,7 @@ export default function Home() {
             Make your next deal a warm one.
           </h2>
           <p className="mt-1 max-w-xl text-cool-sky-200">
-            Creators and local brands, in one place. Build a portfolio, find
+            Creators and local brands, in one circle. Build a portfolio, find
             your mutuals, and pitch with confidence.
           </p>
         </div>

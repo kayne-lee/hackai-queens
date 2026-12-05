@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { BRAND, BrandMark } from "~/components/brand";
 import {
   parseJson,
   parseStringArray,
@@ -193,6 +194,13 @@ export default async function PublicPortfolioPage({
           style={{ borderColor: foreground }}
         >
           Let&apos;s work together · {creatorName}
+          <a
+            href="/"
+            className="mt-4 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.15em] opacity-80 transition hover:opacity-100"
+          >
+            <BrandMark variant="flat" className="h-4 w-4" />
+            Made with {BRAND.name}
+          </a>
         </footer>
       </div>
     </main>

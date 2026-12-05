@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Circle Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a pitch-opening sting, loud and playful but tidy
+   IDEA the app's own neobrutalist UI: ink outlines, hard offset shadows, a button you can press
+   PICTURE the two-arc mark assembling, stamping down and "clicking" like a BrutalButton
+   COLOUR snow ground with blueprint grid, ink #082338, sky #5AA9E6, rose #FF6392, gold #FFE45E
+   TYPE Geist 900 wordmark, Geist 700 tagline
+   LAYOUT fixed 1920x1080 stage scaled to fit any screen; lockup centred, tagline under it */
+:root{color-scheme:light;--ink:#082338;--navy:#114770;--sky:#5AA9E6;--rose:#FF6392;--gold:#FFE45E;--snow:#F9F9F9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--snow);color:var(--ink);font-family:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center;overflow:hidden;cursor:pointer;
+  background-color:var(--snow);
+  background-image:linear-gradient(to right,rgba(8,35,56,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(8,35,56,.06) 1px,transparent 1px);
+  background-size:48px 48px;background-position:-1px -1px}
+.blob{position:absolute;will-change:transform}
+.blob i{display:block;width:100%;height:100%;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);animation:float 5s ease-in-out infinite alternate}
+.b1{left:150px;top:150px;width:190px;height:190px}.b1 i{background:var(--rose);border-radius:34px;--r:-10deg}
+.b2{right:190px;top:300px;width:120px;height:120px}.b2 i{background:var(--sky);border-radius:26px;--r:12deg;animation-duration:6s}
+.b3{right:330px;bottom:200px;width:84px;height:84px}.b3 i{background:var(--gold);border-radius:24px;--r:-6deg;animation-duration:4.2s}
+.b4{left:300px;bottom:150px;width:64px;height:64px}.b4 i{background:var(--sky);border-radius:50%;--r:0deg;animation-duration:5.5s}
+@keyframes float{from{transform:translateY(-10px) rotate(var(--r))}to{transform:translateY(12px) rotate(calc(var(--r) + 4deg))}}
+.badge{position:absolute;left:50%;top:232px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--gold);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);font-weight:700;font-size:26px;letter-spacing:.02em;white-space:nowrap}
+.badge b{width:14px;height:14px;border-radius:50%;background:var(--rose);border:2px solid var(--ink)}
+.lockup{position:absolute;left:0;right:0;top:360px;display:flex;align-items:center;justify-content:center;gap:48px}
+.mark{position:relative;width:270px;height:270px;flex:none}
+.mark svg.arc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sh{fill:var(--ink);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.fa{stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.burst{position:absolute;inset:-70px;pointer-events:none}
+.burst span{position:absolute;left:50%;top:50%;width:46px;height:10px;margin:-5px 0 0 -23px;border-radius:6px;background:var(--gold);border:3px solid var(--ink);opacity:0}
+.word{display:flex;font-weight:900;font-size:176px;letter-spacing:-.035em;line-height:1;white-space:nowrap}
+.word span{display:inline-block;will-change:transform}
+.word .sp{width:.26em}
+.tag{position:absolute;left:0;right:0;top:720px;text-align:center;font-weight:700;font-size:58px;letter-spacing:-.02em}
+.hl{position:relative;display:inline-block;padding:0 14px;margin-left:6px}
+.hl::before{content:"";position:absolute;inset:4px 0 0;background:var(--gold);z-index:-1;transform:scaleX(var(--hx,1));transform-origin:left}
+.hl{isolation:isolate}
+.hud{position:fixed;right:16px;bottom:16px;display:flex;gap:10px;align-items:center;transition:opacity .4s}
+.hud.off{opacity:0;pointer-events:none}
+.hud small{font-size:14px;color:var(--navy);background:rgba(249,249,249,.9);padding:6px 10px;border-radius:8px;border:2px solid var(--ink)}
+.hud button{width:44px;height:44px;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;color:var(--ink);padding:0}
+.hud button:hover{background:#deeefa}
+.hud button:active{transform:translate(2px,2px);box-shadow:none}
+.hud button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media(max-width:600px){.hud small{display:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Creator Circle logo animation: Turn your circle into brand deals.">
+  <div class="blob b1"><i></i></div>
+  <div class="blob b2"><i></i></div>
+  <div class="blob b3"><i></i></div>
+  <div class="blob b4"><i></i></div>
+  <div class="badge" id="badge"><b></b>Warm intros beat cold outreach</div>
+  <div class="lockup">
+    <div class="mark" id="mark">
+      <div class="burst" id="burst"></div>
+      <svg class="arc" id="arcA" viewBox="0 0 136 136"><g class="sh"><path d="M0.5 80.5H26A58 58 0 0 0 84 22.5V4.5H56V22.5A30 30 0 0 1 26 52.5H0.5Z"/></g><path class="fa" fill="#5AA9E6" d="M0.5 80.5H26A58 58 0 0 0 84 22.5V4.5H56V22.5A30 30 0 0 1 26 52.5H0.5Z"/></svg>
+      <svg class="arc" id="arcB" viewBox="0 0 136 136"><g class="sh"><path d="M135.5 55.5H109A58 58 0 0 0 51 113.5V131.5H79V113.5A30 30 0 0 1 109 83.5H135.5Z"/></g><path class="fa" fill="#FF6392" d="M135.5 55.5H109A58 58 0 0 0 51 113.5V131.5H79V113.5A30 30 0 0 1 109 83.5H135.5Z"/></svg>
+    </div>
+    <div class="word" id="word">Creator Circle</div>
+  </div>
+  <div class="tag" id="tag">Turn your circle into <span class="hl" id="hl">brand deals.</span></div>
+</div>
+<div class="hud" id="hud">
+  <small>Space to replay · F for full screen</small>
+  <button id="replay" aria-label="Replay animation" title="Replay (Space)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  <button id="full" aria-label="Full screen" title="Full screen (F)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), hud = $("hud"), word = $("word"), burst = $("burst");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Fit the 1920x1080 stage into the window.
+  const fit = () => stage.style.setProperty("--s", Math.min(innerWidth / 1920, innerHeight / 1080));
+  addEventListener("resize", fit); fit();
+
+  // Split the wordmark into letters.
+  word.innerHTML = [...word.textContent].map((c) => c === " " ? '<span class="sp"></span>' : `<span>${c}</span>`).join("");
+  const letters = [...word.querySelectorAll("span:not(.sp)")];
+  burst.innerHTML = Array.from({ length: 8 }, (_, i) => `<span style="--a:${i * 45}deg"></span>`).join("");
+  const rays = [...burst.children];
+
+  const blobs = [...document.querySelectorAll(".blob")];
+  const arcA = $("arcA"), arcB = $("arcB"), mark = $("mark");
+  const shA = arcA.querySelector(".sh"), shB = arcB.querySelector(".sh");
+  const SPRING = "cubic-bezier(.34,1.56,.64,1)", OUT = "cubic-bezier(.22,1,.36,1)";
+  let anims = [], loopTimer = 0;
+
+  const run = (el, frames, opts) => { const a = el.animate(frames, { fill: "both", ...opts }); anims.push(a); return a; };
+
+  function play() {
+    anims.forEach((a) => a.cancel()); anims = [];
+    clearTimeout(loopTimer);
+    if (reduce) { $("hl").style.setProperty("--hx", 1); return; }
+
+    run(stage, [{ backgroundPosition: "-1px 47px", opacity: .4 }, { backgroundPosition: "-1px -1px", opacity: 1 }], { duration: 600, easing: OUT });
+
+    blobs.forEach((b, i) => run(b, [
+      { transform: "scale(0) rotate(-120deg)", opacity: 0 },
+      { transform: "scale(1.15) rotate(8deg)", opacity: 1, offset: .7 },
+      { transform: "scale(1) rotate(0)", opacity: 1 }
+    ], { duration: 650, delay: 120 + i * 110, easing: OUT }));
+
+    // Arcs fly in from opposite corners, overshoot, land.
+    run(arcA, [
+      { transform: "translate(-560px,-420px) rotate(-75deg) scale(.55)", opacity: 0 },
+      { opacity: 1, offset: .25 },
+      { transform: "translate(12px,10px) rotate(5deg) scale(1.04)", offset: .72 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 760, delay: 480, easing: OUT });
+    run(arcB, [
+      { transform: "translate(560px,420px) rotate(75deg) scale(.55)", opacity: 0 },
+      { opacity: 1, offset: .25 },
+      { transform: "translate(-12px,-10px) rotate(-5deg) scale(1.04)", offset: .72 },
+      { transform: "none", opacity: 1 }
+    ], { duration: 760, delay: 640, easing: OUT });
+
+    // Hard shadows "stamp" out once each arc lands.
+    run(shA, [{ transform: "translate(0px,0px)" }, { transform: "translate(7px,7px)" }, { transform: "translate(5px,5px)" }], { duration: 380, delay: 1180, easing: OUT });
+    run(shB, [{ transform: "translate(0px,0px)" }, { transform: "translate(7px,7px)" }, { transform: "translate(5px,5px)" }], { duration: 380, delay: 1340, easing: OUT });
+
+    // The mark gets pressed like a BrutalButton, then pops back.
+    run(mark, [
+      { transform: "translate(0,0)" },
+      { transform: "translate(9px,9px)", offset: .25 },
+      { transform: "translate(-3px,-3px) scale(1.04)", offset: .6 },
+      { transform: "translate(0,0) scale(1)" }
+    ], { duration: 560, delay: 1760, easing: "ease-out" });
+    [shA, shB].forEach((s) => run(s, [
+      { transform: "translate(5px,5px)" }, { transform: "translate(0px,0px)", offset: .25 }, { transform: "translate(6px,6px)", offset: .6 }, { transform: "translate(5px,5px)" }
+    ], { duration: 560, delay: 1760, easing: "ease-out", composite: "replace" }));
+    rays.forEach((r, i) => {
+      const a = i * 45;
+      run(r, [
+        { transform: `rotate(${a}deg) translateX(150px) scaleX(.2)`, opacity: 0 },
+        { transform: `rotate(${a}deg) translateX(190px) scaleX(1)`, opacity: 1, offset: .35 },
+        { transform: `rotate(${a}deg) translateX(230px) scaleX(.4)`, opacity: 0 }
+      ], { duration: 520, delay: 1860, easing: OUT });
+    });
+
+    // Letters drop in one by one.
+    letters.forEach((l, i) => {
+      const tilt = ((i * 37) % 30) - 15;
+      run(l, [
+        { transform: `translateY(-160px) rotate(${tilt}deg)`, opacity: 0 },
+        { opacity: 1, offset: .3 },
+        { transform: "translateY(12px) rotate(0deg)", offset: .7 },
+        { transform: "none", opacity: 1 }
+      ], { duration: 620, delay: 1980 + i * 48, easing: OUT });
+    });
+
+    run($("badge"), [
+      { transform: "translateX(-50%) translateY(-40px) scale(.85)", opacity: 0 },
+      { transform: "translateX(-50%) translateY(6px) scale(1.02)", opacity: 1, offset: .7 },
+      { transform: "translateX(-50%) translateY(0) scale(1)", opacity: 1 }
+    ], { duration: 560, delay: 2700, easing: OUT });
+
+    run($("tag"), [{ transform: "translateY(30px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 520, delay: 2950, easing: OUT });
+    const hl = $("hl");
+    hl.style.setProperty("--hx", 0);
+    const hlT = setTimeout(() => sweep(hl), 3300);
+    anims.push({ cancel: () => clearTimeout(hlT) });
+
+    if (location.hash === "#loop") loopTimer = setTimeout(play, 9000);
+  }
+
+  // Gold highlight sweep (animated with rAF so it works without @property support).
+  function sweep(el) {
+    const t0 = performance.now(), d = 480;
+    const step = (t) => { const p = Math.min(1, (t - t0) / d); el.style.setProperty("--hx", 1 - (1 - p) ** 3); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  async function toggleFull() {
+    try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch (e) { /* not allowed here */ }
+  }
+
+  // Controls auto-hide; any mouse movement brings them back.
+  let hudT = 0;
+  const wake = () => { hud.classList.remove("off"); clearTimeout(hudT); hudT = setTimeout(() => hud.classList.add("off"), 2500); };
+  addEventListener("mousemove", wake); wake();
+
+  stage.addEventListener("click", play);
+  $("replay").addEventListener("click", (e) => { e.stopPropagation(); play(); });
+  $("full").addEventListener("click", (e) => { e.stopPropagation(); toggleFull(); });
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space" || e.key === "Enter" || e.key === "r" || e.key === "R") { e.preventDefault(); play(); }
+    else if (e.key === "f" || e.key === "F") toggleFull();
+  });
+  addEventListener("hashchange", play);
+
+  // Start once the font is ready (or after a short wait) so letters animate in Geist.
+  const start = () => play();
+  Promise.race([document.fonts ? document.fonts.load('900 176px Geist') : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]).then(start, start);
+}
+</script>
+</body>
+</html>
