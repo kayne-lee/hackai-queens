@@ -756,6 +756,10 @@ Key mutations:
   Sections: `hero-stage` ("TikTok in, portfolio out": phone playing a TikTok
   → marching arrow through the mark → portfolio link card, plus stickers),
   `circle-flow` (mutuals orbit the creator; hot mutuals unlock intro tickets),
+  `local-scan` (the second way in, after the circle: a stylized city map
+  with mapped spots as dots and creator-ready spots highlighted, one opened
+  spot card, three research steps, and live `LocalBusiness` counts passed
+  from `page.tsx`; hidden when the DB has none),
   `pinned-steps` (300vh sticky split: step rail + phone screen swaps, md+
   only), `portfolio-deck` (two rows of portfolio link cards sliding opposite
   ways), `coach-demo` (Nova chat). Compositions deliberately differ from
@@ -1248,6 +1252,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Header shows a profile chip (gold initial + first name from
   `CreatorProfile.name`, links to `/creator/profile`, ghost `BrutalButton`)
   instead of the bare account name.
+- 2026-12-05 — **Landing: local brands.** New "Local Brands That Already
+  Work with Creators" section (`landing/local-scan.tsx`) explains discovery:
+  map every food spot, check who already posts with creators (IG collabs,
+  TikToks naming them, paid partnerships), then contact + drafted pitch.
+  Live counts (spots mapped / already work with creators / cities) come from
+  `LocalBusiness`. Hero line, step 2 and FAQ now cover both ways in.
 
 - 2026-12-05 — **Simplified 3-step onboarding** (`/creator/onboarding`):
   TikTok handle → preferred name (+ optional Kingston/Toronto city) → Nova plan
