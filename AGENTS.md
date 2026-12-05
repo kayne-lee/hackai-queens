@@ -211,7 +211,7 @@ Key mutations:
 - Exact palette (full 100–900 scales in `src/styles/globals.css`):
   `cool_sky #5aa9e6`, `sky_blue #7fc8f8`, `bright_snow #f9f9f9`,
   `royal_gold #ffe45e`, `rose_kiss #ff6392`. Light theme only.
-- `visually` keep the `glass-surface` utility for non-LiquiKit cards.
+- Keep the `glass-surface` utility for non-LiquiKit cards.
 
 ## 13. Routes
 
