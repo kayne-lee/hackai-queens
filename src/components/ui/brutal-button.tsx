@@ -13,7 +13,7 @@ export type BrutalButtonVariant = "primary" | "accent" | "danger" | "ghost";
 export type BrutalButtonSize = "sm" | "md" | "lg";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-chunky border-2 border-ink font-bold tracking-tight transition-[transform,box-shadow,background-color,color] duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-kiss-500 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:pointer-events-none disabled:translate-x-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none";
+  "inline-flex items-center justify-center gap-2 rounded-chunky border-2 border-ink font-bold tracking-tight transition-[transform,box-shadow,background-color,color] duration-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:pointer-events-none disabled:translate-x-0 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none";
 
 const VARIANTS: Record<BrutalButtonVariant, string> = {
   primary: "bg-cool-sky-500 text-ink shadow-brutal hover:bg-cool-sky-400",
