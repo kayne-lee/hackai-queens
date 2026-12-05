@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { BRAND, BrandMark } from "~/components/brand";
+import { Markdown } from "~/components/ui/markdown";
 import {
   parseJson,
   parseStringArray,
@@ -197,9 +198,9 @@ export default async function PublicPortfolioPage({
                 />
                 <h2 className="text-xl font-bold">Personal Brand Plan</h2>
               </div>
-              <p className="mt-2 whitespace-pre-line leading-relaxed opacity-80">
-                {portfolio.creator.brandPlan}
-              </p>
+              <div className="mt-2 opacity-80">
+                <Markdown>{portfolio.creator.brandPlan}</Markdown>
+              </div>
             </section>
           ) : null}
         </div>

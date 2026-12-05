@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { fieldClass, hintClass } from "~/components/onboarding/wizard";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { Markdown } from "~/components/ui/markdown";
 import { api } from "~/trpc/react";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -150,12 +151,20 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
               message.role === "user" ? USER_BUBBLE : ASSISTANT_BUBBLE
             }
           >
-            {message.content}
+            {message.role === "assistant" ? (
+              <Markdown>{message.content}</Markdown>
+            ) : (
+              message.content
+            )}
           </div>
         ))}
         {sending ? (
           <div className={ASSISTANT_BUBBLE}>
-            {streaming || <span className="animate-pulse">▍</span>}
+            {streaming ? (
+              <Markdown>{streaming}</Markdown>
+            ) : (
+              <span className="animate-pulse">▍</span>
+            )}
           </div>
         ) : null}
       </div>
@@ -165,9 +174,9 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
           <p className="text-royal-gold-100 text-[0.7rem] font-black uppercase tracking-[0.16em]">
             Nova&apos;s proposed plan
           </p>
-          <p className="text-royal-gold-100 mt-2 whitespace-pre-line text-sm leading-relaxed">
-            {proposed}
-          </p>
+          <div className="text-royal-gold-100 mt-2">
+            <Markdown>{proposed}</Markdown>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <BrutalButton
               type="button"
@@ -217,9 +226,9 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
           <p className="text-cool-sky-300 text-[0.7rem] font-black uppercase tracking-[0.16em]">
             Your saved plan
           </p>
-          <p className="text-ink mt-2 whitespace-pre-line text-sm leading-relaxed">
-            {plan}
-          </p>
+          <div className="text-ink mt-2">
+            <Markdown>{plan}</Markdown>
+          </div>
           {saved ? (
             <p className="text-cool-sky-300 mt-2 text-sm font-medium">
               Saved to your portfolio.

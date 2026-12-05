@@ -345,6 +345,12 @@ Key mutations:
   Onboarding pages use `SectionHeading` + `GlassCard`; do not regress to the
   old single-page `glass-surface` forms.
 
+- **Agent/chat responses render Markdown** via `src/components/ui/markdown.tsx`
+  (`react-markdown` + `remark-gfm`; safe by default — no raw HTML). Used in the
+  brand-plan chat (live stream, proposed plan, saved plan) and the public
+  portfolio's Personal Brand Plan. The agent prompt (`brand-plan.md`) may use
+  bold / short lists / links.
+
 ## 13. Routes
 
 - `/` landing · `/sign-in` · `/sign-up` · `/dashboard` (role redirect)
@@ -545,6 +551,12 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   press/ray/stamp tuning; tagline inside the h1. New sections: For creators /
   For brands, How it works, sample portfolio link (`/p/demo-sample`), FAQ.
   Share card `opengraph-image.tsx` + `SITE_URL` metadataBase.
+
+- 2026-12-05 — Agent/chat responses now **render Markdown** via
+  `src/components/ui/markdown.tsx` (`react-markdown` + `remark-gfm`, no raw
+  HTML). Applied to the brand-plan chat (streaming bubble, proposed + saved
+  plan) and the public portfolio's Personal Brand Plan; the coach prompt may now
+  use bold/lists/links.
 
 ## 20. Open TODOs / next steps
 
