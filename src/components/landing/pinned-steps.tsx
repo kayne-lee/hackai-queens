@@ -51,12 +51,9 @@ export function PinnedSteps() {
     >
       <div className="grid items-center gap-10 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:grid-cols-[1fr_auto] md:gap-16">
         <div>
-          <p className="text-rose-kiss-300 text-xs font-black tracking-[0.2em] uppercase">
-            How it works
-          </p>
           <h2
             id="how-heading"
-            className="text-ink mt-2 max-w-md text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
+            className="text-ink max-w-md text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
           >
             From follower list to brand deal
           </h2>
@@ -102,7 +99,7 @@ export function PinnedSteps() {
           aria-hidden
           className="relative mx-auto hidden h-[min(36rem,calc(100vh-9rem))] md:block"
         >
-          <div className="cc-step-tilt h-full">
+          <div className="h-full -rotate-2">
             <PhoneFrame className="h-full w-auto">
               <div className="relative flex-1">
                 {SCREENS.map((screen, i) => (

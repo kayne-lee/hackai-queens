@@ -133,21 +133,11 @@
 
 /* ── Brand hero intro ────────────────────────────────────────────────────────
    A fast (~0.75s) take on public/brand/intro.html, used by
-   src/components/brand-hero.tsx and the landing-page blobs. Every element's
+   src/components/brand-hero.tsx and the landing hero copy. Every element's
    resting style is its final frame (`animation-fill-mode: both`), so reduced
    motion just turns the animations off. */
 :root {
   --cc-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Background blobs just pop in (no idle motion). */
-.cc-blob {
-  animation: cc-blob-pop 350ms var(--cc-out) both;
-}
-@keyframes cc-blob-pop {
-  from { transform: scale(0) rotate(-120deg); opacity: 0; }
-  70% { transform: scale(1.12) rotate(6deg); opacity: 1; }
-  to { transform: none; opacity: 1; }
 }
 
 /* The two arcs fly in from opposite corners and land. */
@@ -244,7 +234,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cc-hero *,
   .cc-hero *::before,
-  .cc-blob,
   .cc-rise,
   .cc-nudge {
     animation: none !important;
@@ -257,7 +246,8 @@
    - `[data-progress]` gets a live `--p`; pin tracks also get `data-step`.
    Anything hidden/offset is gated on `html.cc-motion-on`, which is never set
    without JS or with reduced motion, so the static page is always complete.
-   Reveals use the individual `translate`/`rotate`/`scale` properties so they
+   Reveals are kept for the brand-plan chat bubbles only (the chat playing out is
+   the demo); they use the individual `translate`/`scale` properties so they
    compose with Tailwind transforms; stagger with inline `--reveal-delay`. */
 
 /* Reveals */
@@ -265,73 +255,29 @@
   transition:
     opacity 450ms var(--cc-out),
     translate 650ms var(--cc-out),
-    rotate 650ms var(--cc-out),
     scale 650ms var(--cc-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .cc-motion-on [data-reveal]:not([data-revealed]) {
   opacity: 0;
-  translate: 0 32px;
 }
-/* Cards land like a stamp: tilted and a touch small, then settle. */
-.cc-motion-on [data-reveal="stamp"]:not([data-revealed]) {
-  translate: 0 56px;
-  rotate: -2.5deg;
-  scale: 0.94;
-}
-.cc-motion-on [data-reveal="stamp-r"]:not([data-revealed]) {
-  translate: 0 56px;
-  rotate: 2.5deg;
-  scale: 0.94;
-}
-/* Pops slide in from the connector side with a springy overshoot. */
-[data-reveal="pop"],
+/* Bubbles pop up with a springy overshoot. */
 [data-reveal="bubble"] {
   transition-timing-function: var(--cc-out), cubic-bezier(0.34, 1.56, 0.64, 1),
-    var(--cc-out), cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.cc-motion-on [data-reveal="pop"]:not([data-revealed]) {
-  translate: -28px 0;
-  scale: 0.9;
+    cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .cc-motion-on [data-reveal="bubble"]:not([data-revealed]) {
   translate: 0 14px;
   scale: 0.85;
 }
-/* Number badges pop in just after their card. */
-[data-reveal] .cc-pop {
-  transition: scale 380ms cubic-bezier(0.34, 1.7, 0.64, 1);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 220ms);
-}
-.cc-motion-on [data-reveal]:not([data-revealed]) .cc-pop {
-  scale: 0;
-}
 
-/* Hero stage: layered parallax (`--p` = viewports scrolled, `--depth` per
-   layer), a marching arrow, and stickers that wobble/spin. */
-.cc-motion-on .cc-parallax {
-  transform: translate3d(0, calc(var(--p, 0) * var(--depth, 1) * -140px), 0);
-  will-change: transform;
-}
-.cc-float {
-  animation: cc-float 7s ease-in-out infinite;
-}
-@keyframes cc-float {
-  50% { transform: translateY(-9px); }
-}
+/* Hero stage: the dashed arrow marches (the hero's only idle motion). */
 .cc-march {
   stroke-dasharray: 10 12;
   animation: cc-march 900ms linear infinite;
 }
 @keyframes cc-march {
   to { stroke-dashoffset: -22; }
-}
-.cc-wobble {
-  animation: cc-wobble 3.2s ease-in-out infinite;
-}
-@keyframes cc-wobble {
-  0%, 100% { rotate: -6deg; }
-  50% { rotate: 6deg; }
 }
 /* TikTok playhead creeping along the bottom of the video. */
 .cc-playhead {
@@ -344,14 +290,11 @@
   to { transform: scaleX(1); }
 }
 
-/* Orbit: mutuals circle the creator. The ring spins slowly on its own
-   (`rotate`) and scroll adds a turn (`transform`); each chip undoes both so
-   it stays upright. Radius is in container units of the square stage. */
+/* Orbit: mutuals circle the creator. Scroll turns the ring (`transform`);
+   each chip undoes it so it stays upright. Radius is in container units of
+   the square stage. */
 .cc-orbit-stage {
   container-type: inline-size;
-}
-.cc-orbit {
-  animation: cc-orbit 60s linear infinite;
 }
 .cc-motion-on .cc-orbit {
   transform: rotate(calc(var(--p, 0.5) * 140deg));
@@ -359,32 +302,9 @@
 .cc-orbit-slot {
   transform: rotate(var(--a)) translateX(44cqw) rotate(calc(var(--a) * -1));
 }
-.cc-orbit-upright {
-  animation: cc-orbit 60s linear infinite reverse;
-}
 .cc-motion-on .cc-orbit-upright {
   transform: rotate(calc(var(--p, 0.5) * -140deg));
 }
-@keyframes cc-orbit {
-  to { rotate: 360deg; }
-}
-.cc-hot {
-  animation: cc-hot 2.4s ease-in-out infinite;
-}
-@keyframes cc-hot {
-  50% { box-shadow: 2px 2px 0 var(--color-ink), 0 0 0 6px rgb(255 99 146 / 0.3); }
-}
-.cc-node-pulse {
-  animation: cc-node-pulse 2.6s ease-in-out infinite;
-}
-@keyframes cc-node-pulse {
-  50% {
-    box-shadow:
-      0 0 0 10px rgb(255 99 146 / 0.16),
-      0 0 0 22px rgb(90 169 230 / 0.12);
-  }
-}
-
 /* Pinned steps. Static default: every step shown, finished portfolio on
    the phone. With motion on (md+), `data-step` on the track picks the screen
    and lights the active step; the rail fill follows `--p`. */
@@ -413,9 +333,6 @@
 }
 .cc-step-text {
   transition: opacity 350ms var(--cc-out), translate 450ms var(--cc-out);
-}
-.cc-step-tilt {
-  transition: rotate 700ms var(--cc-out);
 }
 .cc-step-thumb,
 .cc-step-check,
@@ -454,10 +371,6 @@
     scale: 1.18;
     box-shadow: 4px 4px 0 var(--color-ink);
   }
-  /* The phone rocks a little between scenes. */
-  .cc-motion-on .cc-pin[data-step="0"] .cc-step-tilt { rotate: -3deg; }
-  .cc-motion-on .cc-pin[data-step="1"] .cc-step-tilt { rotate: 2deg; }
-  .cc-motion-on .cc-pin[data-step="2"] .cc-step-tilt { rotate: -1deg; }
   /* Import: covers drop in and get checked while it's the active step. */
   .cc-motion-on .cc-pin:not([data-step="0"]) .cc-step-thumb { opacity: 0; translate: 0 10px; }
   .cc-motion-on .cc-pin:not([data-step="0"]) .cc-step-check { scale: 0; }
@@ -473,7 +386,7 @@
   will-change: translate;
 }
 
-/* Nova typing dots. */
+/* Brand-plan chat typing dots. */
 .cc-typing > span {
   animation: cc-typing 1.2s ease-in-out infinite;
 }
@@ -486,21 +399,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal],
-  [data-reveal] .cc-pop,
   .cc-screen,
   .cc-step-text,
-  .cc-step-dot,
-  .cc-step-tilt {
+  .cc-step-dot {
     transition: none !important;
   }
-  .cc-float,
   .cc-march,
-  .cc-wobble,
   .cc-playhead,
-  .cc-orbit,
-  .cc-orbit-upright,
-  .cc-hot,
-  .cc-node-pulse,
   .cc-typing > span {
     animation: none !important;
   }
@@ -538,4 +443,44 @@
   width: 0.5em;
   height: 0.5em;
   border-radius: 0.15em;
+}
+/* Scrape progress and skeletons at app scale: 2px borders, the brutal shadow
+   tokens and the chunky radius, so loaders match the cards around them. The
+   moving bar already says "working", so the step label has no blinking dot. */
+.cc-progress .cc-progress__step {
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-brutal-sm);
+}
+.cc-progress .cc-progress__step::before {
+  content: none;
+}
+.cc-progress .cc-progress__track {
+  height: 18px;
+  border-width: 2px;
+  border-radius: var(--radius-chunky);
+  box-shadow: var(--shadow-brutal);
+}
+.cc-progress .cc-progress__bar {
+  border-right-width: 2px;
+}
+.cc-skeleton.cc-skeleton {
+  border-width: 2px;
+  border-radius: var(--radius-chunky);
+  box-shadow: var(--shadow-brutal);
+}
+/* Flat pulse instead of a diagonal white glare. */
+.cc-skeleton.cc-skeleton::after {
+  content: none;
+}
+.cc-skeleton.cc-skeleton i {
+  animation: cc-sk-pulse 1.4s ease-in-out infinite;
+}
+@keyframes cc-sk-pulse {
+  50% { background-color: var(--color-cool-sky-800); }
+}
+.cc-skeleton.cc-skeleton .cc-sk-tag {
+  animation-name: cc-sk-pulse-gold;
+}
+@keyframes cc-sk-pulse-gold {
+  50% { background-color: var(--color-royal-gold-700); }
 }

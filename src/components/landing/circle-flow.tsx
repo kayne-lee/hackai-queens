@@ -5,11 +5,11 @@ import { cn } from "~/lib/utils";
 
 /**
  * "Your circle → warm intros", drawn as a literal circle: the creator sits in
- * the middle and their mutuals orbit (slow idle spin + extra spin from
- * scroll, `--p` via `data-progress="view"`). Chips counter-rotate so they
- * stay upright. Mutuals who have worked with local brands pulse, and the
- * intro tickets they unlock stamp in beside the orbit as it scrolls in.
- * The orbit is decorative; the tickets repeat its information as text.
+ * the middle and their mutuals orbit, turning with scroll (`--p` via
+ * `data-progress="view"`). Chips counter-rotate so they stay upright.
+ * Mutuals who have worked with local brands carry a gold dot, and the intro
+ * tickets they unlock sit beside the orbit. The orbit is decorative; the
+ * tickets repeat its information as text.
  */
 
 const MUTUALS = [
@@ -58,9 +58,7 @@ export function CircleFlow() {
 
         {/* The creator */}
         <div className="absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center">
-          <div className="cc-node-pulse rounded-full">
-            <Avatar className="shadow-brutal h-24 w-24 text-2xl sm:h-28 sm:w-28" />
-          </div>
+          <Avatar className="shadow-brutal h-24 w-24 text-2xl sm:h-28 sm:w-28" />
           <span className="border-ink bg-bright-snow text-ink shadow-brutal-sm mt-2 inline-block rounded-md border-2 px-2 py-0.5 text-xs font-black">
             You
           </span>
@@ -81,9 +79,11 @@ export function CircleFlow() {
                   className={cn(
                     "border-ink text-ink shadow-brutal-sm absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-xs font-black whitespace-nowrap",
                     m.tone,
-                    m.hot && "cc-hot",
                   )}
                 >
+                  {m.hot ? (
+                    <span className="border-ink bg-royal-gold-500 h-2.5 w-2.5 shrink-0 rounded-full border-2" />
+                  ) : null}
                   {m.handle}
                 </span>
               </div>
@@ -93,11 +93,9 @@ export function CircleFlow() {
       </div>
 
       <ol className="flex flex-col gap-4">
-        {INTROS.map((intro, i) => (
+        {INTROS.map((intro) => (
           <li
             key={intro.brand}
-            data-reveal="stamp-r"
-            style={{ "--reveal-delay": `${i * 140}ms` } as CSSProperties}
             className="rounded-chunky border-ink bg-bright-snow text-ink shadow-brutal relative flex items-stretch overflow-hidden border-2"
           >
             <span
@@ -119,10 +117,8 @@ export function CircleFlow() {
                 {intro.note}
               </p>
             </div>
-            <span className="hidden items-center pr-3.5 sm:flex">
-              <span className="border-ink bg-royal-gold-500 shadow-brutal-sm rounded-lg border-2 px-2 py-1 text-xs font-black">
-                Draft intro
-              </span>
+            <span className="text-cool-sky-200 hidden items-center pr-3.5 text-xs font-bold sm:flex">
+              Intro drafted
             </span>
           </li>
         ))}

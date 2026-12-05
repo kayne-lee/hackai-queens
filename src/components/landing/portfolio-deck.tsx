@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { PortfolioLinkCard } from "~/components/landing/phone";
 
 /**
- * "A portfolio for every pitch": two rows of the same creator's portfolio
+ * "One portfolio per brand": two rows of the same creator's portfolio
  * link cards, each tailored to a different local brand (different covers
  * up front), sliding in opposite directions as the section scrolls past
  * (`--p` via `data-progress="view"`). At rest they sit centred. Decorative.
@@ -43,16 +43,12 @@ export function PortfolioDeck() {
             style={{ "--dir": r === 0 ? 1 : -1 } as CSSProperties}
           >
             {row.map((card, i) => (
-              <div
+              <PortfolioLinkCard
                 key={card.brand}
-                className={i % 2 ? "rotate-2" : "-rotate-2"}
-              >
-                <PortfolioLinkCard
-                  brand={card.brand}
-                  accent={card.accent}
-                  offset={r * 5 + i * 2}
-                />
-              </div>
+                brand={card.brand}
+                accent={card.accent}
+                offset={r * 5 + i * 2}
+              />
             ))}
           </div>
         </div>

@@ -166,6 +166,19 @@ const Icon = {
   bookmark: <path d="M6 3h12v18l-6-4.5L6 21V3z" />,
 };
 
+/** Small filled play triangle for view counts on cover thumbs. */
+function PlayIcon() {
+  return (
+    <svg
+      viewBox="0 0 8 8"
+      aria-hidden
+      className="inline-block h-[0.85em] w-[0.85em] fill-current align-[-0.1em]"
+    >
+      <path d="M1.5 1v6l5-3z" />
+    </svg>
+  );
+}
+
 function RailButton({
   icon,
   label,
@@ -273,11 +286,21 @@ export function TikTokProfileScreen({
           >
             <Cover i={i} />
             <span className="text-bright-snow absolute bottom-0.5 left-1 text-[8px] font-black drop-shadow">
-              ▷ {count(post(i).views)}
+              <PlayIcon /> {count(post(i).views)}
             </span>
             {importing ? (
-              <span className="cc-step-check border-ink bg-royal-gold-500 text-ink absolute top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border text-[7px] font-black">
-                ✓
+              <span className="cc-step-check border-ink bg-royal-gold-500 text-ink absolute top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border">
+                <svg
+                  viewBox="0 0 8 8"
+                  aria-hidden
+                  className="h-2 w-2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  strokeLinecap="square"
+                >
+                  <path d="M1.5 4.2 3.2 5.8 6.5 2.2" />
+                </svg>
               </span>
             ) : null}
           </div>
@@ -370,7 +393,7 @@ export function PortfolioScreen({
           >
             <Cover i={i} />
             <span className="bg-ink/80 text-bright-snow absolute bottom-1 left-1 rounded px-1 text-[8px] font-black">
-              ▷ {count(post(i).views)}
+              <PlayIcon /> {count(post(i).views)}
             </span>
           </div>
         ))}
@@ -442,7 +465,7 @@ export function PortfolioLinkCard({
             >
               <Cover i={offset + k} />
               <span className="text-bright-snow absolute bottom-0.5 left-1 text-[8px] font-black drop-shadow">
-                ▷ {count(post(offset + k).views)}
+                <PlayIcon /> {count(post(offset + k).views)}
               </span>
             </div>
           ))}

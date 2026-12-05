@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import type { CSSProperties } from "react";
-
 import { BrandHero } from "~/components/brand-hero";
 import { CircleFlow } from "~/components/landing/circle-flow";
 import { CoachDemo } from "~/components/landing/coach-demo";
@@ -14,48 +12,10 @@ import { Card } from "~/components/ui/card";
 import { SAMPLE_PORTFOLIO_SLUG } from "~/lib/sample";
 import { db } from "~/server/db";
 
-type Audience = {
-  id: string;
-  label: string;
-  title: string;
-  accent: string;
-  cta: { label: string; href: string };
-  points: { title: string; body: string }[];
-};
-
-const audiences: Audience[] = [
-  {
-    id: "creators",
-    label: "What you get",
-    title: "Your mutuals open doors.",
-    accent: "bg-cool-sky-500",
-    cta: { label: "Join as a Creator", href: "/sign-up" },
-    points: [
-      {
-        title: "Warm intros through mutuals",
-        body: "Stop cold pitching. See which of your mutuals already work with the brands you want, and ask them for an intro.",
-      },
-      {
-        title: "Local brands that work with creators",
-        body: "Find local businesses and the UGC creators they've worked with, so you pitch the brands that say yes.",
-      },
-      {
-        title: "A portfolio for every pitch",
-        body: "Make a version for each brand you pitch, leading with your most relevant videos, at a link with your name on it.",
-      },
-    ],
-  },
-];
-
-const delay = (ms: number) =>
-  ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
-
-const kicker =
-  "text-center text-xs font-black uppercase tracking-[0.2em] text-rose-kiss-300";
 const sectionTitle =
-  "mt-2 text-center text-3xl font-black tracking-tight text-ink sm:text-5xl";
+  "text-ink max-w-2xl text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl";
 const sectionLede =
-  "mx-auto mt-4 max-w-xl text-center text-lg leading-relaxed text-cool-sky-200";
+  "text-cool-sky-200 mt-4 max-w-xl text-lg leading-relaxed";
 
 const faqs = [
   {
@@ -94,42 +54,7 @@ export default async function Home() {
     <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-16 sm:py-24">
       <LandingMotion />
 
-      <section data-progress="scroll" className="relative isolate">
-        {/* Crisp brutalist accent blocks that drift with scroll. */}
-        {[
-          {
-            pos: "-left-2 top-8 h-20 w-20",
-            depth: 1.6,
-            tone: "rotate-12 bg-rose-kiss-500 shadow-brutal",
-          },
-          {
-            pos: "right-0 top-32 h-14 w-14",
-            depth: 2.2,
-            tone: "-rotate-12 bg-cool-sky-500 shadow-brutal",
-          },
-          {
-            pos: "left-16 top-[44rem] h-10 w-10",
-            depth: 2.8,
-            tone: "rotate-6 bg-royal-gold-500 shadow-brutal-sm",
-          },
-        ].map((b, i) => (
-          <div
-            key={i}
-            aria-hidden
-            className={`cc-parallax pointer-events-none absolute hidden lg:block ${b.pos}`}
-            style={{ "--depth": b.depth } as CSSProperties}
-          >
-            <div
-              className="cc-blob h-full w-full"
-              style={{ animationDelay: `${i * 40}ms` }}
-            >
-              <div
-                className={`rounded-chunky border-ink h-full w-full border-2 ${b.tone}`}
-              />
-            </div>
-          </div>
-        ))}
-
+      <section className="relative">
         <BrandHero />
 
         <div className="relative mx-auto max-w-3xl text-center">
@@ -137,11 +62,8 @@ export default async function Home() {
             className="cc-rise text-cool-sky-200 mx-auto mt-6 max-w-2xl text-lg leading-relaxed"
             style={{ animationDelay: "200ms" }}
           >
-            <strong className="text-ink font-bold">
-              Warm intros to local brands, through people you already know.
-            </strong>{" "}
-            Find the local brands that already work with creators, and pitch
-            them with a portfolio that has your name on it.
+            See which of your mutuals already make videos for local brands, ask
+            them for an intro, and send each brand a portfolio built for it.
           </p>
 
           <div
@@ -165,7 +87,7 @@ export default async function Home() {
             >
               <Link
                 href={sampleHref}
-                className="decoration-rose-kiss-500 hover:text-ink underline decoration-2 underline-offset-4"
+                className="decoration-rose-kiss-500 hover:text-ink focus-visible:outline-ink inline-block py-3 underline decoration-2 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2"
               >
                 See a Sample Portfolio →
               </Link>
@@ -176,143 +98,67 @@ export default async function Home() {
         <HeroStage />
       </section>
 
-      <section aria-labelledby="flow-heading" className="mt-20">
-        <div data-reveal>
-          <p className={kicker}>Warm intros</p>
-          <h2 id="flow-heading" className={sectionTitle}>
-            Turn who you know into
-            <br className="hidden sm:block" /> who you work with.
-          </h2>
-          <p className={sectionLede}>
-            Your mutuals already work with local brands. We find them and line
-            up the intro, so you never pitch cold.
-          </p>
-        </div>
+      <section aria-labelledby="flow-heading" className="mt-24">
+        <h2 id="flow-heading" className={sectionTitle}>
+          Warm intros through your mutuals
+        </h2>
+        <p className={sectionLede}>
+          We check which of your mutuals have posted for local brands, then
+          draft an intro you can send them.
+        </p>
         <CircleFlow />
-        <div className="mt-12 flex justify-center" data-reveal>
-          <BrutalButton href="/sign-up" size="lg" variant="accent">
-            Find My Warm Intros
-          </BrutalButton>
-        </div>
-      </section>
-
-      <section
-        aria-label="What you get"
-        className="mx-auto mt-28 grid max-w-3xl gap-6"
-      >
-        {audiences.map((audience, ai) => (
-          <div
-            key={audience.id}
-            data-reveal="stamp"
-            style={delay(ai * 140)}
-            className="flex"
-          >
-            <Card className="flex flex-1 flex-col p-6 sm:p-8">
-              <span
-                className={`border-ink text-ink shadow-brutal-sm self-start rounded-lg border-2 px-2.5 py-1 text-xs font-black tracking-wide uppercase ${audience.accent}`}
-              >
-                {audience.label}
-              </span>
-              <h2 className="text-ink mt-4 text-2xl font-black tracking-tight">
-                {audience.title}
-              </h2>
-              <ol className="mt-6 flex flex-1 flex-col gap-5">
-                {audience.points.map((point, i) => (
-                  <li key={point.title} className="flex gap-4">
-                    <span
-                      aria-hidden
-                      style={{
-                        transitionDelay: `calc(var(--reveal-delay, 0ms) + ${250 + i * 90}ms)`,
-                      }}
-                      className={`cc-pop rounded-chunky border-ink text-ink shadow-brutal-sm inline-flex h-9 w-9 shrink-0 items-center justify-center border-2 text-sm font-black ${audience.accent}`}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3 className="text-ink leading-tight font-black">
-                        {point.title}
-                      </h3>
-                      <p className="text-cool-sky-200 mt-1 text-sm leading-relaxed">
-                        {point.body}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <BrutalButton
-                href={audience.cta.href}
-                variant="primary"
-                className="mt-8 self-start"
-              >
-                {audience.cta.label}
-              </BrutalButton>
-            </Card>
-          </div>
-        ))}
       </section>
 
       <PinnedSteps />
 
       <section aria-labelledby="fan-heading" className="mt-24 md:mt-8">
-        <div data-reveal>
-          <p className={kicker}>Portfolios</p>
-          <h2 id="fan-heading" className={sectionTitle}>
-            A portfolio for every pitch.
-          </h2>
-          <p className={sectionLede}>
-            Make a version for each brand you pitch. Every one lives at a link
-            with your name on it.
-          </p>
-        </div>
+        <h2 id="fan-heading" className={sectionTitle}>
+          One portfolio per brand
+        </h2>
+        <p className={sectionLede}>
+          Each brand gets its own link, with your most relevant videos first.
+        </p>
         <PortfolioDeck />
-        <div
-          className="relative mt-10 flex flex-col items-center gap-3"
-          data-reveal
-        >
-          {sampleHref ? (
-            <BrutalButton href={sampleHref} size="lg" variant="primary">
+        {sampleHref ? (
+          <div className="mt-10">
+            <BrutalButton href={sampleHref} variant="ghost">
               See a Sample Portfolio
             </BrutalButton>
-          ) : (
-            <BrutalButton
-              href="/sign-up"
-              size="lg"
-              variant="primary"
-            >
-              Build My Portfolio
-            </BrutalButton>
-          )}
-        </div>
+          </div>
+        ) : null}
       </section>
 
       <CoachDemo />
 
-      <section
-        aria-labelledby="faq-heading"
-        className="mx-auto mt-28 max-w-3xl"
-      >
+      <section aria-labelledby="faq-heading" className="mt-28 max-w-3xl">
         <h2
-          data-reveal
           id="faq-heading"
-          className="text-ink text-center text-3xl font-black tracking-tight sm:text-4xl"
+          className="text-ink text-3xl font-black tracking-tight sm:text-4xl"
         >
-          Questions, answered
+          Common questions
         </h2>
         <div className="mt-8 flex flex-col gap-3">
-          {faqs.map((faq, i) => (
+          {faqs.map((faq) => (
             <details
               key={faq.q}
-              data-reveal
-              style={delay(i * 70)}
               className="group rounded-chunky border-ink bg-bright-snow shadow-brutal-sm open:shadow-brutal border-2"
             >
-              <summary className="rounded-chunky text-ink focus-visible:outline-ink flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-black focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+              <summary className="rounded-chunky text-ink focus-visible:outline-ink flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-black focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
                 {faq.q}
                 <span
                   aria-hidden
-                  className="border-ink bg-royal-gold-500 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-base leading-none transition-transform group-open:rotate-45"
+                  className="border-ink bg-royal-gold-500 text-ink inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 transition-transform group-open:rotate-45"
                 >
-                  +
+                  <svg
+                    viewBox="0 0 12 12"
+                    className="h-3 w-3"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="square"
+                  >
+                    <path d="M6 1v10M1 6h10" />
+                  </svg>
                 </span>
               </summary>
               <p className="text-cool-sky-200 px-5 pb-5 text-sm leading-relaxed">
@@ -323,22 +169,20 @@ export default async function Home() {
         </div>
       </section>
 
-      <div data-reveal="stamp" className="mt-16">
-        <Card className="flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
-          <div>
-            <h2 className="text-ink text-2xl font-black tracking-tight">
-              Make your next deal a warm one.
-            </h2>
-            <p className="text-cool-sky-200 mt-1 max-w-xl">
-              Build a portfolio, find your mutuals, and pitch local brands with
-              confidence.
-            </p>
-          </div>
-          <BrutalButton href="/sign-up" variant="primary" size="lg">
-            Get Started Free
-          </BrutalButton>
-        </Card>
-      </div>
+      <Card className="mt-16 flex flex-col items-start gap-5 p-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-ink text-2xl font-black tracking-tight">
+            Start with your TikTok handle
+          </h2>
+          <p className="text-cool-sky-200 mt-1 max-w-xl">
+            We import your 10 latest videos and show which mutuals already work
+            with local brands.
+          </p>
+        </div>
+        <BrutalButton href="/sign-up" variant="primary" size="lg">
+          Import My TikTok
+        </BrutalButton>
+      </Card>
     </main>
   );
 }
