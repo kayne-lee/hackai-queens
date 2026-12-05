@@ -11,7 +11,7 @@ export const BRAND = {
   tagline: "Turn your circle into brand deals.",
   promise: "Warm intros beat cold outreach",
   description:
-    "Creator Circle turns your existing connections into warm intros to local brands, finds the businesses that already hire UGC creators, and builds a targeted portfolio for every pitch.",
+    "Creator Circle turns your mutuals into warm intros to local brands and builds a portfolio for every pitch. Brands drop a handle and get matched with local creators who fit.",
 } as const;
 
 type MarkVariant = "color" | "flat" | "ink" | "white" | "dark";

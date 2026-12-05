@@ -308,7 +308,10 @@ Key mutations:
   `src/components/brand.tsx` (`BRAND` constants, `BrandMark`, `BrandLockup`)
   and never hand-type the name or redraw the mark. Favicon is
   `/brand/favicon.svg` + `/favicon.ico`; apple icon `/brand/apple-icon.png`
-  (PNG/ICO rendered from the SVGs with macOS `qlmanage` + `sips`). The brand
+  (PNG/ICO rendered from the SVGs with macOS `qlmanage` + `sips`). The share card is
+  `src/app/opengraph-image.tsx` (next/og, built only from `horizontal.svg` +
+  brand blocks, so it needs no font file); `metadataBase` comes from
+  `SITE_URL`. The brand
   wordmark font is Geist 900, which matches the app font.
 - **Landing hero animation** (`src/components/brand-hero.tsx`) is a ~1.3s
   pure-CSS take on `intro.html` (keyframes under "Brand hero intro" in
@@ -346,6 +349,7 @@ EXTRACTOR_BASE_URL=     # OpenAI-compatible endpoint (OpenCode Go)
 EXTRACTOR_API_KEY=      # must be valid; expired => degraded scraping
 EXTRACTOR_MODEL=        # e.g. deepseek-v4.1-flash
 SCRAPECREATORS_API_KEY= # primary TikTok scraper (https://scrapecreators.com)
+SITE_URL=               # optional public origin for og:image URLs (default http://localhost:3000)
 CHROME_PATH=            # website scraper browser; macOS: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 ```
 

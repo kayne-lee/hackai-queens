@@ -4,11 +4,13 @@ import { type Metadata, type Viewport } from "next";
 import { Geist } from "next/font/google";
 
 import { BRAND } from "~/components/brand";
+import { env } from "~/env";
 import { GlassProvider } from "~/components/glass-provider";
 import { SiteHeader } from "~/components/site-header";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.SITE_URL ?? "http://localhost:3000"),
   title: {
     default: `${BRAND.name} | ${BRAND.tagline}`,
     template: `%s · ${BRAND.name}`,
@@ -28,6 +30,7 @@ export const metadata: Metadata = {
     description: BRAND.description,
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
