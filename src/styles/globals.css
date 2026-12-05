@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* Palette — cool_sky */
+  --color-cool-sky: #5aa9e6;
+  --color-cool-sky-100: #082338;
+  --color-cool-sky-200: #114770;
+  --color-cool-sky-300: #196aa8;
+  --color-cool-sky-400: #238dde;
+  --color-cool-sky-500: #5aa9e6;
+  --color-cool-sky-600: #7cbbeb;
+  --color-cool-sky-700: #9cccf0;
+  --color-cool-sky-800: #bdddf5;
+  --color-cool-sky-900: #deeefa;
+
+  /* Palette — sky_blue */
+  --color-sky-blue: #7fc8f8;
+  --color-sky-blue-100: #042d48;
+  --color-sky-blue-200: #08598f;
+  --color-sky-blue-300: #0b86d7;
+  --color-sky-blue-400: #39aaf5;
+  --color-sky-blue-500: #7fc8f8;
+  --color-sky-blue-600: #9ad4fa;
+  --color-sky-blue-700: #b3defb;
+  --color-sky-blue-800: #cde9fc;
+  --color-sky-blue-900: #e6f4fe;
+
+  /* Palette — bright_snow */
+  --color-bright-snow: #f9f9f9;
+  --color-bright-snow-100: #323232;
+  --color-bright-snow-200: #646464;
+  --color-bright-snow-300: #969696;
+  --color-bright-snow-400: #c8c8c8;
+  --color-bright-snow-500: #f9f9f9;
+  --color-bright-snow-600: #fbfbfb;
+  --color-bright-snow-700: #fcfcfc;
+  --color-bright-snow-800: #fdfdfd;
+  --color-bright-snow-900: #fefefe;
+
+  /* Palette — royal_gold */
+  --color-royal-gold: #ffe45e;
+  --color-royal-gold-100: #453a00;
+  --color-royal-gold-200: #8b7400;
+  --color-royal-gold-300: #d0ad00;
+  --color-royal-gold-400: #ffd816;
+  --color-royal-gold-500: #ffe45e;
+  --color-royal-gold-600: #ffe97c;
+  --color-royal-gold-700: #ffef9d;
+  --color-royal-gold-800: #fff4be;
+  --color-royal-gold-900: #fffade;
+
+  /* Palette — rose_kiss */
+  --color-rose-kiss: #ff6392;
+  --color-rose-kiss-100: #460015;
+  --color-rose-kiss-200: #8d002a;
+  --color-rose-kiss-300: #d3003f;
+  --color-rose-kiss-400: #ff1b5f;
+  --color-rose-kiss-500: #ff6392;
+  --color-rose-kiss-600: #ff81a6;
+  --color-rose-kiss-700: #ffa0bd;
+  --color-rose-kiss-800: #ffc0d3;
+  --color-rose-kiss-900: #ffdfe9;
+
+  /* Semantic tokens (light theme) */
+  --color-background: #f9f9f9;
+  --color-foreground: #082338;
+  --color-primary: #5aa9e6;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #ff6392;
+  --color-accent-foreground: #460015;
+  --color-card: #ffffff;
+  --color-muted: #deeefa;
+  --color-muted-foreground: #114770;
+  --color-border: #bdddf5;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    background-image:
+      radial-gradient(
+        circle at 15% 10%,
+        rgba(127, 200, 248, 0.35),
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 85% 20%,
+        rgba(255, 99, 146, 0.18),
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 50% 95%,
+        rgba(255, 228, 94, 0.22),
+        transparent 45%
+      );
+  }
+}
+
+/* Reusable glass surface (pre-LiquiKit baseline; LiquiKit components layer on top). */
+@utility glass-surface {
+  border: 1px solid rgba(189, 221, 245, 0.8);
+  background-color: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px -12px rgba(8, 35, 56, 0.25);
+}

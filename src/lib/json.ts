@@ -1,0 +1,115 @@
+import { z } from "zod";
+
+/** SQLite has no native arrays/JSON, so we store JSON strings and validate with Zod. */
+
+export const zStringArray = z.array(z.string());
+
+export const portfolioThemeSchema = z.object({
+  template: z.string().optional(),
+  background: z.string().optional(),
+  foreground: z.string().optional(),
+  accent: z.string().optional(),
+  palette: z.string().optional(),
+});
+export type PortfolioTheme = z.infer<typeof portfolioThemeSchema>;
+
+export const portfolioSectionSchema = z.object({
+  id: z.string(),
+  type: z.enum([
+    "about",
+    "videos",
+    "stats",
+    "brands",
+    "testimonials",
+    "contact",
+    "custom",
+  ]),
+  title: z.string().optional(),
+  body: z.string().optional(),
+  itemIds: z.array(z.string()).optional(),
+});
+export type PortfolioSection = z.infer<typeof portfolioSectionSchema>;
+
+export const zPortfolioSections = z.array(portfolioSectionSchema);
+
+export const businessSummarySchema = z.object({
+  summary: z.string().optional(),
+  category: z.string().optional(),
+  contentTypes: z.array(z.string()).optional(),
+  pastPartnerships: z.array(z.string()).optional(),
+  tone: z.string().optional(),
+  targetCreator: z.string().optional(),
+});
+export type BusinessSummary = z.infer<typeof businessSummarySchema>;
+
+export const scrapeResultSchema = z.object({
+  platform: z.string(),
+  handle: z.string(),
+  displayName: z.string().optional(),
+  bio: z.string().optional(),
+  followerCount: z.number().optional(),
+  avgViews: z.number().optional(),
+  city: z.string().optional(),
+  posts: z
+    .array(
+      z.object({
+        caption: z.string().optional(),
+        url: z.string().optional(),
+        likes: z.number().optional(),
+        views: z.number().optional(),
+        taggedHandles: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  images: z.array(z.string()).optional(),
+  text: z.string().optional(),
+  degraded: z.boolean().optional(),
+  note: z.string().optional(),
+});
+export type ScrapeResult = z.infer<typeof scrapeResultSchema>;
+
+/** Safely parse a JSON string against a schema, returning `fallback` on any failure. */
+export function parseJson<T>(
+  value: string | null | undefined,
+  schema: z.ZodType<T>,
+  fallback: T,
+): T {
+  if (!value) return fallback;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    const result = schema.safeParse(parsed);
+    return result.success ? result.data : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function parseStringArray(value: string | null | undefined): string[] {
+  return parseJson(value, zStringArray, []);
+}
+
+export function stringifyJson(value: unknown): string {
+  return JSON.stringify(value ?? null);
+}
+
+/** Pull the first JSON value out of an LLM response and validate it. */
+export function extractJson<T>(text: string, schema: z.ZodType<T>): T | null {
+  const candidates: string[] = [text.trim()];
+
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  if (fenced?.[1]) candidates.push(fenced[1].trim());
+
+  const braced = /(\{[\s\S]*\})/.exec(text);
+  if (braced?.[1]) candidates.push(braced[1]);
+
+  for (const candidate of candidates) {
+    try {
+      const result = schema.safeParse(JSON.parse(candidate) as unknown);
+      if (result.success) return result.data;
+    } catch {
+      // try next candidate
+    }
+  }
+
+  return null;
+}

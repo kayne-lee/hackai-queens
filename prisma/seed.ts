@@ -1,0 +1,311 @@
+import { PrismaClient } from "../generated/prisma";
+import { hashPassword } from "../src/server/auth/password";
+
+const db = new PrismaClient();
+
+const DEMO_PASSWORD = "demo1234";
+
+type SeedCreator = {
+  username: string;
+  name: string;
+  city: string;
+  lat: number;
+  lng: number;
+  niche: string[];
+  ig: string;
+  tiktok: string;
+  followers: number;
+  views: number;
+  bio: string;
+};
+
+type SeedBusiness = {
+  username: string;
+  name: string;
+  category: string;
+  city: string;
+  lat: number;
+  lng: number;
+  ig: string;
+  website: string;
+  budgetMin: number;
+  budgetMax: number;
+  answers: { question: string; answer: string }[];
+};
+
+const creators: SeedCreator[] = [
+  {
+    username: "demo",
+    name: "Maya Chen",
+    city: "Austin, TX",
+    lat: 30.2672,
+    lng: -97.7431,
+    niche: ["food", "lifestyle"],
+    ig: "@mayaeats",
+    tiktok: "@mayaeats",
+    followers: 48200,
+    views: 21000,
+    bio: "Austin food + lifestyle creator. I make approachable recipe and restaurant videos.",
+  },
+  {
+    username: "jordan",
+    name: "Jordan Ellis",
+    city: "Austin, TX",
+    lat: 30.2849,
+    lng: -97.7341,
+    niche: ["fitness", "wellness"],
+    ig: "@jordanmoves",
+    tiktok: "@jordanmoves",
+    followers: 128000,
+    views: 64000,
+    bio: "Strength coach turning local gyms into content gold.",
+  },
+  {
+    username: "priya",
+    name: "Priya Raman",
+    city: "Round Rock, TX",
+    lat: 30.5082,
+    lng: -97.6789,
+    niche: ["beauty", "skincare"],
+    ig: "@priyaglow",
+    tiktok: "@priyaglow",
+    followers: 76500,
+    views: 33000,
+    bio: "Skincare science, simplified. Local spa + derm partnerships.",
+  },
+  {
+    username: "leo",
+    name: "Leo Martinez",
+    city: "Cedar Park, TX",
+    lat: 30.5052,
+    lng: -97.8203,
+    niche: ["coffee", "food"],
+    ig: "@leobrews",
+    tiktok: "@leobrews",
+    followers: 22000,
+    views: 9800,
+    bio: "Coffee shop hunter. Small-batch roasters are my favourite collabs.",
+  },
+];
+
+const businesses: SeedBusiness[] = [
+  {
+    username: "brand",
+    name: "Verde Taqueria",
+    category: "Restaurant",
+    city: "Austin, TX",
+    lat: 30.2711,
+    lng: -97.7444,
+    ig: "@verdetacos",
+    website: "https://verdetacos.example.com",
+    budgetMin: 300,
+    budgetMax: 900,
+    answers: [
+      { question: "What kind of business are you?", answer: "Fast-casual taqueria with 2 locations." },
+      { question: "What creators are you looking for?", answer: "Local food creators who can film short recipe + review videos." },
+    ],
+  },
+  {
+    username: "pulsefit",
+    name: "PulseFit Studio",
+    category: "Fitness",
+    city: "Austin, TX",
+    lat: 30.2905,
+    lng: -97.7412,
+    ig: "@pulsefitatx",
+    website: "https://pulsefit.example.com",
+    budgetMin: 400,
+    budgetMax: 1200,
+    answers: [
+      { question: "What kind of business are you?", answer: "Boutique strength + mobility studio." },
+      { question: "What creators are you looking for?", answer: "Fitness creators comfortable on camera teaching a class snippet." },
+    ],
+  },
+  {
+    username: "glowspa",
+    name: "Glow Aesthetics",
+    category: "Beauty/Spa",
+    city: "Round Rock, TX",
+    lat: 30.5021,
+    lng: -97.6801,
+    ig: "@glowspa",
+    website: "https://glowspa.example.com",
+    budgetMin: 250,
+    budgetMax: 800,
+    answers: [
+      { question: "What kind of business are you?", answer: "Medical spa offering facials and skin treatments." },
+      { question: "What creators are you looking for?", answer: "Skincare creators who explain treatments honestly." },
+    ],
+  },
+];
+
+const knownDeals = [
+  { businessHandle: "@verdetacos", creatorHandle: "@mayaeats", platform: "INSTAGRAM", stage: "ACTIVE" },
+  { businessHandle: "@verdetacos", creatorHandle: "@leobrews", platform: "TIKTOK", stage: "PAST" },
+  { businessHandle: "@pulsefitatx", creatorHandle: "@jordanmoves", platform: "INSTAGRAM", stage: "ACTIVE" },
+  { businessHandle: "@glowspa", creatorHandle: "@priyaglow", platform: "INSTAGRAM", stage: "ACTIVE" },
+];
+
+async function main() {
+  console.log("Clearing existing data…");
+  await db.match.deleteMany();
+  await db.dynamicPortfolio.deleteMany();
+  await db.portfolioItem.deleteMany();
+  await db.connection.deleteMany();
+  await db.businessAnswer.deleteMany();
+  await db.knownDeal.deleteMany();
+  await db.job.deleteMany();
+  await db.creatorProfile.deleteMany();
+  await db.businessProfile.deleteMany();
+  await db.session.deleteMany();
+  await db.account.deleteMany();
+  await db.user.deleteMany();
+
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
+
+  console.log("Seeding creators…");
+  for (const [index, creator] of creators.entries()) {
+    const portfolio = [
+      {
+        type: "VIDEO",
+        url: `https://videos.example.com/${creator.username}-1.mp4`,
+        title: `${creator.niche[0] ?? "lifestyle"} spotlight`,
+        description: "A 32-second vertical video made for a local brand.",
+        tags: JSON.stringify([creator.niche[0] ?? "lifestyle", "ugc"]),
+      },
+      {
+        type: "VIDEO",
+        url: `https://videos.example.com/${creator.username}-2.mp4`,
+        title: "Taste test / before & after",
+        description: "Hook-first short-form video with a strong CTA.",
+        tags: JSON.stringify([creator.niche[1] ?? "lifestyle", "tutorial"]),
+      },
+      {
+        type: "LINK",
+        url: `https://portfolio.example.com/${creator.username}`,
+        title: "Full portfolio",
+        description: "Website with past brand work and testimonials.",
+        tags: JSON.stringify(["portfolio"]),
+      },
+    ];
+
+    await db.user.create({
+      data: {
+        username: creator.username,
+        passwordHash,
+        name: creator.name,
+        role: "CREATOR",
+        creatorProfile: {
+          create: {
+            name: creator.name,
+            handleIg: creator.ig,
+            handleTiktok: creator.tiktok,
+            bio: creator.bio,
+            niche: JSON.stringify(creator.niche),
+            city: creator.city,
+            lat: creator.lat,
+            lng: creator.lng,
+            followerCount: creator.followers,
+            avgViews: creator.views,
+            portfolioItems: { create: portfolio },
+          },
+        },
+      },
+    });
+
+    console.log(`  creator ${index + 1}/${creators.length}: ${creator.username}`);
+  }
+
+  console.log("Seeding businesses…");
+  for (const business of businesses) {
+    await db.user.create({
+      data: {
+        username: business.username,
+        passwordHash,
+        name: business.name,
+        role: "BUSINESS",
+        businessProfile: {
+          create: {
+            name: business.name,
+            igHandle: business.ig,
+            websiteUrl: business.website,
+            category: business.category,
+            city: business.city,
+            lat: business.lat,
+            lng: business.lng,
+            budgetMin: business.budgetMin,
+            budgetMax: business.budgetMax,
+            summary: JSON.stringify({
+              summary: `${business.name} is a ${business.category.toLowerCase()} in ${business.city}.`,
+              category: business.category,
+            }),
+            answers: { create: business.answers },
+          },
+        },
+      },
+    });
+  }
+
+  console.log("Seeding known deals…");
+  for (const deal of knownDeals) {
+    await db.knownDeal.create({
+      data: {
+        businessHandle: deal.businessHandle,
+        creatorHandle: deal.creatorHandle,
+        platform: deal.platform,
+        stage: deal.stage,
+        postUrl: `https://instagram.com/p/${deal.creatorHandle.replace("@", "")}-${Date.now()}`,
+      },
+    });
+  }
+
+  console.log("Seeding mutual connections for demo creator…");
+  const demoCreator = await db.creatorProfile.findFirst({
+    where: { user: { username: "demo" } },
+  });
+  if (demoCreator) {
+    const mutuals = [
+      { otherHandle: "@jordanmoves", platform: "INSTAGRAM", displayName: "Jordan Ellis", isMutual: true },
+      { otherHandle: "@priyaglow", platform: "INSTAGRAM", displayName: "Priya Raman", isMutual: true },
+      { otherHandle: "@foodwithsam", platform: "INSTAGRAM", displayName: "Sam Rivera", isMutual: true },
+      { otherHandle: "@austinbites", platform: "TIKTOK", displayName: "Austin Bites", isMutual: false },
+    ];
+    for (const mutual of mutuals) {
+      await db.connection.create({
+        data: { creatorId: demoCreator.id, ...mutual },
+      });
+    }
+  }
+
+  console.log("Seeding starter matches…");
+  const verdetacos = await db.businessProfile.findFirst({
+    where: { user: { username: "brand" } },
+  });
+  if (verdetacos) {
+    const candidates = await db.creatorProfile.findMany({
+      where: { user: { username: { in: ["demo", "leo"] } } },
+    });
+    for (const candidate of candidates) {
+      await db.match.create({
+        data: {
+          businessId: verdetacos.id,
+          creatorId: candidate.id,
+          score: candidate.userId === demoCreator?.userId ? 0.92 : 0.78,
+          reason:
+            "Local food creator whose audience overlaps with your taqueria crowd.",
+        },
+      });
+    }
+  }
+
+  console.log("\nSeed complete.");
+  console.log(`Demo creator login:  demo / ${DEMO_PASSWORD}`);
+  console.log(`Demo business login: brand / ${DEMO_PASSWORD}`);
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => void db.$disconnect());
