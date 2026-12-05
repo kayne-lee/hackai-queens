@@ -68,10 +68,10 @@ export default function Home() {
             className="cc-rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-cool-sky-200"
             style={{ animationDelay: "350ms" }}
           >
-            Your mutuals already know the brands you want to work with.
-            Creator Circle turns those connections into warm intros, finds
-            local businesses that already hire UGC creators, and builds a
-            targeted portfolio for every pitch.
+            <strong className="font-bold text-ink">
+              Warm intros to local brands, through people you already know.
+            </strong>{" "}
+            Brands drop a handle and get matched with local creators who fit.
           </p>
 
           <div
