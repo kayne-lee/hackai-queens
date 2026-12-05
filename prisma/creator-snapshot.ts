@@ -44,36 +44,50 @@ export async function loadCreatorSnapshot(
   }
 }
 
-/** True if the cover folder already holds extracted images. */
-async function hasCovers(): Promise<boolean> {
+/** Cover filenames inside the archive, or null when the archive is missing. */
+function archiveCoverNames(): string[] | null {
   try {
-    return (await readdir(COVER_DIR_ABS)).some((name) => COVER_RE.test(name));
+    return execFileSync("unzip", ["-Z1", COVER_ZIP], { encoding: "utf8" })
+      .split("\n")
+      .map((name) => name.trim())
+      .filter((name) => COVER_RE.test(name));
   } catch {
-    return false;
+    return null;
   }
 }
 
 /**
- * Extract the committed cover archive (`prisma/data/seed-tiktok.zip`) into
- * `public/seed/tiktok/` when the folder is empty, so a fresh clone has its seed
- * covers after `pnpm db:seed`. Idempotent: skips once the folder is populated.
+ * Ensure every cover in the committed archive (`prisma/data/seed-tiktok.zip`)
+ * exists in `public/seed/tiktok/`, extracting any that are missing. This
+ * self-heals a partially deleted folder (not just a fresh clone), so no post
+ * ends up with a broken thumbnail after `pnpm db:seed`. Idempotent: it's a
+ * no-op once all archived covers are present.
  */
 export async function ensureSeedCovers(): Promise<void> {
-  if (await hasCovers()) return;
-  try {
-    await readFile(COVER_ZIP);
-  } catch {
+  const entries = archiveCoverNames();
+  if (!entries) {
     console.warn(
       `  no seed cover archive at ${path.relative(process.cwd(), COVER_ZIP)}; skipping`,
     );
     return;
   }
+  let present: Set<string>;
+  try {
+    present = new Set(
+      (await readdir(COVER_DIR_ABS)).filter((name) => COVER_RE.test(name)),
+    );
+  } catch {
+    present = new Set();
+  }
+  if (entries.every((name) => present.has(name))) return;
   await mkdir(COVER_DIR_ABS, { recursive: true });
   try {
     execFileSync("unzip", ["-o", "-q", COVER_ZIP, "-d", COVER_DIR_ABS], {
       stdio: "inherit",
     });
-    console.log(`  Extracted seed covers into public/${COVER_DIR}`);
+    console.log(
+      `  Extracted seed covers into public/${COVER_DIR} (${entries.length} files)`,
+    );
   } catch (error) {
     console.warn(
       `  could not extract seed covers: ${
