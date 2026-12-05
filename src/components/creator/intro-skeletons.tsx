@@ -169,9 +169,11 @@ export function IntrosPageSkeleton() {
  * cards, stacked like the loaded feed). Also shown before the dashboard has
  * picked a tab, so there's one continuous loader.
  */
-export function WarmIntrosFeedSkeleton() {
+export function WarmIntrosFeedSkeleton({
+  label = "Checking your mutuals",
+}: { label?: string } = {}) {
   return (
-    <div className="flex flex-col gap-4" role="status" aria-label="Checking your mutuals">
+    <div className="flex flex-col gap-4" role="status" aria-label={label}>
       <FollowerSyncSkeleton compact />
       <WarmIntroListSkeleton />
     </div>

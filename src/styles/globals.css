@@ -142,6 +142,28 @@
   --cc-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Hero blocks (from intro.html): pop in, bob, and drift with scroll. */
+.cc-blob {
+  animation: cc-blob-pop 380ms var(--cc-out) both;
+}
+@keyframes cc-blob-pop {
+  from { transform: scale(0) rotate(-120deg); opacity: 0; }
+  70% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.cc-blob-float {
+  rotate: var(--r, 0deg);
+  animation: cc-blob-float 5s ease-in-out infinite alternate;
+}
+@keyframes cc-blob-float {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(12px) rotate(4deg); }
+}
+.cc-motion-on .cc-parallax {
+  transform: translate3d(0, calc(var(--p, 0) * var(--depth, 1) * -140px), 0);
+  will-change: transform;
+}
+
 /* The two arcs fly in from opposite corners and land. */
 .cc-hero-arc-a { animation: cc-hero-arc-a 340ms var(--cc-out) both; }
 .cc-hero-arc-b { animation: cc-hero-arc-b 340ms var(--cc-out) 60ms both; }
@@ -236,6 +258,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cc-hero *,
   .cc-hero *::before,
+  .cc-blob,
+  .cc-blob-float,
   .cc-rise,
   .cc-nudge {
     animation: none !important;

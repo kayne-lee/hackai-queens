@@ -42,7 +42,7 @@ export async function SiteHeader() {
                   variant="ghost"
                   size="sm"
                   aria-label={`Your profile (${fullName})`}
-                  className="hidden pl-1.5 sm:inline-flex"
+                  className="hidden py-1 pl-1.5 sm:inline-flex"
                 >
                   <span
                     aria-hidden="true"

@@ -19,7 +19,7 @@ import type { UgcEvidence } from "~/lib/json";
 import { isPitchStatus } from "~/lib/pitch";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
-import { SkeletonList } from "~/components/ui/loaders";
+import { WarmIntrosFeedSkeleton } from "~/components/creator/intro-skeletons";
 
 const KIND_LABEL: Record<string, string> = {
   COAUTHOR: "Collab post",
@@ -209,10 +209,9 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
   const data = query.data;
   if (query.isLoading) {
     return (
-      <SkeletonList
-        label="Finding brands near you"
-        className="md:grid-cols-2"
-      />
+      // Same stacked skeleton the dashboard shows before a tab is picked,
+      // so the loader doesn't jump from two long cards to a 3-card grid.
+      <WarmIntrosFeedSkeleton label="Finding brands near you" />
     );
   }
   if (!data) {
