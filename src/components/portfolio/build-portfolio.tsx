@@ -10,15 +10,16 @@ import {
 } from "~/components/portfolio/portfolio-view";
 import { compact } from "~/components/portfolio/templates/shared";
 import { VideoPicker, recommendIds, type PickerBusiness, type PickerItem } from "~/components/portfolio/video-picker";
+import { DeviceToggle } from "~/components/portfolio/device-toggle";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass, labelClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
 import type { PortfolioSection } from "~/lib/json";
 import { paletteValues } from "~/lib/palettes";
 import { api } from "~/trpc/react";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
+const inputClass = fieldClass;
 
 type Include = {
   about: boolean;
@@ -27,6 +28,9 @@ type Include = {
   contact: boolean;
 };
 
+const DEFAULT_PALETTE = "cool_sky";
+const DEFAULT_FONT = "geist";
+
 const DEFAULT_INCLUDE: Include = {
   about: true,
   stats: true,
@@ -34,7 +38,7 @@ const DEFAULT_INCLUDE: Include = {
   contact: true,
 };
 
-/** Guided "Build a portfolio" — step 1: choose the content. */
+/** Guided "Build a portfolio", step 1: choose the content. */
 export function BuildPortfolio() {
   const router = useRouter();
   const utils = api.useUtils();
@@ -103,12 +107,11 @@ export function BuildPortfolio() {
 
   const handle = creator.handleTiktok ?? creator.handleIg ?? undefined;
   const niche = creator.niche.join(" & ");
+  const creatorName = creator.name ?? "This creator";
+  const where = creator.city ? ` in ${creator.city}` : "";
   const about = business
-    ? `Hi ${business.name}! I'm ${creator.name ?? "a creator"}, a ${
-        niche || "UGC"
-      } creator. Here's work that fits your brand.`
-    : (creator.bio ??
-      `Hi, I'm ${creator.name ?? "a creator"}. I make short-form UGC for local brands.`);
+    ? `${creatorName} makes ${niche || "UGC"} videos${where}. Videos picked for ${business.name}.`
+    : (creator.bio ?? `${creatorName} makes short-form UGC for local brands${where}.`);
 
   const viewCreator: PortfolioCreatorView = {
     name: creator.name ?? "Creator",
@@ -168,7 +171,8 @@ export function BuildPortfolio() {
     });
   }
 
-  const theme = { ...paletteValues("figma"), font: "poppins" };
+  // Creator Circle default: cool sky on ink, Geist. "figma" stays a legacy key.
+  const theme = { ...paletteValues(DEFAULT_PALETTE), font: DEFAULT_FONT };
 
   function toggleInclude(key: keyof Include) {
     setInclude((current) => ({ ...current, [key]: !current[key] }));
@@ -181,8 +185,8 @@ export function BuildPortfolio() {
       brandName: business?.name,
       itemIds: selectedIds,
       templateId: "studio",
-      palette: "figma",
-      font: "poppins",
+      palette: DEFAULT_PALETTE,
+      font: DEFAULT_FONT,
       include: {
         about: include.about,
         stats: include.stats,
@@ -194,26 +198,21 @@ export function BuildPortfolio() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-2 rounded-chunky border-2 border-ink bg-bright-snow px-4 py-3 shadow-brutal-sm">
-        {["Choose content", "Style it", "Publish & share"].map((step, index) => (
-          <span key={step} className="flex items-center gap-2">
-            {index > 0 ? <span className="text-cool-sky-300">→</span> : null}
-            <Badge tone={index === 0 ? "sky" : "snow"}>{`${index + 1} ${step}`}</Badge>
-          </span>
-        ))}
-      </div>
-
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         {/* ── Controls ─────────────────────────────────────────────── */}
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-4 p-6">
-            <h1 className="text-2xl font-black text-ink">Build a portfolio</h1>
+            <div className="flex flex-col gap-1">
+              <h1 className="text-2xl font-black text-ink">Build a portfolio</h1>
+              <p className="text-xs font-bold text-cool-sky-300">
+                Step 1 of 2: choose content. Next you edit the page.
+              </p>
+            </div>
             <p className="text-sm text-cool-sky-200">
-              Choose what goes in, then style it. We&apos;ll turn it into a page
-              you can send to any business.
+              Pick videos and sections. You get a link you can send to a brand.
             </p>
 
-            <label className="flex flex-col gap-1 text-xs font-black uppercase tracking-wide text-ink">
+            <label className={labelClass}>
               Portfolio title
               <input
                 className={inputClass}
@@ -245,24 +244,21 @@ export function BuildPortfolio() {
           </Card>
 
           <Card className="flex flex-col gap-3 p-6">
-            <h2 className="text-lg font-black text-ink">
-              What should the page include?
-            </h2>
+            <h2 className="text-lg font-black text-ink">Sections</h2>
             <p className="text-sm text-cool-sky-200">
-              Toggle sections on or off. Everything is pulled from your profile —
-              edit it any time.
+              Pulled from your profile. You can edit them after.
             </p>
             {(
               [
-                ["about", "About me", "Short intro in your voice, plus where you're based"],
-                ["stats", "Reach & numbers", "Followers, views and stats under each clip"],
-                ["brands", "Brands I've worked with", "Show past collabs as proof"],
-                ["contact", "Contact", "Tell them how to reach you"],
+                ["about", "About", "A short intro and where you're based"],
+                ["stats", "Reach", "Followers, average views and per-video stats"],
+                ["brands", "Brands", "Brands you've made videos for"],
+                ["contact", "Contact", "How a brand reaches you"],
               ] as Array<[keyof Include, string, string]>
             ).map(([key, label, description]) => (
               <label
                 key={key}
-                className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-ink/20 p-3"
+                className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-ink/20 p-3 transition-colors hover:border-ink has-focus-visible:border-ink"
               >
                 <input
                   type="checkbox"
@@ -285,12 +281,15 @@ export function BuildPortfolio() {
               type="button"
               variant="primary"
               onClick={start}
-              disabled={!selectedIds.length || create.isPending}
+              disabled={!selectedIds.length}
+              busy={create.isPending}
             >
-              {create.isPending ? "Building…" : "Next: Style it →"}
+              Create Portfolio
             </BrutalButton>
             <span className="text-xs font-medium text-cool-sky-300">
-              You can change any of this later.
+              {selectedIds.length
+                ? "You can change all of this later."
+                : "Pick at least one video."}
             </span>
           </div>
         </div>
@@ -298,26 +297,10 @@ export function BuildPortfolio() {
         {/* ── Live preview ─────────────────────────────────────────── */}
         <div className="flex flex-col gap-2 lg:sticky lg:top-24">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-black uppercase tracking-wide text-ink">
+            <span className="text-sm font-bold text-ink">
               Live preview
             </span>
-            <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-0.5">
-              {(["desktop", "mobile"] as const).map((deviceOption) => (
-                <button
-                  key={deviceOption}
-                  type="button"
-                  onClick={() => setDevice(deviceOption)}
-                  aria-pressed={device === deviceOption}
-                  className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${
-                    device === deviceOption
-                      ? "bg-ink text-white"
-                      : "text-ink hover:bg-cool-sky-900"
-                  }`}
-                >
-                  {deviceOption}
-                </button>
-              ))}
-            </div>
+            <DeviceToggle value={device} onChange={setDevice} />
           </div>
           <div className="overflow-hidden rounded-chunky border-2 border-ink bg-cool-sky-900/20 shadow-brutal">
             <div

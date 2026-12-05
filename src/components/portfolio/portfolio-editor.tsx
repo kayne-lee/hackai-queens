@@ -23,8 +23,13 @@ import {
   PortfolioView,
   type PortfolioItemView,
 } from "~/components/portfolio/portfolio-view";
+import {
+  DeviceToggle,
+  type PreviewDevice,
+} from "~/components/portfolio/device-toggle";
 import { VideoPicker } from "~/components/portfolio/video-picker";
 import { BrutalButton } from "~/components/ui/brutal-button";
+import { fieldClass, labelClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
 import type {
   PortfolioMetric,
@@ -36,8 +41,7 @@ import { PALETTE_LIST } from "~/lib/palettes";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
+const inputClass = fieldClass;
 
 const SECTION_TYPES: PortfolioSection["type"][] = [
   "about",
@@ -48,6 +52,52 @@ const SECTION_TYPES: PortfolioSection["type"][] = [
   "contact",
   "custom",
 ];
+
+const TYPE_NAMES: Record<PortfolioSection["type"], string> = {
+  about: "About",
+  videos: "Videos",
+  stats: "Stats",
+  charts: "Charts",
+  brands: "Brands",
+  testimonials: "Testimonials",
+  contact: "Contact",
+  custom: "Custom",
+};
+
+/** Swatches offered in the editor. "figma" is a legacy key only (not offered). */
+const SWATCHES = PALETTE_LIST.filter((palette) => palette.key !== "figma");
+
+const iconButton =
+  "grid h-9 w-9 shrink-0 place-items-center rounded-lg border-2 border-ink/30 text-ink/70 transition-colors hover:border-ink hover:bg-cool-sky-900 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ink";
+
+function GripIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="currentColor">
+      <circle cx="9" cy="6" r="1.6" />
+      <circle cx="15" cy="6" r="1.6" />
+      <circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" />
+      <circle cx="9" cy="18" r="1.6" />
+      <circle cx="15" cy="18" r="1.6" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
 
 const TEXT_SECTIONS: PortfolioSection["type"][] = [
   "about",
@@ -61,7 +111,7 @@ const TEXT_SECTIONS: PortfolioSection["type"][] = [
 function titleOf(section: PortfolioSection): string {
   const trimmed = section.title?.trim();
   if (trimmed) return trimmed;
-  return section.type.charAt(0).toUpperCase() + section.type.slice(1);
+  return TYPE_NAMES[section.type];
 }
 
 /** One draggable row in the section rail. */
@@ -98,27 +148,30 @@ function SortableSection({
         {...attributes}
         {...listeners}
         aria-label="Drag to reorder section"
-        className="cursor-grab rounded border-2 border-ink/30 px-1 text-ink/60 hover:bg-cool-sky-900 active:cursor-grabbing"
+        className={cn(iconButton, "cursor-grab active:cursor-grabbing")}
       >
-        ⠿
+        <GripIcon />
       </button>
       <button
         type="button"
         onClick={onSelect}
-        className="min-w-0 flex-1 truncate text-left font-bold text-ink"
+        aria-pressed={selected}
+        className="min-h-9 min-w-0 flex-1 truncate rounded-lg px-1 text-left font-bold text-ink focus-visible:outline-3 focus-visible:outline-ink"
       >
         {titleOf(section)}
-        <span className="ml-1 text-xs font-medium uppercase tracking-wide text-cool-sky-300">
-          {section.type}
-        </span>
+        {titleOf(section).toLowerCase() !== TYPE_NAMES[section.type].toLowerCase() ? (
+          <span className="ml-1.5 text-xs font-medium text-cool-sky-300">
+            {TYPE_NAMES[section.type]}
+          </span>
+        ) : null}
       </button>
       <button
         type="button"
         onClick={onRemove}
-        aria-label="Remove section"
-        className="rounded border-2 border-ink bg-bright-snow px-1.5 text-rose-kiss-300 hover:bg-rose-kiss-900"
+        aria-label={`Remove ${titleOf(section)} section`}
+        className={cn(iconButton, "text-rose-kiss-300 hover:bg-rose-kiss-900")}
       >
-        ✕
+        <CloseIcon />
       </button>
     </div>
   );
@@ -150,9 +203,9 @@ function SortableVideoRow({
         {...attributes}
         {...listeners}
         aria-label="Drag to reorder video"
-        className="cursor-grab rounded px-1 text-ink/60 hover:bg-cool-sky-900 active:cursor-grabbing"
+        className={cn(iconButton, "cursor-grab border-transparent active:cursor-grabbing")}
       >
-        ⠿
+        <GripIcon />
       </button>
       {item.thumbnailUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -173,9 +226,9 @@ function SortableVideoRow({
         type="button"
         onClick={onRemove}
         aria-label="Remove video from section"
-        className="rounded px-1 text-rose-kiss-300 hover:bg-rose-kiss-900"
+        className={cn(iconButton, "border-transparent text-rose-kiss-300 hover:bg-rose-kiss-900")}
       >
-        ✕
+        <CloseIcon />
       </button>
     </div>
   );
@@ -194,7 +247,8 @@ export function PortfolioEditor({ id }: { id: string }) {
   const [sections, setSections] = useState<PortfolioSection[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
-  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [device, setDevice] = useState<PreviewDevice>("desktop");
+  const [newType, setNewType] = useState<PortfolioSection["type"]>("about");
 
   const hydrated = useRef(false);
   const savedSnapshot = useRef("");
@@ -208,7 +262,7 @@ export function PortfolioEditor({ id }: { id: string }) {
   useEffect(() => {
     if (!data || hydrated.current) return;
     hydrated.current = true;
-    // Performance/charts are hidden for now — drop any saved charts section.
+    // Performance/charts are hidden for now; drop any saved charts section.
     const visible = data.sections.filter((section) => section.type !== "charts");
     setTitle(data.title ?? "");
     setTemplateId(data.templateId);
@@ -284,7 +338,7 @@ export function PortfolioEditor({ id }: { id: string }) {
     const section: PortfolioSection = {
       id: crypto.randomUUID(),
       type,
-      title: type.charAt(0).toUpperCase() + type.slice(1),
+      title: TYPE_NAMES[type],
       ...(type === "videos" || type === "charts"
         ? { itemIds: defaultIds }
         : type === "stats"
@@ -329,7 +383,7 @@ export function PortfolioEditor({ id }: { id: string }) {
     ? "Saving…"
     : savedAt
       ? "Saved"
-      : "All changes saved automatically";
+      : "Saved";
 
   const sectionIds = (selected?.itemIds ?? [])
     .map((itemId) => items.find((item) => item.id === itemId))
@@ -343,6 +397,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           className={`${inputClass} max-w-xs flex-1 font-black`}
           value={title}
           placeholder="Portfolio title"
+          aria-label="Portfolio title"
           onChange={(event) => setTitle(event.target.value)}
         />
         <select
@@ -355,12 +410,17 @@ export function PortfolioEditor({ id }: { id: string }) {
           <option value="studio">Studio</option>
           <option value="editorial">Editorial</option>
         </select>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {PALETTE_LIST.map((palette) => (
+        <div
+          role="group"
+          aria-label="Colors"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {SWATCHES.map((palette) => (
             <button
               key={palette.key}
               type="button"
               aria-label={palette.name}
+              aria-pressed={theme.palette === palette.key}
               title={palette.name}
               onClick={() =>
                 setTheme({
@@ -378,7 +438,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                 })
               }
               className={cn(
-                "h-7 w-7 rounded-full border-2 border-ink",
+                "h-8 w-8 rounded-full border-2 border-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink",
                 theme.palette === palette.key && "ring-2 ring-ink ring-offset-1",
               )}
               style={{ backgroundColor: palette.accent }}
@@ -386,14 +446,13 @@ export function PortfolioEditor({ id }: { id: string }) {
           ))}
         </div>
         <label className="flex items-center gap-1.5 text-xs font-bold text-ink">
-          <span className="hidden sm:inline">Font</span>
+          <span>Font</span>
           <select
             className={`${inputClass} max-w-[10rem]`}
             value={theme.font ?? "geist"}
             onChange={(event) =>
               setTheme({ ...theme, font: event.target.value })
             }
-            aria-label="Font"
           >
             {FONTS.map((font) => (
               <option key={font.id} value={font.id}>
@@ -410,7 +469,7 @@ export function PortfolioEditor({ id }: { id: string }) {
             variant="ghost"
             size="sm"
           >
-            Open published
+            Open Published Page
           </BrutalButton>
         </div>
       </div>
@@ -422,7 +481,7 @@ export function PortfolioEditor({ id }: { id: string }) {
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-black text-ink">Sections</h2>
               <span className="text-xs font-bold text-cool-sky-300">
-                drag to reorder
+                Drag to reorder
               </span>
             </div>
             <div className="mt-3 flex flex-col gap-2">
@@ -447,37 +506,38 @@ export function PortfolioEditor({ id }: { id: string }) {
                 </SortableContext>
               </DndContext>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {SECTION_TYPES.map((type) => (
-                <BrutalButton
-                  key={type}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => addSection(type)}
-                >
-                  + {type}
-                </BrutalButton>
-              ))}
+            <div className="mt-3 flex items-center gap-2">
+              <select
+                className={`${inputClass} flex-1`}
+                value={newType}
+                onChange={(event) =>
+                  setNewType(event.target.value as PortfolioSection["type"])
+                }
+                aria-label="Section type to add"
+              >
+                {SECTION_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {TYPE_NAMES[type]}
+                  </option>
+                ))}
+              </select>
+              <BrutalButton
+                type="button"
+                variant="ghost"
+                onClick={() => addSection(newType)}
+              >
+                Add Section
+              </BrutalButton>
             </div>
           </Card>
 
           {selected ? (
             <Card className="flex flex-col gap-3 p-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-black text-ink">
-                  Edit {selected.type}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => removeSection(selected.id)}
-                  className="text-xs font-bold text-rose-kiss-300 underline"
-                >
-                  Remove
-                </button>
-              </div>
+              <h2 className="text-lg font-black text-ink">
+                Edit {TYPE_NAMES[selected.type]}
+              </h2>
 
-              <label className="flex flex-col gap-1 text-xs font-black uppercase tracking-wide text-ink">
+              <label className={labelClass}>
                 Title
                 <input
                   className={inputClass}
@@ -488,7 +548,7 @@ export function PortfolioEditor({ id }: { id: string }) {
 
               {TEXT_SECTIONS.includes(selected.type) &&
               selected.type !== "stats" ? (
-                <label className="flex flex-col gap-1 text-xs font-black uppercase tracking-wide text-ink">
+                <label className={labelClass}>
                   Body
                   <textarea
                     className={`${inputClass} min-h-24`}
@@ -502,13 +562,14 @@ export function PortfolioEditor({ id }: { id: string }) {
 
               {selected.type === "stats" ? (
                 <div className="flex flex-col gap-2">
-                  <p className="text-xs font-black uppercase tracking-wide text-ink">
+                  <p className="text-sm font-bold text-ink">
                     Metric tiles
                   </p>
                   {(selected.metrics ?? []).map((metric, index) => (
                     <div key={index} className="flex items-center gap-1.5">
                       <input
                         className={`${inputClass} py-1`}
+                        aria-label="Metric label"
                         value={metric.label}
                         onChange={(event) =>
                           setMetric(index, { label: event.target.value })
@@ -516,6 +577,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                       />
                       <input
                         className={`${inputClass} w-24 py-1`}
+                        aria-label="Metric value"
                         value={metric.value}
                         onChange={(event) =>
                           setMetric(index, { value: event.target.value })
@@ -524,10 +586,10 @@ export function PortfolioEditor({ id }: { id: string }) {
                       <button
                         type="button"
                         onClick={() => removeMetric(index)}
-                        aria-label="Remove metric"
-                        className="rounded border-2 border-ink px-1.5 text-rose-kiss-300"
+                        aria-label={`Remove ${metric.label || "metric"}`}
+                        className={cn(iconButton, "text-rose-kiss-300 hover:bg-rose-kiss-900")}
                       >
-                        ✕
+                        <CloseIcon />
                       </button>
                     </div>
                   ))}
@@ -538,9 +600,9 @@ export function PortfolioEditor({ id }: { id: string }) {
                     onClick={addMetric}
                     className="w-fit"
                   >
-                    + metric
+                    Add Metric
                   </BrutalButton>
-                  <label className="mt-1 flex flex-col gap-1 text-xs font-black uppercase tracking-wide text-ink">
+                  <label className={cn(labelClass, "mt-1")}>
                     Caption (optional)
                     <textarea
                       className={`${inputClass} min-h-16`}
@@ -562,7 +624,7 @@ export function PortfolioEditor({ id }: { id: string }) {
 
               {selected.type === "videos" || selected.type === "charts" ? (
                 <div className="flex flex-col gap-2">
-                  <p className="text-xs font-black uppercase tracking-wide text-ink">
+                  <p className="text-sm font-bold text-ink">
                     Videos ({sectionIds.length})
                   </p>
                   {sectionIds.length ? (
@@ -588,11 +650,11 @@ export function PortfolioEditor({ id }: { id: string }) {
                     </DndContext>
                   ) : (
                     <p className="text-xs text-cool-sky-300">
-                      No videos yet — add some below.
+                      No videos in this section. Add some below.
                     </p>
                   )}
                   <div className="mt-2 border-t-2 border-ink/10 pt-3">
-                    <p className="text-xs font-black uppercase tracking-wide text-ink">
+                    <p className="text-sm font-bold text-ink">
                       Browse all videos
                     </p>
                     <div className="mt-2">
@@ -611,7 +673,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           ) : (
             <Card className="p-4">
               <p className="text-sm font-bold text-ink">
-                Select a section to edit it, or drag the ⠿ handle to reorder.
+                Select a section to edit it.
               </p>
             </Card>
           )}
@@ -620,27 +682,11 @@ export function PortfolioEditor({ id }: { id: string }) {
         {/* Live canvas */}
         <div className="overflow-hidden rounded-chunky border-2 border-ink shadow-brutal">
           <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-bright-snow px-3 py-1.5">
-            <span className="text-xs font-black uppercase tracking-wide text-ink">
+            <span className="text-sm font-bold text-ink">
               Live preview
             </span>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-white p-0.5">
-                {(["desktop", "mobile"] as const).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setDevice(option)}
-                    aria-pressed={device === option}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
-                      device === option
-                        ? "bg-ink text-white"
-                        : "text-ink hover:bg-cool-sky-900"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
+              <DeviceToggle value={device} onChange={setDevice} />
               <span className="hidden text-xs font-bold text-cool-sky-300 sm:inline">
                 /p/{data.slug}
               </span>

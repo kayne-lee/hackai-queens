@@ -5,6 +5,7 @@ import {
   MadeWith,
   handleOf,
   metricsFor,
+  profileLink,
   sectionItems,
   splitItems,
   toVideo,
@@ -37,6 +38,7 @@ export default function ClassicTemplate({
   const foreground = theme.foreground ?? "#082338";
   const accent = theme.accent ?? "#5aa9e6";
   const handle = handleOf(creator);
+  const contactLink = profileLink(creator);
 
   const itemById = new Map(items.map((item) => [item.id, item]));
 
@@ -47,14 +49,8 @@ export default function ClassicTemplate({
     >
       <div className="mx-auto max-w-3xl">
         <header className="text-center">
-          <p
-            className="inline-block border-2 px-3 py-1 text-xs font-black uppercase tracking-[0.2em]"
-            style={{ borderColor: foreground, boxShadow: `3px 3px 0 ${accent}` }}
-          >
-            Creator Portfolio
-          </p>
           <h1
-            className="mt-5 text-4xl font-bold tracking-tight"
+            className="text-4xl font-bold tracking-tight"
             style={{ color: foreground }}
           >
             {title ?? creator.name}
@@ -173,7 +169,21 @@ export default function ClassicTemplate({
           className="mt-16 border-t-2 pt-6 text-center text-sm font-medium opacity-70"
           style={{ borderColor: foreground }}
         >
-          Let&apos;s work together · {creator.name}
+          {creator.name}
+          {creator.city ? ` · ${creator.city}` : ""}
+          {contactLink ? (
+            <>
+              {" · "}
+              <a
+                href={contactLink.href}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-4"
+              >
+                {contactLink.handle}
+              </a>
+            </>
+          ) : null}
           <MadeWith className="mt-4" />
         </footer>
       </div>
