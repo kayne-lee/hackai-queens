@@ -496,6 +496,13 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Replaced the landing intro video with an animated CSS hero
   (`BrandHero`): arcs fly in + stamp, mark press + burst, letters drop,
   highlight sweep, ~1.7s, reduced-motion safe.
+- 2026-12-05 — Landing UX review fixes: `/sign-up?role=business|creator`
+  preselects the role; wrapping/fluid hero wordmark; ink focus ring on
+  `BrutalButton`; copy/CTAs visible by ~0.5s (CTAs transform-only); kit logo
+  proportions + header lockup; blobs from `lg`; finite staggered float;
+  press/ray/stamp tuning; tagline inside the h1. New sections: For creators /
+  For brands, How it works, sample portfolio link (`/p/demo-sample`), FAQ.
+  Share card `opengraph-image.tsx` + `SITE_URL` metadataBase.
 
 ## 20. Open TODOs / next steps
 
