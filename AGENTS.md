@@ -1179,6 +1179,9 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Intro cards: name/@handle title + subtitle on the video tile
   (long handles truncate), message box aligned with the tile, Copy left /
   Rewrite right.
+- 2026-12-05 — Header shows a profile chip (gold initial + first name from
+  `CreatorProfile.name`, links to `/creator/profile`, ghost `BrutalButton`)
+  instead of the bare account name.
 
 ## 20. Open TODOs / next steps
 
