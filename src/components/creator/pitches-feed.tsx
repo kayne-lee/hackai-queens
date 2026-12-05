@@ -29,10 +29,7 @@ export function PitchesFeed({ onBrowse }: { onBrowse?: () => void }) {
   if (pitches.length === 0) {
     return (
       <Card className="flex flex-col items-start gap-3 p-6">
-        <p className="text-ink text-sm font-bold">
-          No pitches yet. Pick a local brand, and we&apos;ll draft the message, find their email and track
-          when they open your link.
-        </p>
+        <p className="text-ink text-sm font-bold">No pitches yet.</p>
         <BrutalButton size="sm" onClick={onBrowse}>
           Browse Local Brands
         </BrutalButton>

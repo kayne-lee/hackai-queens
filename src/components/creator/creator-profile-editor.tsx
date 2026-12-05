@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { BrandPlanChat } from "~/components/creator/brand-plan-chat";
+import { TabStrip } from "~/components/creator/tab-strip";
 import {
   UgcVideoTile,
   VideoModal,
@@ -10,14 +11,11 @@ import {
 } from "~/components/creator/ugc-video";
 import {
   fieldClass,
-  hintClass,
   labelClass,
   textareaClass,
 } from "~/components/onboarding/wizard";
-import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
-import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
 import { PageLoader, ScrapeProgress } from "~/components/ui/loaders";
 
@@ -43,10 +41,10 @@ const EMPTY: Form = {
   avgViews: "",
 };
 
-const TABS: Array<{ id: Tab; label: string; desc: string }> = [
-  { id: "details", label: "Details", desc: "Name, handle, niche & intro" },
-  { id: "videos", label: "Videos", desc: "Your TikTok portfolio" },
-  { id: "plan", label: "Brand Plan", desc: "Shape your direction" },
+const TABS: Array<{ id: Tab; label: string }> = [
+  { id: "details", label: "Details" },
+  { id: "videos", label: "Videos" },
+  { id: "plan", label: "Brand plan" },
 ];
 
 function toCount(value: string): number | undefined {
@@ -124,7 +122,7 @@ export function CreatorProfileEditor() {
       await utils.creator.getProfile.invalidate();
       setNotice("Profile saved.");
     } catch {
-      setNotice("Couldn't save your profile — try again.");
+      setNotice("Couldn't save your profile. Try again.");
     }
   }
 
@@ -186,14 +184,14 @@ export function CreatorProfileEditor() {
         .join(", ");
       setNotice(
         res.degraded
-          ? res.note ?? "Scrape was limited — try again later."
+          ? res.note ?? "TikTok only returned part of your profile. Try again later."
           : summary
             ? `${summary}.`
             : "No new videos to import.",
       );
       if (imported) setTab("videos");
     } catch {
-      setNotice("Import failed — try again.");
+      setNotice("Import failed. Try again.");
     } finally {
       setImporting(false);
     }
@@ -212,7 +210,7 @@ export function CreatorProfileEditor() {
       await utils.creator.getProfile.invalidate();
       setNotice("Video added.");
     } catch {
-      setNotice("Couldn't add that video — check the URL.");
+      setNotice("Couldn't add that video. Check the URL.");
     }
   }
 
@@ -225,33 +223,16 @@ export function CreatorProfileEditor() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-3 sm:grid-cols-3">
-        {TABS.map((item) => {
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setTab(item.id);
-                setNotice(null);
-              }}
-              aria-pressed={active}
-              className={cn(
-                "rounded-chunky border-ink shadow-brutal border-2 p-5 text-left transition-[transform,box-shadow,background-color] duration-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
-                active
-                  ? "bg-cool-sky-500"
-                  : "bg-bright-snow hover:bg-cool-sky-900",
-              )}
-            >
-              <p className="text-ink text-lg font-black">{item.label}</p>
-              <p className="text-ink/70 mt-1 text-sm font-medium">
-                {item.desc}
-              </p>
-            </button>
-          );
-        })}
-      </div>
+      <TabStrip
+        idPrefix="profile"
+        label="Profile sections"
+        active={tab}
+        onSelect={(next) => {
+          setTab(next);
+          setNotice(null);
+        }}
+        items={TABS}
+      />
 
       {notice ? (
         <p className="rounded-chunky border-ink bg-royal-gold-900 text-royal-gold-100 border-2 px-3 py-2 text-sm font-medium">
@@ -260,11 +241,8 @@ export function CreatorProfileEditor() {
       ) : null}
 
       {tab === "details" ? (
-        <Card className="p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-ink text-lg font-black">Your details</h2>
-            <Badge tone="sky">TikTok-first</Badge>
-          </div>
+        <Card id="profile-panel-details" role="tabpanel" aria-labelledby="profile-tab-details" className="p-6">
+          <h2 className="text-ink text-lg font-black">Your details</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>
               Display name
@@ -364,7 +342,7 @@ export function CreatorProfileEditor() {
       ) : null}
 
       {tab === "videos" ? (
-        <Card className="p-6">
+        <Card id="profile-panel-videos" role="tabpanel" aria-labelledby="profile-tab-videos" className="p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-ink text-lg font-black">Your videos</h2>
             <span className="text-cool-sky-300 text-sm font-bold">
@@ -401,10 +379,19 @@ export function CreatorProfileEditor() {
                 </div>
               ))
             ) : (
-              <p className="text-cool-sky-300 text-sm">
-                No videos yet — import from TikTok on the Details tab, or add
-                one below.
-              </p>
+              <div className="col-span-full flex flex-wrap items-center gap-3">
+                <p className="text-ink text-sm font-bold">No videos yet.</p>
+                <BrutalButton
+                  busy={importing}
+                  type="button"
+                  variant="accent"
+                  size="sm"
+                  onClick={() => void importTiktok()}
+                  disabled={importing || previewSocial.isPending}
+                >
+                  {importing ? "Importing from TikTok" : "Import from TikTok"}
+                </BrutalButton>
+              </div>
             )}
           </div>
 
@@ -414,12 +401,14 @@ export function CreatorProfileEditor() {
             <input
               className={fieldClass}
               placeholder="Video URL"
+              aria-label="Video URL"
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
             />
             <input
               className={fieldClass}
               placeholder="Title (optional)"
+              aria-label="Video title"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
             />
@@ -432,16 +421,12 @@ export function CreatorProfileEditor() {
               Add
             </BrutalButton>
           </div>
-          <p className={`${hintClass} mt-2`}>
-            Import pulls your latest TikToks and stores the covers locally, so
-            thumbnails don&apos;t expire.
-          </p>
         </Card>
       ) : null}
 
       {tab === "plan" ? (
-        <Card className="p-6">
-          <h2 className="text-ink text-lg font-black">Personal Brand Plan</h2>
+        <Card id="profile-panel-plan" role="tabpanel" aria-labelledby="profile-tab-plan" className="p-6">
+          <h2 className="text-ink text-lg font-black">Brand plan</h2>
           <BrandPlanChat initialPlan={data?.brandPlan ?? ""} />
         </Card>
       ) : null}

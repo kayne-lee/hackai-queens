@@ -42,7 +42,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
     {
       role: "assistant",
       content:
-        "Hey, I'm Nova — your brand strategist. What kind of content do you love making, and which brands would you dream of working with?",
+        "What kind of videos do you make, and which local brands would you like to work with?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -107,7 +107,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
         full = fallback.reply;
       }
     } catch {
-      // Streaming failed — fall back to the non-streaming mutation.
+      // Streaming failed; fall back to the non-streaming mutation.
       try {
         const fallback = await chat.mutateAsync({
           messages: next,
@@ -115,7 +115,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
         });
         full = fallback.reply;
       } catch {
-        full = "Something went wrong — try that again.";
+        full = "That didn't send. Try again.";
       }
     }
 
@@ -140,8 +140,9 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
   return (
     <div className="mt-4 flex flex-col gap-4">
       <p className={hintClass}>
-        Chat with Nova. When you&apos;ve nailed your direction, she&apos;ll
-        propose a plan — approve it and it&apos;s saved to your portfolio.
+        Describe your content and goals. When there&apos;s enough to go on,
+        you&apos;ll get a plan to approve, and approved plans are saved to your
+        portfolio.
       </p>
 
       <div className="rounded-chunky border-ink bg-cool-sky-900 flex max-h-[26rem] flex-col gap-3 overflow-y-auto border-2 p-3">
@@ -164,7 +165,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
             ) : (
               <ThinkingBlocks
                 small
-                label="Nova is thinking"
+                label="Writing a reply"
                 className="items-start"
               />
             )}
@@ -174,9 +175,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
 
       {proposed ? (
         <div className="rounded-chunky border-ink bg-royal-gold-900 border-2 p-4">
-          <p className="text-royal-gold-100 text-[0.7rem] font-black tracking-[0.16em] uppercase">
-            Nova&apos;s proposed plan
-          </p>
+          <h3 className="text-ink text-sm font-black">Proposed plan</h3>
           <div className="text-royal-gold-100 mt-2">
             <Markdown>{proposed}</Markdown>
           </div>
@@ -211,7 +210,8 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
       >
         <input
           className={fieldClass}
-          placeholder="Message Nova…"
+          placeholder="Describe your content or ask for a change"
+          aria-label="Message"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           disabled={sending}
@@ -228,9 +228,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
 
       {plan ? (
         <div className="rounded-chunky border-ink bg-bright-snow border-2 p-4">
-          <p className="text-cool-sky-300 text-[0.7rem] font-black tracking-[0.16em] uppercase">
-            Your saved plan
-          </p>
+          <h3 className="text-ink text-sm font-black">Saved plan</h3>
           <div className="text-ink mt-2">
             <Markdown>{plan}</Markdown>
           </div>

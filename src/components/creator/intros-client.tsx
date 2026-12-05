@@ -36,10 +36,10 @@ export function IntrosClient() {
       <FollowerSync />
 
       <Card className="p-6">
-        <h2 className="text-ink text-lg font-black">Your mutual connections</h2>
+        <h2 className="text-ink text-lg font-black">Your mutuals</h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
-          People you follow who follow you back. Add their handles and
-          we&apos;ll show you who has worked with brands you could pitch.
+          Creators you follow who follow you back. Add their handles to see
+          which brands they&apos;ve made videos for.
         </p>
         <form
           className="mt-4 flex flex-col gap-2 sm:flex-row"
@@ -51,11 +51,18 @@ export function IntrosClient() {
         >
           <input
             className={fieldClass}
+            aria-label="Mutual's handle"
             placeholder="@mutual"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
           />
-          <BrutalButton type="submit" variant="primary" className="shrink-0">
+          <BrutalButton
+            type="submit"
+            variant="primary"
+            className="shrink-0"
+            busy={add.isPending}
+            disabled={add.isPending}
+          >
             Add Mutual
           </BrutalButton>
         </form>
@@ -64,7 +71,7 @@ export function IntrosClient() {
           {connections.data?.map((connection) => (
             <li
               key={connection.id}
-              className="border-ink bg-bright-snow text-ink shadow-brutal-sm flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-xs font-bold"
+              className="border-ink bg-bright-snow text-ink shadow-brutal-sm rounded-chunky flex items-center gap-2 border-2 py-1 pr-1 pl-3 text-sm font-bold"
             >
               {connection.displayName ?? connection.otherHandle}
               {connection.isMutual ? " · mutual" : ""}
@@ -72,21 +79,32 @@ export function IntrosClient() {
                 type="button"
                 onClick={() => remove.mutate({ id: connection.id })}
                 aria-label={`Remove ${connection.otherHandle}`}
-                className="text-rose-kiss-300 hover:text-rose-kiss-200 font-black"
+                disabled={remove.isPending && remove.variables?.id === connection.id}
+                className="border-ink text-ink hover:bg-rose-kiss-500 focus-visible:outline-ink relative grid h-8 w-8 place-items-center rounded-md border-2 transition-colors before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-50"
               >
-                ✕
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-3 w-3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </li>
           ))}
           {!connections.data?.length ? (
-            <li className="text-cool-sky-300 text-sm">No connections yet.</li>
+            <li className="text-cool-sky-300 text-sm">No mutuals yet.</li>
           ) : null}
         </ul>
       </Card>
 
-      <section>
-        <h2 className="text-ink text-lg font-black">
-          Warm intro opportunities
+      <section aria-labelledby="intro-opportunities" className="flex flex-col gap-4">
+        <h2 id="intro-opportunities" className="text-ink text-lg font-black">
+          Brands your mutuals worked with
         </h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
           People in your circle (mutuals and TikTok followers) have worked with

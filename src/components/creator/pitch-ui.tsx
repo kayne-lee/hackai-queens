@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Badge, type BadgeTone } from "~/components/ui/badge";
+import { CopyButton, useCopy } from "~/components/creator/copy-button";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass, hintClass, labelClass, textareaClass } from "~/components/ui/field";
 import {
@@ -87,17 +88,7 @@ export function SendButtons({
   businessName: string;
   label?: string;
 }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const { copied, copy } = useCopy();
 
   if (channel === "EMAIL") {
     const mailto = `mailto:${email ?? ""}?subject=${encodeURIComponent(subject ?? "")}&body=${encodeURIComponent(message)}`;
@@ -106,15 +97,13 @@ export function SendButtons({
         <BrutalButton size="sm" variant="primary" onClick={() => window.open(mailto, "_self")}>
           {label ?? "Open in My Email"}
         </BrutalButton>
-        <BrutalButton size="sm" variant="ghost" onClick={() => void copy()}>
-          {copied ? "Copied!" : "Copy Text"}
-        </BrutalButton>
+        <CopyButton text={message} label="Copy Text" />
       </div>
     );
   }
   if (channel === "PHONE") {
     const digits = (phone ?? "").replace(/[^\d+]/g, "");
-    const text = `Hi! Thanks for chatting about a video collab. Here are my videos: ${link ?? ""}`;
+    const text = `Hi, thanks for chatting about a video collab. Here are my videos: ${link ?? ""}`;
     return (
       <div className="flex flex-wrap items-center gap-2">
         <BrutalButton size="sm" variant="primary" disabled={!digits} onClick={() => window.open(`tel:${digits}`, "_self")}>
@@ -128,25 +117,28 @@ export function SendButtons({
         >
           Text Them the Link
         </BrutalButton>
-        <BrutalButton size="sm" variant="ghost" onClick={() => void copy()}>
-          {copied ? "Copied!" : "Copy Script"}
-        </BrutalButton>
+        <CopyButton text={message} label="Copy Script" />
         {!digits && <span className={hintClass}>Add their phone number first.</span>}
       </div>
     );
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <BrutalButton
         size="sm"
         variant="primary"
         onClick={async () => {
-          await copy();
+          await copy(message);
           window.open(tiktokUrl(tiktokHandle, businessName), "_blank", "noopener");
         }}
       >
-        {copied ? "Copied! Paste It in Their DMs" : (label ?? "Copy & Open TikTok")}
+        {label ?? "Copy & Open TikTok"}
       </BrutalButton>
+      {copied && (
+        <span className="text-ink text-xs font-bold" aria-live="polite">
+          Copied. Paste it in their DMs.
+        </span>
+      )}
       {!tiktokHandle && (
         <span className={hintClass}>We don&apos;t know their TikTok yet, so this opens a search.</span>
       )}
@@ -167,12 +159,12 @@ const NEXT: Partial<Record<PitchStatus, PitchStatus[]>> = {
 };
 
 const NEXT_LABEL: Partial<Record<PitchStatus, string>> = {
-  REPLIED: "They Replied",
-  AGREED: "We Agreed, Making Content",
-  POSTED: "Video Is Posted",
-  DONE: "All Done",
-  DECLINED: "They Said No",
-  NO_RESPONSE: "No Response",
+  REPLIED: "Mark Replied",
+  AGREED: "Mark Agreed",
+  POSTED: "Mark Posted",
+  DONE: "Mark Done",
+  DECLINED: "Mark Declined",
+  NO_RESPONSE: "Mark No Response",
 };
 
 /** Buttons to move a sent pitch along; POSTED asks for an optional video URL. */
