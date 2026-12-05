@@ -115,6 +115,20 @@
     background-size: 32px 32px;
     background-position: -1px -1px;
   }
+  /* No one-word last lines: headings balance, body copy avoids orphans. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
 }
 
 /* ── Brand hero intro ────────────────────────────────────────────────────────

@@ -26,7 +26,7 @@ type Audience = {
 const audiences: Audience[] = [
   {
     id: "creators",
-    label: "For creators",
+    label: "What you get",
     title: "Your mutuals open doors.",
     accent: "bg-cool-sky-500",
     cta: { label: "Join as a Creator", href: "/sign-up" },
@@ -67,7 +67,7 @@ const faqs = [
     a: "Yes, Creator Circle is free for creators for now.",
   },
   {
-    q: 'What does "local" mean?',
+    q: "What does “local” mean?",
     a: "We look for brands in your city, like cafés, gyms and shops, and show you the ones other creators have already posted about.",
   },
   {

@@ -59,17 +59,17 @@ export function CoachDemo() {
       className="mt-28 grid items-center gap-10 md:grid-cols-2"
     >
       <div data-reveal className="md:order-2">
-        <p className="text-rose-kiss-300 flex items-center gap-2 text-sm font-black">
-          <BrandMark variant="flat" className="h-6 w-6" />
+        <p className="text-rose-kiss-300 flex items-center gap-2 text-xs font-black tracking-[0.2em] uppercase">
+          <BrandMark variant="flat" className="h-5 w-5" />
           Meet Nova
         </p>
         <h2
           id="coach-heading"
-          className="text-ink mt-3 text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
+          className="text-ink mt-2 text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
         >
           Your brand coach, built into your profile.
         </h2>
-        <p className="text-cool-sky-200 mt-4 max-w-md text-lg leading-relaxed">
+        <p className="text-cool-sky-200 mt-4 max-w-lg text-lg leading-relaxed">
           Not sure how to pitch yourself? Chat with Nova and leave with a clear
           plan brands can read in ten seconds.
         </p>
