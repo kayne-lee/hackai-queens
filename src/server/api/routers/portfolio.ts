@@ -10,22 +10,23 @@ import {
   stringifyJson,
   zPortfolioSections,
   type PortfolioSection,
-  type PortfolioTheme,
 } from "~/lib/json";
+import { paletteValues } from "~/lib/palettes";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
 import { runAgentPrompt } from "~/server/opencode/client";
 
 type Db = typeof import("~/server/db").db;
 
-const PALETTES: Record<string, Required<Pick<PortfolioTheme, "background" | "foreground" | "accent">>> = {
-  cool_sky: { background: "#deeefa", foreground: "#082338", accent: "#5aa9e6" },
-  sky_blue: { background: "#e6f4fe", foreground: "#042d48", accent: "#7fc8f8" },
-  royal_gold: { background: "#fffade", foreground: "#453a00", accent: "#ffe45e" },
-  rose_kiss: { background: "#ffdfe9", foreground: "#460015", accent: "#ff6392" },
-};
-
-const TEMPLATES = ["classic", "bold", "minimal"] as const;
+const TEMPLATES = ["classic", "studio", "editorial"] as const;
 type TemplateId = (typeof TEMPLATES)[number];
+
+/** Accept the legacy "figma" id (maps to "studio"); fall back to classic. */
+function normalizeTemplate(value: string | undefined): TemplateId {
+  if (value === "figma") return "studio";
+  return TEMPLATES.includes(value as TemplateId)
+    ? (value as TemplateId)
+    : "classic";
+}
 
 const tailoringSchema = z.object({
   templateId: z.string().optional(),
@@ -46,6 +47,11 @@ function shortId(): string {
   return Math.random().toString(36).slice(2, 7);
 }
 
+function compact(value: number | null | undefined): string {
+  if (value == null) return "—";
+  return Intl.NumberFormat("en", { notation: "compact" }).format(value);
+}
+
 async function requireCreator(db: Db, userId: string) {
   const creator = await db.creatorProfile.findUnique({
     where: { userId },
@@ -60,16 +66,38 @@ function buildSections(input: {
   itemIds: string[];
   followers?: number | null;
   avgViews?: number | null;
+  totalVideos?: number | null;
+  totalLikes?: number | null;
   brands: string[];
   handle: string;
 }): PortfolioSection[] {
+  const itemIds = input.itemIds.slice(0, 10);
+  const metrics = [
+    input.followers != null && {
+      label: "Followers",
+      value: compact(input.followers),
+    },
+    input.avgViews != null && {
+      label: "Avg views",
+      value: compact(input.avgViews),
+    },
+    input.totalVideos != null && {
+      label: "Videos",
+      value: compact(input.totalVideos),
+    },
+    input.totalLikes != null && {
+      label: "Total likes",
+      value: compact(input.totalLikes),
+    },
+  ].filter((metric): metric is { label: string; value: string } => Boolean(metric));
+
   return [
     { id: "about", type: "about", title: "About", body: input.about },
     {
       id: "work",
       type: "videos",
       title: "Selected work",
-      itemIds: input.itemIds.slice(0, 10),
+      itemIds,
     },
     {
       id: "stats",
@@ -78,7 +106,9 @@ function buildSections(input: {
       body: `${input.followers?.toLocaleString() ?? "—"} followers · ${
         input.avgViews?.toLocaleString() ?? "—"
       } avg views`,
+      metrics,
     },
+    // Performance/charts hidden for now (kept in the schema for later).
     ...(input.brands.length
       ? [
           {
@@ -130,10 +160,42 @@ export const portfolioRouter = createTRPCRouter({
         where: { id: input.id, creatorId: creator.id },
       });
       if (!portfolio) throw new TRPCError({ code: "NOT_FOUND" });
+
+      const items = await ctx.db.portfolioItem.findMany({
+        where: { creatorId: creator.id },
+        orderBy: { createdAt: "desc" },
+      });
+
       return {
-        ...portfolio,
+        id: portfolio.id,
+        slug: portfolio.slug,
+        title: portfolio.title,
+        templateId: portfolio.templateId,
+        published: portfolio.published,
         theme: parseJson(portfolio.theme, portfolioThemeSchema, {}),
         sections: parseJson(portfolio.sections, zPortfolioSections, []),
+        creator: {
+          name: creator.name ?? creator.user.name ?? creator.user.username,
+          handleTiktok: creator.handleTiktok,
+          handleIg: creator.handleIg,
+          city: creator.city,
+          followerCount: creator.followerCount,
+          avgViews: creator.avgViews,
+          totalVideos: creator.totalVideos,
+          totalLikes: creator.totalLikes,
+        },
+        items: items.map((item) => ({
+          id: item.id,
+          type: item.type,
+          url: item.url,
+          thumbnailUrl: item.thumbnailUrl,
+          title: item.title,
+          description: item.description,
+          tags: parseStringArray(item.tags),
+          views: item.views,
+          likes: item.likes,
+          shares: item.shares,
+        })),
       };
     }),
 
@@ -151,7 +213,7 @@ export const portfolioRouter = createTRPCRouter({
           },
         },
       });
-      if (!portfolio || !portfolio.published) return null;
+      if (!portfolio?.published) return null;
 
       return {
         slug: portfolio.slug,
@@ -167,7 +229,8 @@ export const portfolioRouter = createTRPCRouter({
           city: portfolio.creator.city,
           followerCount: portfolio.creator.followerCount,
           avgViews: portfolio.creator.avgViews,
-          brandPlan: portfolio.creator.brandPlan,
+          totalVideos: portfolio.creator.totalVideos,
+          totalLikes: portfolio.creator.totalLikes,
         },
         items: portfolio.creator.portfolioItems.map((item) => ({
           id: item.id,
@@ -177,6 +240,9 @@ export const portfolioRouter = createTRPCRouter({
           title: item.title,
           description: item.description,
           tags: parseStringArray(item.tags),
+          views: item.views,
+          likes: item.likes,
+          shares: item.shares,
         })),
       };
     }),
@@ -186,38 +252,104 @@ export const portfolioRouter = createTRPCRouter({
       z.object({
         title: z.string().max(160).optional(),
         templateId: z.string().max(40).optional(),
+        /** Guided flow: target this business (tailors intro + recommendations). */
+        businessId: z.string().optional(),
+        /** Ordered selection of portfolio item ids (defaults to all). */
+        itemIds: z.array(z.string()).max(100).optional(),
+        palette: z.string().max(40).optional(),
+        font: z.string().max(40).optional(),
+        /** Section toggles from "What should the page include?". */
+        include: z
+          .object({
+            about: z.boolean().optional(),
+            stats: z.boolean().optional(),
+            charts: z.boolean().optional(),
+            brands: z.boolean().optional(),
+            contact: z.boolean().optional(),
+          })
+          .optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const creator = await requireCreator(ctx.db, ctx.session.user.id);
-      const items = await ctx.db.portfolioItem.findMany({
+      const allItems = await ctx.db.portfolioItem.findMany({
         where: { creatorId: creator.id },
         orderBy: { createdAt: "desc" },
         select: { id: true },
       });
+      const known = new Set(allItems.map((item) => item.id));
+      const chosen = (input.itemIds ?? []).filter((id) => known.has(id));
+      const itemIds = (chosen.length
+        ? chosen
+        : allItems.map((item) => item.id)
+      ).slice(0, 100);
 
-      const templateId = TEMPLATES.includes(input.templateId as TemplateId)
-        ? (input.templateId as TemplateId)
-        : "classic";
+      const business = input.businessId
+        ? await ctx.db.businessProfile.findUnique({
+            where: { id: input.businessId },
+            select: { id: true, name: true },
+          })
+        : null;
 
-      const sections = buildSections({
-        about:
-          creator.bio ??
-          `Hi, I'm ${creator.name ?? creator.user.username}. I make short-form UGC for local brands.`,
-        itemIds: items.map((item) => item.id),
+      const niche = parseStringArray(creator.niche).join(" & ");
+      const about = business
+        ? `Hi ${business.name}! I'm ${
+            creator.name ?? creator.user.username
+          }, a ${niche || "UGC"} creator. Here's work that fits your brand.`
+        : (creator.bio ??
+          `Hi, I'm ${creator.name ?? creator.user.username}. I make short-form UGC for local brands.`);
+
+      let brands: string[] = [];
+      if (input.include?.brands) {
+        const handle = (
+          creator.handleTiktok ??
+          creator.handleIg ??
+          ""
+        ).replace(/^@/, "");
+        const deals = handle
+          ? await ctx.db.knownDeal.findMany({
+              where: { creatorHandle: { contains: handle } },
+              select: { businessHandle: true },
+            })
+          : [];
+        brands = [...new Set(deals.map((deal) => deal.businessHandle))].slice(0, 8);
+      }
+
+      const base = buildSections({
+        about,
+        itemIds,
         followers: creator.followerCount,
         avgViews: creator.avgViews,
-        brands: [],
+        totalVideos: creator.totalVideos,
+        totalLikes: creator.totalLikes,
+        brands,
         handle: creator.handleTiktok ?? creator.handleIg ?? creator.user.username,
       });
+
+      const include = input.include;
+      const sections = include
+        ? base.filter((section) => {
+            const toggle = include[section.type as keyof typeof include];
+            return toggle ?? true;
+          })
+        : base;
+
+      const templateId = normalizeTemplate(input.templateId);
+      const theme = {
+        ...paletteValues(input.palette ?? "cool_sky"),
+        ...(input.font ? { font: input.font } : {}),
+      };
 
       const portfolio = await ctx.db.dynamicPortfolio.create({
         data: {
           creatorId: creator.id,
-          title: input.title ?? `${creator.name ?? "My"} portfolio`,
+          businessId: business?.id,
+          title:
+            input.title ??
+            (business ? `For ${business.name}` : `${creator.name ?? "My"} portfolio`),
           templateId,
           slug: `${slugify(creator.user.username)}-${shortId()}`,
-          theme: stringifyJson({ ...PALETTES.cool_sky, palette: "cool_sky" }),
+          theme: stringifyJson(theme),
           sections: stringifyJson(sections),
         },
       });
@@ -301,7 +433,7 @@ Creator niche: ${parseStringArray(creator.niche).join(", ")}.
 Creator work:
 ${items.map((item) => `- id=${item.id} title=${item.title ?? ""} tags=${item.tags} desc=${item.description ?? ""}`).join("\n")}
 
-Pick the best template (classic|bold|minimal), a palette (cool_sky|sky_blue|royal_gold|rose_kiss),
+Pick the best template (classic|figma|editorial), a palette (cool_sky|sky_blue|royal_gold|rose_kiss|figma|editorial),
 write a 2-3 sentence about-blurb that speaks to this business, and order the work item ids by relevance.
 Respond with ONLY JSON: {"templateId":string,"palette":string,"about":string,"itemOrder":string[]}`;
         const text = await runAgentPrompt(prompt, 60_000);
@@ -315,11 +447,9 @@ Respond with ONLY JSON: {"templateId":string,"palette":string,"about":string,"it
         tailoring.itemOrder?.filter((id) => validIds.has(id)) ??
         items.map((item) => item.id);
 
-      const templateId = TEMPLATES.includes(tailoring.templateId as TemplateId)
-        ? (tailoring.templateId as TemplateId)
-        : "classic";
+      const templateId = normalizeTemplate(tailoring.templateId);
       const paletteKey = tailoring.palette ?? "cool_sky";
-      const palette = PALETTES[paletteKey] ?? PALETTES.cool_sky!;
+      const palette = paletteValues(paletteKey);
 
       const brands = deals
         .filter(
@@ -336,6 +466,8 @@ Respond with ONLY JSON: {"templateId":string,"palette":string,"about":string,"it
         itemIds: ordered,
         followers: creator.followerCount,
         avgViews: creator.avgViews,
+        totalVideos: creator.totalVideos,
+        totalLikes: creator.totalLikes,
         brands,
         handle: creator.handleTiktok ?? creator.handleIg ?? creator.user.username,
       });
@@ -347,7 +479,7 @@ Respond with ONLY JSON: {"templateId":string,"palette":string,"about":string,"it
           title: `For ${business.name}`,
           templateId,
           slug: `${slugify(creator.user.username)}-${shortId()}`,
-          theme: stringifyJson({ ...palette, palette: paletteKey }),
+          theme: stringifyJson(palette),
           sections: stringifyJson(sections),
         },
       });

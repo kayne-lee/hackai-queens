@@ -203,6 +203,7 @@ async function scrapeProfiles() {
   // is the reliable scrape. Instagram is reserved for the business side.
   // Stream the agent's progress so a slow scrape isn't a silent black box.
   const tiktok = await scraperService.tiktok("naveini", {
+    maxPosts: 10,
     onProgress: (update) => {
       for (const step of update.steps) {
         console.log(`    · ${step.label}`);
@@ -267,10 +268,14 @@ async function seedScrapedCreator(
           city,
           followerCount: followers || null,
           avgViews: avgViews || null,
+          followingCount: tiktok.followingCount ?? null,
+          totalVideos: tiktok.totalVideos ?? null,
+          totalLikes: tiktok.totalLikes ?? null,
+          statsUpdatedAt: new Date(),
           portfolioItems: {
             create: latestVideos.map((post, index) => ({
               type: "VIDEO",
-              url: post.url as string,
+              url: post.url!,
               thumbnailUrl: post.thumbnail,
               title: (post.caption ?? `Post ${index + 1}`).slice(0, 100),
               description: post.caption,
@@ -279,6 +284,10 @@ async function seedScrapedCreator(
                   ? hashtags(post.caption)
                   : niche,
               ),
+              views: post.views,
+              likes: post.likes,
+              shares: post.shares,
+              postedAt: post.postedAt ? new Date(post.postedAt) : undefined,
             })),
           },
         },
@@ -350,6 +359,14 @@ async function main() {
 
   console.log("Seeding static creators…");
   for (const [index, creator] of creators.entries()) {
+    // Plausible cached stats so the demo portfolio renders tiles + charts.
+    const mkStats = (views: number) => ({
+      views,
+      likes: Math.round(views * 0.09),
+      shares: Math.round(views * 0.012),
+    });
+    const v1 = Math.round(creator.views * 1.8);
+    const v2 = Math.round(creator.views * 1.2);
     const portfolio = [
       {
         type: "VIDEO",
@@ -357,6 +374,8 @@ async function main() {
         title: `${creator.niche[0] ?? "lifestyle"} spotlight`,
         description: "A 32-second vertical video made for a local brand.",
         tags: JSON.stringify([creator.niche[0] ?? "lifestyle", "ugc"]),
+        ...mkStats(v1),
+        postedAt: new Date(Date.now() - 6 * 86_400_000),
       },
       {
         type: "VIDEO",
@@ -364,6 +383,8 @@ async function main() {
         title: "Taste test / before & after",
         description: "Hook-first short-form video with a strong CTA.",
         tags: JSON.stringify([creator.niche[1] ?? "lifestyle", "tutorial"]),
+        ...mkStats(v2),
+        postedAt: new Date(Date.now() - 20 * 86_400_000),
       },
       {
         type: "LINK",
@@ -391,6 +412,10 @@ async function main() {
             lng: creator.lng,
             followerCount: creator.followers,
             avgViews: creator.views,
+            followingCount: 180 + index * 40,
+            totalVideos: 60 + index * 25,
+            totalLikes: Math.round(creator.followers * 18),
+            statsUpdatedAt: new Date(),
             portfolioItems: { create: portfolio },
           },
         },

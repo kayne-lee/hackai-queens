@@ -7,6 +7,7 @@ import { BRAND } from "~/components/brand";
 import { env } from "~/env";
 import { GlassProvider } from "~/components/glass-provider";
 import { SiteHeader } from "~/components/site-header";
+import { SiteHeaderGate } from "~/components/site-header-gate";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
@@ -50,7 +51,9 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <TRPCReactProvider>
           <GlassProvider>
-            <SiteHeader />
+            <SiteHeaderGate>
+              <SiteHeader />
+            </SiteHeaderGate>
             {children}
           </GlassProvider>
         </TRPCReactProvider>

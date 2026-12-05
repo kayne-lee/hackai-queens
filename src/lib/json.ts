@@ -10,8 +10,22 @@ export const portfolioThemeSchema = z.object({
   foreground: z.string().optional(),
   accent: z.string().optional(),
   palette: z.string().optional(),
+  /** Google Font id from `src/lib/fonts.ts` (defaults to Geist). */
+  font: z.string().optional(),
+  /** Extra tokens for the richer templates (Figma / editorial). */
+  surface: z.string().optional(),
+  muted: z.string().optional(),
+  accent2: z.string().optional(),
+  accentSoft: z.string().optional(),
+  border: z.string().optional(),
 });
 export type PortfolioTheme = z.infer<typeof portfolioThemeSchema>;
+
+export const portfolioMetricSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+});
+export type PortfolioMetric = z.infer<typeof portfolioMetricSchema>;
 
 export const portfolioSectionSchema = z.object({
   id: z.string(),
@@ -19,6 +33,7 @@ export const portfolioSectionSchema = z.object({
     "about",
     "videos",
     "stats",
+    "charts",
     "brands",
     "testimonials",
     "contact",
@@ -27,6 +42,8 @@ export const portfolioSectionSchema = z.object({
   title: z.string().optional(),
   body: z.string().optional(),
   itemIds: z.array(z.string()).optional(),
+  /** Optional stat tiles for the `stats` section (pre-populated from cache). */
+  metrics: z.array(portfolioMetricSchema).optional(),
 });
 export type PortfolioSection = z.infer<typeof portfolioSectionSchema>;
 
@@ -48,7 +65,10 @@ export const scrapeResultSchema = z.object({
   displayName: z.string().optional(),
   bio: z.string().optional(),
   followerCount: z.number().optional(),
+  followingCount: z.number().optional(),
   avgViews: z.number().optional(),
+  totalVideos: z.number().optional(),
+  totalLikes: z.number().optional(),
   city: z.string().optional(),
   posts: z
     .array(
@@ -58,6 +78,7 @@ export const scrapeResultSchema = z.object({
         thumbnail: z.string().optional(),
         likes: z.number().optional(),
         views: z.number().optional(),
+        shares: z.number().optional(),
         postedAt: z.string().optional(),
         taggedHandles: z.array(z.string()).optional(),
       }),

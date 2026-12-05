@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { BrandPlanChat } from "~/components/creator/brand-plan-chat";
 import {
+  UgcVideoTile,
+  VideoModal,
+  useVideoModal,
+} from "~/components/creator/ugc-video";
+import {
   fieldClass,
   hintClass,
   labelClass,
@@ -57,6 +62,14 @@ function nicheTags(value: string): string[] {
     .slice(0, 12);
 }
 
+/** First non-empty string (prefill: keep what the creator already typed). */
+function firstString(...values: Array<string | undefined>): string {
+  for (const value of values) {
+    if (value) return value;
+  }
+  return "";
+}
+
 export function CreatorProfileEditor() {
   const utils = api.useUtils();
   const { data, isLoading } = api.creator.getProfile.useQuery();
@@ -91,6 +104,8 @@ export function CreatorProfileEditor() {
   const [newTitle, setNewTitle] = useState("");
 
   const items = data?.portfolioItems ?? [];
+  const { playing, play, close } = useVideoModal();
+  const handle = data?.handleTiktok ?? data?.handleIg ?? undefined;
 
   async function saveProfile() {
     try {
@@ -122,34 +137,56 @@ export function CreatorProfileEditor() {
       const res = await previewSocial.mutateAsync({ handle });
       setForm((prev) => ({
         ...prev,
-        name: prev.name || res.displayName || "",
-        bio: prev.bio || res.bio || "",
-        city: prev.city || res.city || "",
-        followerCount:
-          prev.followerCount ||
-          (res.followerCount ? String(res.followerCount) : ""),
-        avgViews: prev.avgViews || (res.avgViews ? String(res.avgViews) : ""),
+        name: firstString(prev.name, res.displayName),
+        bio: firstString(prev.bio, res.bio),
+        city: firstString(prev.city, res.city),
+        followerCount: firstString(
+          prev.followerCount,
+          res.followerCount?.toString(),
+        ),
+        avgViews: firstString(prev.avgViews, res.avgViews?.toString()),
       }));
 
       const posts = (res.posts ?? []).filter((post) => Boolean(post.url));
       let imported = 0;
+      let updated = 0;
       if (posts.length) {
         const result = await importItems.mutateAsync({
           items: posts.map((post) => ({
-            url: post.url as string,
+            url: post.url!,
             thumbnailUrl: post.thumbnail,
             title: post.caption?.slice(0, 160),
             caption: post.caption,
             tags: post.taggedHandles?.map((tag) => tag.replace(/^@/, "")),
+            views: post.views,
+            likes: post.likes,
+            shares: post.shares,
+            postedAt: post.postedAt,
           })),
+          account: {
+            followerCount: res.followerCount,
+            followingCount: res.followingCount,
+            avgViews: res.avgViews,
+            totalVideos: res.totalVideos,
+            totalLikes: res.totalLikes,
+          },
         });
         imported = result.imported;
+        updated = result.updated;
       }
       await utils.creator.getProfile.invalidate();
+      const summary = [
+        imported ? `Imported ${imported} new video${imported === 1 ? "" : "s"}` : null,
+        updated ? `refreshed ${updated}` : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
       setNotice(
         res.degraded
           ? res.note ?? "Scrape was limited — try again later."
-          : `Imported ${imported} video${imported === 1 ? "" : "s"}.`,
+          : summary
+            ? `${summary}.`
+            : "No new videos to import.",
       );
       if (imported) setTab("videos");
     } catch {
@@ -319,41 +356,32 @@ export function CreatorProfileEditor() {
             </span>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {items.length ? (
               items.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-chunky flex flex-col border-2 border-ink bg-white/80 p-2"
-                >
-                  {item.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.thumbnailUrl}
-                      alt={item.title ?? "Video thumbnail"}
-                      loading="lazy"
-                      className="aspect-[9/16] w-full rounded-lg object-cover"
-                    />
-                  ) : (
-                    <div className="text-cool-sky-300 flex aspect-[9/16] w-full items-center justify-center rounded-lg bg-cool-sky-900 text-xs font-bold uppercase tracking-wide">
-                      {item.type}
-                    </div>
-                  )}
-                  <p className="text-ink mt-2 truncate text-sm font-bold">
-                    {item.title ?? item.url}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <Badge tone="ink">{item.type}</Badge>
-                    <BrutalButton
-                      type="button"
-                      variant="danger"
-                      size="sm"
-                      onClick={() => void removeVideo(item.id)}
-                      disabled={removeItem.isPending}
-                    >
-                      Remove
-                    </BrutalButton>
-                  </div>
+                <div key={item.id} className="flex flex-col gap-1.5">
+                  <UgcVideoTile
+                    video={{
+                      key: item.id,
+                      url: item.url,
+                      thumbnail: item.thumbnailUrl,
+                      handle,
+                      caption: item.title ?? item.description,
+                      views: item.views ?? undefined,
+                      likes: item.likes ?? undefined,
+                      shares: item.shares ?? undefined,
+                    }}
+                    onPlay={play}
+                  />
+                  <BrutalButton
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    onClick={() => void removeVideo(item.id)}
+                    disabled={removeItem.isPending}
+                  >
+                    Remove
+                  </BrutalButton>
                 </div>
               ))
             ) : (
@@ -363,6 +391,8 @@ export function CreatorProfileEditor() {
               </p>
             )}
           </div>
+
+          <VideoModal video={playing} onClose={close} />
 
           <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <input

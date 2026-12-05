@@ -89,6 +89,7 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
 - LiquiKit liquid glass (shadcn-style copied source, Base UI)
 - `@opencode/sdk` embedded host (Bun)
 - `playwright-core` website scraping (system Chromium)
+- `recharts` 3 (portfolio charts) · `@dnd-kit/core` + `@dnd-kit/sortable` (drag-reorder in the editor)
 
 ## 6. Auth quirks
 
@@ -127,6 +128,17 @@ opencode.json          # custom provider "extractor" using EXTRACTOR_* env vars
   `src/server/api/routers/creator.ts`) — never creator-editable. Migrations
   `20261205161304_creator_brand_plan` and
   `20261205162606_drop_brand_plan_agent_fields`.
+- `PortfolioSection` is a JSON array (`zPortfolioSections`). Its `type` includes
+  `about|videos|stats|charts|brands|testimonials|contact|custom`; a section may
+  carry `itemIds` (ordered work) and, for `stats`, `metrics: {label,value}[]`
+  tiles. `portfolio.buildSections` pre-populates videos+stats+charts.
+- **Cached TikTok stats** (migration `20261205180930_tiktok_video_stats`):
+  `PortfolioItem.postedAt/views/likes/shares` (per video) and
+  `CreatorProfile.followingCount/totalVideos/totalLikes/statsUpdatedAt`
+  (account totals). Filled by `creator.importPortfolioItems` from the
+  ScrapeCreators profile-videos response (on import **and re-import** — stats
+  refresh, deduped by URL). Never scraped at portfolio view time; the public
+  page and editor charts read the cache.
 - `Job.progress` is a nullable JSON string holding live progress steps
   (`{ steps: { at: number; label: string; kind?: "tool"|"text"|"info"|"result" }[],
   updatedAt?: number }`). Parse only via `parseJobProgress()` from
@@ -208,10 +220,20 @@ Files: `src/server/opencode/client.ts`, project `opencode.json`.
   `x-api-key: SCRAPECREATORS_API_KEY`). It's deterministic and avoids browser
   login walls: maps `aweme_list[]` → `ScrapeResult.posts` (caption, permalink
   `tiktok.com/@handle/video/<aweme_id>`, cover → thumbnail preferring the
-  webp `dynamic_cover`, likes/views, `postedAt` from `create_time`, `@handles`
-  from the caption) and profile fields from `aweme_list[].author`. On any error
-  it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()` falls back to
-  the browser agent (below).
+  webp `dynamic_cover`, likes/views/shares, `postedAt` from `create_time`,
+  `@handles` from the caption) and profile fields from `aweme_list[].author`.
+  On any error it degrades. If `SCRAPECREATORS_API_KEY` is unset, `tiktok()`
+  falls back to the browser agent (below).
+- **Profile pagination (up to 100 videos).** The API returns ~10 per page and
+  supports `max_cursor` + `has_more`, so `fetchTikTokProfileVideos` follows the
+  cursor (deduping pinned/duplicate `aweme_id`s) until it has `MAX_POSTS = 100`
+  or `MAX_PAGES = 14`, with a 300ms gap, 30s per-request timeout, and retries
+  on timeout/429/5xx. Cover downloads are concurrency-limited (`mapLimit`, 6).
+  `ScrapeOptions.maxPosts` caps it (the seed passes `maxPosts: 10` to stay
+  fast); the real creator import fetches the full catalog. Each page = 1
+  credit, so a 100-video import is ~10 credits and **~90–100s** — it runs
+  synchronously inside `creator.previewSocial`, then `importPortfolioItems`
+  (input cap 100) caches them.
 - **Covers are downloaded, not hotlinked.** `src/server/scrape/media.ts` saves
   each video cover to `public/uploads/tiktok-<aweme_id>.<ext>` (idempotent) and
   returns the `/uploads/...` path. TikTok serves HEIC, which browsers (and this
@@ -443,9 +465,79 @@ Key mutations:
 
 - **Agent/chat responses render Markdown** via `src/components/ui/markdown.tsx`
   (`react-markdown` + `remark-gfm`; safe by default — no raw HTML). Used in the
-  brand-plan chat (live stream, proposed plan, saved plan) and the public
-  portfolio's Personal Brand Plan. The agent prompt (`brand-plan.md`) may use
-  bold / short lists / links.
+  brand-plan chat (live stream, proposed plan, saved plan). The agent prompt
+  (`brand-plan.md`) may use bold / short lists / links. The public portfolio no
+  longer renders the Personal Brand Plan (it's a private planning tool).
+
+- **Public portfolio = `<PortfolioView>`** (`src/components/portfolio/portfolio-view.tsx`,
+  client): one presentational component used by `/p/[slug]` **and** the editor's
+  live preview, so what you edit is what ships. Sections → `UgcVideoTile` +
+  `VideoModal` for videos, metric tiles for `stats`, `PortfolioCharts` for
+  `charts`, plain text otherwise. Per-video stat chips (▶ views · ♥ likes ·
+  ↗ shares) reuse the discovery `UgcVideoTile` style (9:16, hover ▶, embedded
+  player modal). `site-header-gate.tsx` hides the app "Creator Circle" header on
+  `/p/*` so the portfolio is a clean standalone page (the small "Made with
+  Creator Circle" footer stays).
+- **Wix-style portfolio editor** (`/creator/portfolios/[id]`,
+  `src/components/portfolio/portfolio-editor.tsx`): single page — left rail =
+  draggable section list (`@dnd-kit/sortable`) + inline editor; right = live
+  `<PortfolioView>` canvas that updates on every keystroke/drag. Sections reorder
+  by dragging the ⠿ handle; videos within a section reorder the same way
+  (updates `itemIds` order). Edits **autosave** (debounced ~900 ms) via
+  `portfolio.update`; there is no separate preview page/tab. `portfolio.getById`
+  returns `{ items, creator, sections, theme, … }` so the canvas has everything.
+- **Charts use `recharts` 3** (`src/components/portfolio/portfolio-charts.tsx`):
+  views per video, likes-vs-shares bars, engagement-rate line, built from the
+  cached stats. Recharts measures on mount, so charts render client-side only
+  (`ResponsiveContainer` inside a fixed-height div); SSR emits the empty shell.
+
+- **Three portfolio templates + Google Fonts + palettes.**
+  `templateId` selects a real layout; the shared section/stat data is identical
+  across all of them. `PortfolioView` (`portfolio-view.tsx`) is a thin
+  dispatcher: it owns the video modal + font loading and renders one of
+  `src/components/portfolio/templates/{classic,studio,editorial}.tsx` (shared
+  types/helpers in `templates/shared.tsx`).
+  - `classic` = the neo-brutalist design (ink borders, hard shadows).
+  - `studio` = a recreation of the Figma design (`DESIGN-figma.md`, screenshots
+    in `public/figma-ref/`): tinted paper, surface cards with 1.5px borders,
+    **phone-shaped video tiles**, a full-bleed Numbers band and an accent CTA
+    band. Supports the Grape / Verde / Midnight theme modes. *(Renamed from
+    `figma`; the legacy id still maps to `studio`.)*
+  - `editorial` = magazine/serif (hairline rules, numbered kickers, 3/9 grid).
+  - **Templates use container queries** (`@container` root + `@2xl:`/`@4xl:`
+    variants) instead of viewport breakpoints, so the editor's 390px **mobile
+    preview** is real mobile and the public page is responsive.
+  - **Fonts**: `src/lib/fonts.ts` lists 10 curated Google Fonts (+ Geist).
+    `theme.font` (id) is applied via `fontStack()` + `ensureFont()` (injects a
+    `fonts.googleapis.com` `<link>` once, client-side). Stored in `theme` JSON.
+  - **Palettes**: `src/lib/palettes.ts` is the single source (`cool_sky`,
+    `sky_blue`, `royal_gold`, `rose_kiss`, `figma` (Studio·Grape), `verde`,
+    `midnight`, `editorial`). A palette carries the 3 base colors plus optional
+    `surface`/`muted`/`accent2`/`accentSoft`/`border` and a suggested `font`;
+    `paletteValues()` feeds `portfolio.create` / `generateForBusiness`.
+  - **Theme** (`portfolioThemeSchema`) now also has those optional tokens +
+    `font`. All live in the JSON column — no migration.
+  - **Editor toolbar** (`portfolio-editor.tsx`): title, template select
+    (Brutalist/Studio/Editorial), palette swatches, a Google Font select, and a
+    **Desktop/Mobile preview toggle** — all feed the live preview. Drag-reorder +
+    inline edit + autosave unchanged; "Browse all videos" uses the shared grid.
+  - **Performance/charts are hidden for now** (whole site): `buildSections` no
+    longer adds a charts section, all templates skip `type === "charts"`, the
+    editor drops saved charts sections + the "+ charts" button, and the guided
+    flow/preview omit it. Stats (metric tiles / Numbers band) and the per-video
+    views/likes/shares chips stay. `portfolio-charts.tsx` is kept for later.
+  - `UgcVideoTile` has `variant="brutal" | "clean"` and a `selectable` mode
+    (used by `VideoPicker`); the Studio template uses its own phone-bezel tile.
+
+- **"Build a portfolio" guided flow** (`/creator/portfolios/new`,
+  `build-portfolio.tsx`): step 1 Choose content → creates the portfolio → the
+  editor is Style it; the list page's primary CTA links here. The shared
+  `VideoPicker` (`video-picker.tsx`) is reused by this flow **and** the editor's
+  add-video grid: a business select ("What business is this for?" → recommends
+  videos by matching the business name/handle in title/caption/tags, else the
+  most popular by views/likes/shares), a text search, and a newest-first
+  selectable grid. It shows **6 tiles initially + a "View more"** button (adds
+  12) so a 100-video catalog doesn't make one huge scroll.
 
 ## 13. Routes
 
@@ -453,7 +545,8 @@ Key mutations:
 - `/creator` · `/creator/onboarding` (redirects to `/creator/profile` once a
   TikTok handle exists) · `/creator/profile` (3 big tabs: Details · Videos ·
   Business Plan) · `/creator/intros` · `/creator/portfolios` ·
-  `/creator/portfolios/[id]`
+  `/creator/portfolios/new` (guided Build a portfolio) ·
+  `/creator/portfolios/[id]` (Wix-style editor)
 - `/business` · `/business/onboarding`
 - `/p/[slug]` public portfolio (slug is `<username>-<short>`, so the link
   includes the creator's name)
@@ -682,6 +775,47 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 - 2026-12-05 — Local brands tab: location picker, restaurant/cafe search,
   category filters with counts, "Show more" paging, badges for unchecked
   spots (shared `statusBadge`, also on the detail page).
+
+- 2026-12-05 — UGC portfolios are now informative + chart-heavy and edited
+  Wix-style: cached TikTok stats (`PortfolioItem.views/likes/shares/postedAt`,
+  `CreatorProfile.followingCount/totalVideos/totalLikes/statsUpdatedAt`,
+  migration `tiktok_video_stats`) captured on TikTok import/re-import;
+  `PortfolioSection` gained a `charts` type + `stats.metrics` tiles; the public
+  `/p/[slug]` renders via a shared `<PortfolioView>` with `UgcVideoTile` previews
+  (views/likes/shares chips, embedded player modal) and `recharts` charts; the
+  portfolio editor became a single-page live-preview builder with `@dnd-kit`
+  drag-reorder (sections + videos) and debounced autosave; the app header is
+  hidden on `/p/*`; the Personal Brand Plan no longer renders on the public
+  portfolio. Seed populates stats for the demo + scraped creators.
+
+- 2026-12-05 — TikTok import now pulls the creator's **whole catalog (up to
+  100 videos)** instead of 10: `fetchTikTokProfileVideos` paginates the
+  ScrapeCreators profile feed by `max_cursor` (`has_more`), dedupes, retries
+  slow/429/5xx pages (30s timeout), and downloads covers with bounded
+  concurrency; `ScrapeOptions.maxPosts` caps it (seed uses 10). Raised
+  `creator.importPortfolioItems` input/loop cap to 100 and made the import
+  notice report refreshed stats on re-import.
+
+- 2026-12-05 — Portfolio designs: three real `templateId` layouts (classic
+  neo-brutalist, **figma** recreated from the user's Figma file via figma-cli →
+  `DESIGN-figma.md` + `public/figma-ref/`, and **editorial** magazine style).
+  Added Google Fonts (10 curated + Geist) with an editor Font picker, and
+  palettes now carry the Figma Grape/Verde/Midnight + editorial tokens
+  (`surface/muted/accent2/accentSoft/border`) that the richer templates use.
+  `PortfolioView` became a dispatcher over `templates/*`; `UgcVideoTile` gained
+  `variant="clean"`; the editor keeps drag-reorder + inline edit + autosave.
+
+- 2026-12-05 — Guided portfolio building + mobile/UX pass. New
+  `/creator/portfolios/new` "Build a portfolio" flow (3-step stepper): business
+  target ("What business is this for?"), text search, and a selectable
+  newest-first grid with business-aware/most-popular recommendations. Shared
+  `VideoPicker` (6 tiles + **View more**, reused in the editor's add-video
+  grid); `UgcVideoTile` gained `selectable`; `portfolio.create` accepts
+  `businessId`/`itemIds`/`palette`/`font`/section `include` toggles. Renamed
+  the `figma` template to **Studio** (legacy id aliases it). Templates switched
+  to **container queries** so the editor's Desktop/Mobile preview is accurate.
+  Public label is now "Creator Portfolio"; **Performance/charts hidden** across
+  the site (stats + per-video views/likes/shares kept).
 
 ## 20. Open TODOs / next steps
 

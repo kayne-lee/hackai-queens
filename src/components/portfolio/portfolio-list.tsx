@@ -6,26 +6,14 @@ import { BrutalButton } from "~/components/ui/brutal-button";
 import { GlassCard } from "~/components/ui/glass-card";
 import { api } from "~/trpc/react";
 
-const inputClass =
-  "w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-sm font-medium text-ink shadow-brutal-sm outline-none transition placeholder:text-cool-sky-300 focus:border-cool-sky-400 focus:ring-2 focus:ring-cool-sky-400/40";
-
 export function PortfolioList() {
   const utils = api.useUtils();
   const portfolios = api.portfolio.list.useQuery();
-  const businesses = api.portfolio.listBusinesses.useQuery();
 
-  const create = api.portfolio.create.useMutation({
-    onSuccess: () => void utils.portfolio.list.invalidate(),
-  });
-  const generate = api.portfolio.generateForBusiness.useMutation({
-    onSuccess: () => void utils.portfolio.list.invalidate(),
-  });
   const remove = api.portfolio.remove.useMutation({
     onSuccess: () => void utils.portfolio.list.invalidate(),
   });
 
-  const [title, setTitle] = useState("");
-  const [businessId, setBusinessId] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
 
   async function copy(slug: string) {
@@ -41,69 +29,24 @@ export function PortfolioList() {
 
   return (
     <div className="flex flex-col gap-8">
-      <GlassCard brutal className="p-6">
-        <h2 className="text-lg font-black text-ink">Create a portfolio</h2>
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
-          <form
-            className="flex flex-col gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              create.mutate({ title: title || undefined });
-              setTitle("");
-            }}
-          >
-            <p className="text-sm font-bold text-ink">From template</p>
-            <input
-              className={inputClass}
-              placeholder="Portfolio title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-            <BrutalButton
-              type="submit"
-              variant="primary"
-              size="sm"
-              className="mt-1 w-fit"
-            >
-              Create
-            </BrutalButton>
-          </form>
-
-          <form
-            className="flex flex-col gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!businessId) return;
-              generate.mutate({ businessId });
-            }}
-          >
-            <p className="text-sm font-bold text-ink">
-              Targeted for a business
-            </p>
-            <select
-              className={inputClass}
-              value={businessId}
-              onChange={(e) => setBusinessId(e.target.value)}
-            >
-              <option value="">Pick a business…</option>
-              {businesses.data?.map((business) => (
-                <option key={business.id} value={business.id}>
-                  {business.name}
-                  {business.city ? ` — ${business.city}` : ""}
-                </option>
-              ))}
-            </select>
-            <BrutalButton
-              type="submit"
-              variant="ghost"
-              size="sm"
-              disabled={!businessId || generate.isPending}
-              className="mt-1 w-fit"
-            >
-              {generate.isPending ? "Tailoring…" : "Generate targeted"}
-            </BrutalButton>
-          </form>
+      <GlassCard
+        brutal
+        className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <h2 className="text-lg font-black text-ink">Build a portfolio</h2>
+          <p className="mt-1 max-w-prose text-sm text-cool-sky-200">
+            Pick your best videos, choose a business to tailor it for, and
+            we&apos;ll guide you from content to publish.
+          </p>
         </div>
+        <BrutalButton
+          href="/creator/portfolios/new"
+          variant="primary"
+          className="w-fit"
+        >
+          Build a portfolio →
+        </BrutalButton>
       </GlassCard>
 
       <section>
@@ -155,7 +98,7 @@ export function PortfolioList() {
             ))
           ) : (
             <p className="text-sm text-cool-sky-300">
-              No portfolios yet — create one above.
+              No portfolios yet — build your first one above.
             </p>
           )}
         </div>

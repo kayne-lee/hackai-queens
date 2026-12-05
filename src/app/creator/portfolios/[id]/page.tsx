@@ -16,11 +16,12 @@ export default async function PortfolioEditorPage({
   const { id } = await params;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-12">
+    <main className="mx-auto max-w-[1400px] px-4 py-8">
       <SectionHeading
         eyebrow="Portfolio editor"
-        title="Customise your portfolio"
-        className="mb-8"
+        title="Design your portfolio"
+        subtitle="Drag to reorder, edit inline, and watch the live preview update as you go."
+        className="mb-6"
       />
       <PortfolioEditor id={id} />
     </main>

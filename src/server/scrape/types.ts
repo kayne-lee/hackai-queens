@@ -11,6 +11,8 @@ export type FileScrapeInput = {
 /** Optional live-progress hook; scraping still works when omitted. */
 export type ScrapeOptions = {
   onProgress?: ProgressHandler;
+  /** Cap the number of profile videos to fetch (default/max 100). */
+  maxPosts?: number;
 };
 
 /**

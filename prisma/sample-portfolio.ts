@@ -22,6 +22,9 @@ export async function seedSamplePortfolio(db: PrismaClient) {
     .filter((item) => item.type === "VIDEO")
     .map((item) => item.id);
 
+  const compact = (value: number | null | undefined) =>
+    value == null ? "—" : Intl.NumberFormat("en", { notation: "compact" }).format(value);
+
   const sections = [
     {
       id: "about",
@@ -37,7 +40,14 @@ export async function seedSamplePortfolio(db: PrismaClient) {
       body: `${creator.followerCount?.toLocaleString() ?? "—"} followers · ${
         creator.avgViews?.toLocaleString() ?? "—"
       } avg views`,
+      metrics: [
+        { label: "Followers", value: compact(creator.followerCount) },
+        { label: "Avg views", value: compact(creator.avgViews) },
+        { label: "Videos", value: compact(creator.totalVideos) },
+        { label: "Total likes", value: compact(creator.totalLikes) },
+      ],
     },
+    { id: "charts", type: "charts", title: "Performance", itemIds: videoIds },
     {
       id: "contact",
       type: "contact",

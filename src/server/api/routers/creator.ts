@@ -33,6 +33,13 @@ const portfolioInput = z.object({
 
 type Db = typeof import("~/server/db").db;
 
+/** Parse an ISO date string from a scrape; invalid/empty → undefined. */
+function toDate(value: string | undefined): Date | undefined {
+  if (!value) return undefined;
+  const time = Date.parse(value);
+  return Number.isNaN(time) ? undefined : new Date(time);
+}
+
 async function requireCreatorId(db: Db, userId: string): Promise<string> {
   const profile = await db.creatorProfile.findUnique({
     where: { userId },
@@ -224,6 +231,9 @@ export const creatorRouter = createTRPCRouter({
    * Bulk-import scraped TikTok videos into the portfolio. Dedupes by URL so
    * re-running a scrape never creates duplicates. Videos are created as VIDEO
    * items with the poster as the thumbnail (so the grid never loads the video).
+   *
+   * Per-video stats (views/likes/shares/postedAt) are cached on the item and
+   * refreshed on re-import; account totals are cached on the CreatorProfile.
    */
   importPortfolioItems: protectedProcedure
     .input(
@@ -236,9 +246,22 @@ export const creatorRouter = createTRPCRouter({
               title: z.string().max(200).optional(),
               caption: z.string().max(2000).optional(),
               tags: z.array(z.string().max(40)).max(20).optional(),
+              views: z.number().int().min(0).optional(),
+              likes: z.number().int().min(0).optional(),
+              shares: z.number().int().min(0).optional(),
+              postedAt: z.string().max(40).optional(),
             }),
           )
-          .max(20),
+          .max(100),
+        account: z
+          .object({
+            followerCount: z.number().int().min(0).optional(),
+            followingCount: z.number().int().min(0).optional(),
+            avgViews: z.number().int().min(0).optional(),
+            totalVideos: z.number().int().min(0).optional(),
+            totalLikes: z.number().int().min(0).optional(),
+          })
+          .optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -253,23 +276,35 @@ export const creatorRouter = createTRPCRouter({
       const updates = [];
       const touched = new Set<string>();
 
-      for (const item of input.items.slice(0, 10)) {
+      for (const item of input.items.slice(0, 100)) {
         if (!item.url || touched.has(item.url)) continue;
         touched.add(item.url);
 
         const localThumb = item.thumbnailUrl?.startsWith("/uploads/")
           ? item.thumbnailUrl
           : undefined;
+        const postedAt = toDate(item.postedAt);
         const current = byUrl.get(item.url);
 
         if (current) {
-          // Already imported: refresh a stale CDN thumbnail with the stored copy.
+          // Already imported: refresh stats + a stale CDN thumbnail.
+          const data: {
+            thumbnailUrl?: string;
+            views?: number;
+            likes?: number;
+            shares?: number;
+            postedAt?: Date;
+          } = {};
           if (localThumb && localThumb !== current.thumbnailUrl) {
+            data.thumbnailUrl = localThumb;
+          }
+          if (item.views !== undefined) data.views = item.views;
+          if (item.likes !== undefined) data.likes = item.likes;
+          if (item.shares !== undefined) data.shares = item.shares;
+          if (postedAt) data.postedAt = postedAt;
+          if (Object.keys(data).length) {
             updates.push(
-              ctx.db.portfolioItem.update({
-                where: { id: current.id },
-                data: { thumbnailUrl: localThumb },
-              }),
+              ctx.db.portfolioItem.update({ where: { id: current.id }, data }),
             );
           }
           continue;
@@ -286,15 +321,35 @@ export const creatorRouter = createTRPCRouter({
               title: label || undefined,
               description: item.caption,
               tags: stringifyJson(item.tags ?? []),
+              views: item.views,
+              likes: item.likes,
+              shares: item.shares,
+              postedAt,
             },
           }),
         );
       }
 
-      if (!creates.length && !updates.length) {
-        return { imported: 0, updated: 0 };
+      if (creates.length || updates.length) {
+        await ctx.db.$transaction([...creates, ...updates]);
       }
-      await ctx.db.$transaction([...creates, ...updates]);
+
+      // Cache the account-level statistics from the same scrape.
+      const account = input.account;
+      if (account && Object.values(account).some((value) => typeof value === "number")) {
+        await ctx.db.creatorProfile.update({
+          where: { id: creatorId },
+          data: {
+            followerCount: account.followerCount,
+            followingCount: account.followingCount,
+            avgViews: account.avgViews,
+            totalVideos: account.totalVideos,
+            totalLikes: account.totalLikes,
+            statsUpdatedAt: new Date(),
+          },
+        });
+      }
+
       return { imported: creates.length, updated: updates.length };
     }),
 

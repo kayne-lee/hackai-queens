@@ -12,6 +12,8 @@ export type UgcVideo = {
   handle?: string | null;
   caption?: string | null;
   views?: number;
+  likes?: number;
+  shares?: number;
   label?: string;
   sponsored?: boolean;
   onPlatform?: boolean;
@@ -38,20 +40,51 @@ function compact(value: number | undefined): string | null {
 export function UgcVideoTile({
   video,
   onPlay,
+  onSelect,
+  selectable = false,
+  selected = false,
   size = "md",
+  variant = "brutal",
 }: {
   video: UgcVideo;
-  onPlay: (video: UgcVideo) => void;
+  onPlay?: (video: UgcVideo) => void;
+  onSelect?: (video: UgcVideo) => void;
+  /** When true, clicking toggles selection instead of playing. */
+  selectable?: boolean;
+  selected?: boolean;
   size?: "sm" | "md";
+  /** brutal = hard ink border + offset shadow; clean = soft UI card. */
+  variant?: "brutal" | "clean";
 }) {
   const views = compact(video.views);
+  const likes = compact(video.likes);
+  const shares = compact(video.shares);
+  const activate = () => {
+    if (selectable) onSelect?.(video);
+    else onPlay?.(video);
+  };
   return (
     <button
       type="button"
-      onClick={() => onPlay(video)}
-      className="group flex w-full flex-col gap-2 rounded-xl border-2 border-ink bg-white p-2 text-left shadow-brutal-sm transition hover:-translate-y-0.5"
+      onClick={activate}
+      aria-pressed={selectable ? selected : undefined}
+      className={
+        variant === "clean"
+          ? `group flex w-full flex-col gap-2 rounded-2xl border bg-white p-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+              selected ? "border-ink ring-2 ring-ink" : "border-black/10"
+            }`
+          : `group flex w-full flex-col gap-2 rounded-xl border-2 border-ink bg-white p-2 text-left shadow-brutal-sm transition hover:-translate-y-0.5 ${
+              selected ? "ring-2 ring-ink ring-offset-2" : ""
+            }`
+      }
     >
-      <div className="relative w-full overflow-hidden rounded-lg">
+      <div
+        className={
+          variant === "clean"
+            ? "relative w-full overflow-hidden rounded-xl"
+            : "relative w-full overflow-hidden rounded-lg"
+        }
+      >
         {video.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -65,12 +98,35 @@ export function UgcVideoTile({
             No preview
           </div>
         )}
-        <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-3xl text-white opacity-0 transition group-hover:bg-ink/30 group-hover:opacity-100">
-          ▶
+        <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-sm font-black uppercase tracking-wide text-white opacity-0 transition group-hover:bg-ink/30 group-hover:opacity-100">
+          {selectable ? (selected ? "Selected" : "+ Select") : "▶"}
         </span>
-        {views && (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[11px] font-bold text-white">
-            ▶ {views}
+        {selectable && (
+          <span
+            className={`absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink text-xs font-black ${
+              selected ? "bg-ink text-white" : "bg-white text-ink"
+            }`}
+          >
+            {selected ? "✓" : ""}
+          </span>
+        )}
+        {(views !== null || likes !== null || shares !== null) && (
+          <span className="absolute inset-x-1.5 bottom-1.5 flex flex-wrap gap-1">
+            {views && (
+              <span className="rounded-md bg-ink/80 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                ▶ {views}
+              </span>
+            )}
+            {likes && (
+              <span className="rounded-md bg-ink/80 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                ♥ {likes}
+              </span>
+            )}
+            {shares && (
+              <span className="rounded-md bg-ink/80 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                ↗ {shares}
+              </span>
+            )}
           </span>
         )}
       </div>

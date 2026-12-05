@@ -87,6 +87,11 @@ model CreatorProfile {
   lng           Float?
   followerCount Int?
   avgViews      Int?
+  // Cached TikTok account statistics (refreshed on import / re-import).
+  followingCount Int?
+  totalVideos    Int?
+  totalLikes     Int? // total hearts/favourites received
+  statsUpdatedAt DateTime?
   introAudioUrl String?
   brandPlan     String? // "Personal Brand Plan" — direction the creator is heading
   createdAt     DateTime @default(now())
@@ -108,6 +113,11 @@ model PortfolioItem {
   title        String?
   description  String?
   tags         String   @default("[]") // JSON string[]
+  // Cached per-video TikTok stats (refreshed on import / re-import).
+  postedAt    DateTime?
+  views       Int?
+  likes       Int?
+  shares      Int?
   createdAt   DateTime @default(now())
 
   creator CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
