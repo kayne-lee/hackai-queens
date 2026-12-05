@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import type { PortfolioSection, PortfolioTheme } from "~/lib/json";
 import { api } from "~/trpc/react";
-
+import { PageLoader } from "~/components/ui/loaders";
 
 const SECTION_TYPES: PortfolioSection["type"][] = [
   "about",
@@ -20,10 +20,30 @@ const SECTION_TYPES: PortfolioSection["type"][] = [
 ];
 
 const PALETTES = [
-  { key: "cool_sky", background: "#deeefa", foreground: "#082338", accent: "#5aa9e6" },
-  { key: "sky_blue", background: "#e6f4fe", foreground: "#042d48", accent: "#7fc8f8" },
-  { key: "royal_gold", background: "#fffade", foreground: "#453a00", accent: "#ffe45e" },
-  { key: "rose_kiss", background: "#ffdfe9", foreground: "#460015", accent: "#ff6392" },
+  {
+    key: "cool_sky",
+    background: "#deeefa",
+    foreground: "#082338",
+    accent: "#5aa9e6",
+  },
+  {
+    key: "sky_blue",
+    background: "#e6f4fe",
+    foreground: "#042d48",
+    accent: "#7fc8f8",
+  },
+  {
+    key: "royal_gold",
+    background: "#fffade",
+    foreground: "#453a00",
+    accent: "#ffe45e",
+  },
+  {
+    key: "rose_kiss",
+    background: "#ffdfe9",
+    foreground: "#460015",
+    accent: "#ff6392",
+  },
 ];
 
 export function PortfolioEditor({ id }: { id: string }) {
@@ -60,14 +80,14 @@ export function PortfolioEditor({ id }: { id: string }) {
     });
   }
 
-  if (isLoading) return <p className="text-cool-sky-200">Loading…</p>;
+  if (isLoading) return <PageLoader label="Opening your portfolio…" />;
   if (!data) return <p className="text-cool-sky-200">Portfolio not found.</p>;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-      <GlassCard brutal className="p-6">
+      <Card className="p-6">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-black text-ink">Design</h2>
+          <h2 className="text-ink text-lg font-black">Design</h2>
           <BrutalButton
             href={`/p/${data.slug}`}
             target="_blank"
@@ -78,7 +98,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           </BrutalButton>
         </div>
 
-        <label className="mt-4 flex flex-col gap-1.5 text-sm font-bold text-ink">
+        <label className="text-ink mt-4 flex flex-col gap-1.5 text-sm font-bold">
           Title
           <input
             className={fieldClass}
@@ -87,7 +107,7 @@ export function PortfolioEditor({ id }: { id: string }) {
           />
         </label>
 
-        <label className="mt-3 flex flex-col gap-1.5 text-sm font-bold text-ink">
+        <label className="text-ink mt-3 flex flex-col gap-1.5 text-sm font-bold">
           Template
           <select
             className={fieldClass}
@@ -101,7 +121,7 @@ export function PortfolioEditor({ id }: { id: string }) {
         </label>
 
         <div className="mt-4">
-          <p className="text-sm font-bold text-ink">Palette</p>
+          <p className="text-ink text-sm font-bold">Palette</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {PALETTES.map((palette) => (
               <button
@@ -116,10 +136,10 @@ export function PortfolioEditor({ id }: { id: string }) {
                     palette: palette.key,
                   })
                 }
-                className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bright-snow px-3 py-1.5 text-xs font-bold text-ink shadow-brutal-sm transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                className="border-ink bg-bright-snow text-ink shadow-brutal-sm flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-xs font-bold transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               >
                 <span
-                  className="h-4 w-4 rounded-full border border-ink"
+                  className="border-ink h-4 w-4 rounded-full border"
                   style={{ backgroundColor: palette.accent }}
                 />
                 {palette.key.replace("_", " ")}
@@ -132,12 +152,12 @@ export function PortfolioEditor({ id }: { id: string }) {
           {(["background", "foreground", "accent"] as const).map((key) => (
             <label
               key={key}
-              className="flex flex-col gap-1 text-xs font-bold text-ink"
+              className="text-ink flex flex-col gap-1 text-xs font-bold"
             >
               {key}
               <input
                 type="color"
-                className="h-9 w-full rounded-lg border-2 border-ink"
+                className="border-ink h-9 w-full rounded-lg border-2"
                 value={(theme[key] as string) ?? "#ffffff"}
                 onChange={(e) => setTheme({ ...theme, [key]: e.target.value })}
               />
@@ -147,6 +167,7 @@ export function PortfolioEditor({ id }: { id: string }) {
 
         <div className="mt-5 flex items-center gap-2">
           <BrutalButton
+            busy={update.isPending}
             type="button"
             variant="primary"
             onClick={() =>
@@ -154,24 +175,26 @@ export function PortfolioEditor({ id }: { id: string }) {
             }
             disabled={update.isPending}
           >
-            {update.isPending ? "Saving…" : "Save"}
+            {update.isPending ? "Saving" : "Save"}
           </BrutalButton>
           {update.isSuccess ? (
-            <span className="text-sm font-medium text-cool-sky-300">Saved.</span>
+            <span className="text-cool-sky-300 text-sm font-medium">
+              Saved.
+            </span>
           ) : null}
         </div>
-      </GlassCard>
+      </Card>
 
-      <GlassCard brutal className="p-6">
-        <h2 className="text-lg font-black text-ink">Sections</h2>
+      <Card className="p-6">
+        <h2 className="text-ink text-lg font-black">Sections</h2>
         <div className="mt-3 flex flex-col gap-3">
           {sections.map((section, index) => (
             <div
               key={section.id}
-              className="rounded-chunky border-2 border-ink bg-bright-snow p-3 shadow-brutal-sm"
+              className="rounded-chunky border-ink bg-bright-snow shadow-brutal-sm border-2 p-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wide text-cool-sky-300">
+                <span className="text-cool-sky-300 text-xs font-bold tracking-wide uppercase">
                   {section.type}
                 </span>
                 <div className="flex items-center gap-1">
@@ -179,7 +202,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                     type="button"
                     onClick={() => move(index, -1)}
                     aria-label="Move section up"
-                    className="rounded border-2 border-ink bg-bright-snow px-1.5 text-ink hover:bg-cool-sky-900"
+                    className="border-ink bg-bright-snow text-ink hover:bg-cool-sky-900 rounded border-2 px-1.5"
                   >
                     ↑
                   </button>
@@ -187,7 +210,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                     type="button"
                     onClick={() => move(index, 1)}
                     aria-label="Move section down"
-                    className="rounded border-2 border-ink bg-bright-snow px-1.5 text-ink hover:bg-cool-sky-900"
+                    className="border-ink bg-bright-snow text-ink hover:bg-cool-sky-900 rounded border-2 px-1.5"
                   >
                     ↓
                   </button>
@@ -199,7 +222,7 @@ export function PortfolioEditor({ id }: { id: string }) {
                       )
                     }
                     aria-label="Remove section"
-                    className="rounded border-2 border-ink bg-bright-snow px-1.5 text-rose-kiss-300 hover:bg-rose-kiss-900"
+                    className="border-ink bg-bright-snow text-rose-kiss-300 hover:bg-rose-kiss-900 rounded border-2 px-1.5"
                   >
                     ✕
                   </button>
@@ -225,13 +248,15 @@ export function PortfolioEditor({ id }: { id: string }) {
                   onChange={(e) =>
                     setSections((current) =>
                       current.map((s) =>
-                        s.id === section.id ? { ...s, body: e.target.value } : s,
+                        s.id === section.id
+                          ? { ...s, body: e.target.value }
+                          : s,
                       ),
                     )
                   }
                 />
               ) : (
-                <p className="mt-2 text-xs text-cool-sky-300">
+                <p className="text-cool-sky-300 mt-2 text-xs">
                   {section.itemIds?.length ?? 0} work items shown
                 </p>
               )}
@@ -262,7 +287,7 @@ export function PortfolioEditor({ id }: { id: string }) {
             </BrutalButton>
           ))}
         </div>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

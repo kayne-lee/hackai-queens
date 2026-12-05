@@ -4,9 +4,9 @@ import { useState } from "react";
 
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
-
+import { SkeletonList, ThinkingBlocks } from "~/components/ui/loaders";
 
 export function PortfolioList() {
   const utils = api.useUtils();
@@ -40,8 +40,8 @@ export function PortfolioList() {
 
   return (
     <div className="flex flex-col gap-8">
-      <GlassCard brutal className="p-6">
-        <h2 className="text-lg font-black text-ink">Create a portfolio</h2>
+      <Card className="p-6">
+        <h2 className="text-ink text-lg font-black">Create a portfolio</h2>
         <div className="mt-4 grid gap-5 md:grid-cols-2">
           <form
             className="flex flex-col gap-2"
@@ -51,7 +51,7 @@ export function PortfolioList() {
               setTitle("");
             }}
           >
-            <p className="text-sm font-bold text-ink">From template</p>
+            <p className="text-ink text-sm font-bold">From template</p>
             <input
               className={fieldClass}
               placeholder="Portfolio title"
@@ -76,7 +76,7 @@ export function PortfolioList() {
               generate.mutate({ businessId });
             }}
           >
-            <p className="text-sm font-bold text-ink">
+            <p className="text-ink text-sm font-bold">
               Targeted for a business
             </p>
             <select
@@ -93,28 +93,42 @@ export function PortfolioList() {
               ))}
             </select>
             <BrutalButton
+              busy={generate.isPending}
               type="submit"
               variant="ghost"
               size="sm"
               disabled={!businessId || generate.isPending}
               className="mt-1 w-fit"
             >
-              {generate.isPending ? "Tailoring…" : "Generate targeted"}
+              {generate.isPending ? "Tailoring" : "Generate targeted"}
             </BrutalButton>
           </form>
         </div>
-      </GlassCard>
+        {generate.isPending ? (
+          <ThinkingBlocks
+            className="mt-6"
+            label="Tailoring a portfolio"
+            caption="Picking the videos this brand will care about most…"
+          />
+        ) : null}
+      </Card>
 
       <section>
-        <h2 className="text-lg font-black text-ink">Your portfolios</h2>
+        <h2 className="text-ink text-lg font-black">Your portfolios</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {portfolios.data?.length ? (
+          {portfolios.isLoading ? (
+            <SkeletonList
+              count={2}
+              label="Loading portfolios"
+              className="md:col-span-2 md:grid-cols-2"
+            />
+          ) : portfolios.data?.length ? (
             portfolios.data.map((portfolio) => (
-              <GlassCard key={portfolio.id} brutal className="flex flex-col p-5">
-                <h3 className="font-bold text-ink">
+              <Card key={portfolio.id} className="flex flex-col p-5">
+                <h3 className="text-ink font-bold">
                   {portfolio.title ?? "Untitled portfolio"}
                 </h3>
-                <p className="mt-1 text-xs text-cool-sky-300">
+                <p className="text-cool-sky-300 mt-1 text-xs">
                   /p/{portfolio.slug} · {portfolio.templateId}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -150,10 +164,10 @@ export function PortfolioList() {
                     Delete
                   </BrutalButton>
                 </div>
-              </GlassCard>
+              </Card>
             ))
           ) : (
-            <p className="text-sm text-cool-sky-300">
+            <p className="text-cool-sky-300 text-sm">
               No portfolios yet — create one above.
             </p>
           )}

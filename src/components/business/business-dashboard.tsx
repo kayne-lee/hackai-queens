@@ -5,9 +5,14 @@ import { useState } from "react";
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass } from "~/components/ui/field";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 import { api } from "~/trpc/react";
+import {
+  InlineLoader,
+  ScrapeProgress,
+  SkeletonList,
+} from "~/components/ui/loaders";
 
 const JOB_LABELS: Record<string, string> = {
   SCRAPE_INSTAGRAM: "Instagram scan",
@@ -47,7 +52,7 @@ function DiscoveryProgress({ jobs }: { jobs: DiscoveryJobView[] }) {
   const visible = active.length ? active : jobs.slice(0, 1);
 
   return (
-    <GlassCard brutal className="p-6">
+    <Card className="p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-ink text-lg font-black">Discovery progress</h3>
@@ -62,12 +67,10 @@ function DiscoveryProgress({ jobs }: { jobs: DiscoveryJobView[] }) {
         {visible.length ? (
           visible.map((job) => <JobProgressTimeline key={job.id} job={job} />)
         ) : (
-          <p className="text-cool-sky-300 text-sm">
-            Waiting for the worker to pick up the first job…
-          </p>
+          <InlineLoader label="Waiting for the worker to pick up the first job…" />
         )}
       </div>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -76,6 +79,7 @@ function JobProgressTimeline({ job }: { job: DiscoveryJobView }) {
   const visibleSteps = steps.slice(-8);
   const hidden = steps.length - visibleSteps.length;
   const isRunning = job.status === "RUNNING";
+  const isActive = isRunning || job.status === "PENDING";
 
   return (
     <div>
@@ -83,7 +87,7 @@ function JobProgressTimeline({ job }: { job: DiscoveryJobView }) {
         <span className="text-ink text-sm font-black">
           {JOB_LABELS[job.type] ?? job.type}
         </span>
-        <Badge tone={isRunning ? "sky" : "glass"}>
+        <Badge tone={isRunning ? "sky" : "snow"}>
           {job.status.toLowerCase()}
         </Badge>
         {steps.length ? (
@@ -93,12 +97,22 @@ function JobProgressTimeline({ job }: { job: DiscoveryJobView }) {
         ) : null}
       </div>
 
-      {steps.length === 0 ? (
-        <p className="text-cool-sky-300 mt-2 flex items-center gap-2 text-sm">
-          <span className="bg-cool-sky-500 inline-block h-2 w-2 animate-pulse rounded-full" />
-          Waiting for first step…
-        </p>
-      ) : (
+      {isActive ? (
+        <ScrapeProgress
+          className="mt-3"
+          step={
+            steps.at(-1)?.label ??
+            (isRunning ? "Getting started" : "Waiting for the worker")
+          }
+          meta={
+            steps.length
+              ? `Step ${steps.length} · ${JOB_LABELS[job.type] ?? job.type}`
+              : (JOB_LABELS[job.type] ?? job.type)
+          }
+        />
+      ) : null}
+
+      {steps.length === 0 ? null : (
         <ol className="mt-3 flex flex-col gap-2">
           {hidden > 0 ? (
             <li className="text-cool-sky-300 pl-1 text-xs font-medium">
@@ -160,10 +174,7 @@ export function BusinessDashboard() {
 
   return (
     <div className="flex flex-col gap-8">
-      <GlassCard
-        brutal
-        className="flex flex-wrap items-center justify-between gap-4 p-6"
-      >
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <h2 className="text-ink text-xl font-black">
             {profile.data?.name ?? "Your business"}
@@ -186,16 +197,17 @@ export function BusinessDashboard() {
             {isIncomplete ? "Finish onboarding" : "Edit business"}
           </BrutalButton>
           <BrutalButton
+            busy={start.isPending}
             type="button"
             variant="primary"
             size="sm"
             onClick={() => start.mutate()}
             disabled={start.isPending || isIncomplete}
           >
-            {start.isPending ? "Starting…" : "Find creators"}
+            {start.isPending ? "Starting" : "Find creators"}
           </BrutalButton>
         </div>
-      </GlassCard>
+      </Card>
 
       {status.data?.running ? (
         <DiscoveryProgress jobs={status.data.jobs} />
@@ -210,9 +222,15 @@ export function BusinessDashboard() {
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {matches.data?.length ? (
+          {matches.isLoading ? (
+            <SkeletonList
+              count={2}
+              label="Loading matches"
+              className="md:col-span-2 md:grid-cols-2"
+            />
+          ) : matches.data?.length ? (
             matches.data.map((match) => (
-              <GlassCard key={match.id} brutal className="flex flex-col p-5">
+              <Card key={match.id} className="flex flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h4 className="text-ink text-base font-bold">
@@ -266,7 +284,7 @@ export function BusinessDashboard() {
                     Decline
                   </BrutalButton>
                 </div>
-              </GlassCard>
+              </Card>
             ))
           ) : (
             <p className="text-cool-sky-300 text-sm">
@@ -276,7 +294,7 @@ export function BusinessDashboard() {
         </div>
       </section>
 
-      <GlassCard brutal className="p-6">
+      <Card className="p-6">
         <h3 className="text-ink text-lg font-black">Ask for a better match</h3>
         <p className="text-cool-sky-200 mt-1 text-sm">
           Tell us more about the creator you want, and we&apos;ll re-rank.
@@ -304,7 +322,7 @@ export function BusinessDashboard() {
             Re-rank
           </BrutalButton>
         </form>
-      </GlassCard>
+      </Card>
     </div>
   );
 }

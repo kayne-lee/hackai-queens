@@ -2,8 +2,9 @@
 
 import { Badge } from "~/components/ui/badge";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { api } from "~/trpc/react";
+import { SkeletonList } from "~/components/ui/loaders";
 
 function budget(min: number | null, max: number | null): string | null {
   if (min == null && max == null) return null;
@@ -16,18 +17,18 @@ export function PlatformBrandsFeed() {
   const brands = api.creator.platformBrands.useQuery();
 
   if (brands.isLoading) {
-    return <p className="text-sm font-bold text-cool-sky-300">Loading brands…</p>;
+    return <SkeletonList label="Loading brands" className="md:grid-cols-2" />;
   }
   const items = brands.data ?? [];
 
   if (items.length === 0) {
     return (
-      <GlassCard brutal className="p-6">
-        <p className="max-w-prose text-sm font-bold text-ink">
-          No brands have joined Creator Circle near you yet. When one does, it shows up here, and
-          you&apos;ll see why you&apos;re a fit.
+      <Card className="p-6">
+        <p className="text-ink max-w-prose text-sm font-bold">
+          No brands have joined Creator Circle near you yet. When one does, it
+          shows up here, and you&apos;ll see why you&apos;re a fit.
         </p>
-      </GlassCard>
+      </Card>
     );
   }
 
@@ -38,32 +39,42 @@ export function PlatformBrandsFeed() {
         const place = [brand.category, brand.city].filter(Boolean).join(" in ");
         return (
           <li key={brand.id}>
-            <GlassCard brutal className="flex flex-col gap-3 p-5">
+            <Card className="flex flex-col gap-3 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xl font-black text-ink">{brand.name}</p>
-                  {place && <p className="text-sm text-cool-sky-200">{place}</p>}
+                  <p className="text-ink text-xl font-black">{brand.name}</p>
+                  {place && (
+                    <p className="text-cool-sky-200 text-sm">{place}</p>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {brand.match ? (
-                    <Badge tone="rose">{Math.round(brand.match.score * 100)}% match</Badge>
+                    <Badge tone="rose">
+                      {Math.round(brand.match.score * 100)}% match
+                    </Badge>
                   ) : (
-                    <Badge tone="glass">Looking for creators</Badge>
+                    <Badge tone="snow">Looking for creators</Badge>
                   )}
                   {price && <Badge tone="gold">{price}</Badge>}
                 </div>
               </div>
               {brand.match?.reason && (
-                <p className="text-sm font-bold text-ink">{brand.match.reason}</p>
+                <p className="text-ink text-sm font-bold">
+                  {brand.match.reason}
+                </p>
               )}
               {brand.lookingFor && (
-                <p className="max-w-prose text-sm text-cool-sky-200">
-                  <span className="font-bold text-ink">They want: </span>
+                <p className="text-cool-sky-200 max-w-prose text-sm">
+                  <span className="text-ink font-bold">They want: </span>
                   {brand.lookingFor}
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
-                <BrutalButton href="/creator/portfolios" size="sm" variant="primary">
+                <BrutalButton
+                  href="/creator/portfolios"
+                  size="sm"
+                  variant="primary"
+                >
                   Build a pitch portfolio
                 </BrutalButton>
                 {brand.igHandle && (
@@ -72,11 +83,13 @@ export function PlatformBrandsFeed() {
                     size="sm"
                     variant="ghost"
                   >
-                    {brand.igHandle.startsWith("@") ? brand.igHandle : `@${brand.igHandle}`}
+                    {brand.igHandle.startsWith("@")
+                      ? brand.igHandle
+                      : `@${brand.igHandle}`}
                   </BrutalButton>
                 )}
               </div>
-            </GlassCard>
+            </Card>
           </li>
         );
       })}

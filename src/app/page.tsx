@@ -10,7 +10,7 @@ import { LandingMotion } from "~/components/landing/motion";
 import { PinnedSteps } from "~/components/landing/pinned-steps";
 import { PortfolioDeck } from "~/components/landing/portfolio-deck";
 import { BrutalButton } from "~/components/ui/brutal-button";
-import { GlassCard } from "~/components/ui/glass-card";
+import { Card } from "~/components/ui/card";
 import { SAMPLE_PORTFOLIO_SLUG } from "~/lib/sample";
 import { db } from "~/server/db";
 
@@ -116,7 +116,7 @@ export default async function Home() {
       <LandingMotion />
 
       <section data-progress="scroll" className="relative isolate">
-        {/* Crisp brutalist accents — also give the glass something to refract. */}
+        {/* Crisp brutalist accent blocks that drift with scroll. */}
         {[
           {
             pos: "-left-2 top-8 h-20 w-20",
@@ -235,7 +235,7 @@ export default async function Home() {
             style={delay(ai * 140)}
             className="flex"
           >
-            <GlassCard brutal className="flex flex-1 flex-col p-6 sm:p-8">
+            <Card className="flex flex-1 flex-col p-6 sm:p-8">
               <span
                 className={`border-ink text-ink shadow-brutal-sm self-start rounded-lg border-2 px-2.5 py-1 text-xs font-black tracking-wide uppercase ${audience.accent}`}
               >
@@ -274,7 +274,7 @@ export default async function Home() {
               >
                 {audience.cta.label}
               </BrutalButton>
-            </GlassCard>
+            </Card>
           </div>
         ))}
       </section>
@@ -352,10 +352,7 @@ export default async function Home() {
       </section>
 
       <div data-reveal="stamp" className="mt-16">
-        <GlassCard
-          brutal
-          className="flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:justify-between sm:text-left"
-        >
+        <Card className="flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>
             <h2 className="text-ink text-2xl font-black tracking-tight">
               Make your next deal a warm one.
@@ -368,7 +365,7 @@ export default async function Home() {
           <BrutalButton href="/sign-up" variant="primary" size="lg">
             Get started free
           </BrutalButton>
-        </GlassCard>
+        </Card>
       </div>
     </main>
   );
