@@ -4,6 +4,7 @@ import { BrandHero } from "~/components/brand-hero";
 import { CircleFlow } from "~/components/landing/circle-flow";
 import { CoachDemo } from "~/components/landing/coach-demo";
 import { HeroStage } from "~/components/landing/hero-stage";
+import { LocalScan, type LocalScanStats } from "~/components/landing/local-scan";
 import { LandingMotion } from "~/components/landing/motion";
 import { PinnedSteps } from "~/components/landing/pinned-steps";
 import { PortfolioDeck } from "~/components/landing/portfolio-deck";
@@ -11,6 +12,7 @@ import { BrutalButton } from "~/components/ui/brutal-button";
 import { Card } from "~/components/ui/card";
 import { SAMPLE_PORTFOLIO_SLUG } from "~/lib/sample";
 import { db } from "~/server/db";
+import { DISCOVERY_CITIES } from "~/server/discovery/cities";
 
 const sectionTitle =
   "text-ink max-w-2xl text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl";
@@ -28,7 +30,15 @@ const faqs = [
   },
   {
     q: "What does “local” mean?",
-    a: "We look for brands in your city, like cafés, gyms and shops, and show you the ones other creators have already posted about.",
+    a: "Independent cafés, dessert spots and restaurants in your city. We map them from public data, leave out chains, and show you the ones creators have already posted about.",
+  },
+  {
+    q: "How do you know a brand works with creators?",
+    a: "We check each spot’s Instagram collab posts and the TikToks that mention it, keep the ones made by real creators (not venues or tourism accounts), and weigh paid partnerships and #ad or #gifted posts more.",
+  },
+  {
+    q: "What if none of my mutuals know a brand?",
+    a: "That’s what local brands are for. Pick a spot that already works with creators and we find their email or phone and draft a pitch for you to send.",
   },
   {
     q: "Which platforms do you support?",
@@ -40,6 +50,21 @@ const faqs = [
   },
 ];
 
+/** Live discovery counts for the local brands section (null if unseeded). */
+async function localScanStats(): Promise<LocalScanStats | null> {
+  try {
+    const [mapped, ready] = await Promise.all([
+      db.localBusiness.count(),
+      db.localBusiness.count({
+        where: { ugcStatus: { in: ["CONFIRMED", "LIKELY"] } },
+      }),
+    ]);
+    return { mapped, ready, cities: DISCOVERY_CITIES.map((city) => city.name) };
+  } catch {
+    return null;
+  }
+}
+
 export default async function Home() {
   // Only link the sample if the seeded demo portfolio exists in this DB.
   const sample = await db.dynamicPortfolio
@@ -49,6 +74,7 @@ export default async function Home() {
     })
     .catch(() => null);
   const sampleHref = sample?.published ? `/p/${sample.slug}` : null;
+  const localStats = await localScanStats();
 
   return (
     <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-16 sm:py-24">
@@ -62,8 +88,9 @@ export default async function Home() {
             className="cc-rise text-cool-sky-200 mx-auto mt-6 max-w-2xl text-lg leading-relaxed"
             style={{ animationDelay: "200ms" }}
           >
-            See which of your mutuals already make videos for local brands, ask
-            them for an intro, and send each brand a portfolio built for it.
+            Get a warm intro from a mutual who already made videos for a local
+            brand, or find the cafés and restaurants near you that already work
+            with creators. Then send each one a portfolio built for it.
           </p>
 
           <div
@@ -108,6 +135,8 @@ export default async function Home() {
         </p>
         <CircleFlow />
       </section>
+
+      <LocalScan stats={localStats} />
 
       <PinnedSteps />
 
