@@ -25,7 +25,7 @@ Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
 ```bash
 pnpm install
 pnpm prisma migrate dev
-pnpm db:seed        # seeds demo data AND live-scrapes @naveiniv / @naveini
+pnpm db:seed        # seeds demo data; @naveini comes from a committed snapshot (no scraping)
 pnpm dev            # = `bun --bun next dev --turbo`
 pnpm typecheck      # the gate — do NOT run `next build` during development
 ```
@@ -467,6 +467,15 @@ every food spot.
   snapshot** after a re-sync. `--export` rewrites it from the DB, `--import`
   loads all snapshots. @naveini's (7,673 followers, 8 brand-creator matches →
   10 intros) is committed.
+- **@naveini's profile is a snapshot too** (`prisma/creator-snapshot.ts`):
+  `prisma/data/tiktok-creator.naveini.json` (a `ScrapeResult`: name, bio,
+  follower/following/like totals, avg views, 10 latest videos with stats) +
+  covers in **`public/seed/tiktok/` (committed;** `public/uploads` is not, so
+  the seed must never point at `/uploads`). The seed loads it and only
+  live-scrapes when the file is missing, so a failed scrape can no longer
+  re-seed naveini as "Naveen" with no followers. Refresh with
+  `bun scripts/creator-snapshot.ts naveini` (or `--from-db`); degraded or empty
+  results are never written. Commit the JSON and the covers.
 
 ## 9e. Agent-written warm intro messages (`src/server/intros/draft.ts`)
 
@@ -749,7 +758,8 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm dev` | `bun --bun next dev --turbo` (Bun required) |
 | `pnpm start` | `bun --bun next start` |
 | `pnpm typecheck` | the gate |
-| `pnpm db:seed` | `bun prisma/seed.ts` (live scrape + seed) |
+| `pnpm db:seed` | `bun prisma/seed.ts` (offline: @naveini + followers from `prisma/data/` snapshots) |
+| `bun scripts/creator-snapshot.ts [handle]` | refresh @naveini's seed snapshot by live scrape (`--from-db` exports the DB instead, no credits) |
 | `pnpm discover:local [city]` | OSM + UGC check + snapshot (`--limit N --force --import --phones --thumbs`) |
 | `pnpm sync:followers <username>` | import a creator's TikTok followers, report warm-intro matches, write the seed snapshot (`--pages N`, `--export`, `--import`) |
 | `pnpm db:reset` | migrate reset + seed |
@@ -1039,6 +1049,13 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
   personal DM with "Based on" hooks. `POST /api/intros/draft` (NDJSON steps),
   `IntroDraft` component replaces the template on all intro surfaces,
   `tiktokProfileFeed` (cached), drafts cached 30d.
+- 2026-12-05 — **Seeding no longer scrapes TikTok.** @naveini's profile,
+  stats and 10 videos come from `prisma/data/tiktok-creator.naveini.json`
+  with covers in committed `public/seed/tiktok/` (`prisma/creator-snapshot.ts`,
+  `scripts/creator-snapshot.ts`). Before this, a degraded scrape re-seeded
+  naveini with placeholder data (no followers) and the committed DB pointed
+  at uncommitted `/uploads` covers. Dashboard counts say "connections"
+  (followers + mutuals) instead of calling all 7,673 followers mutuals.
 
 ## 20. Open TODOs / next steps
 
