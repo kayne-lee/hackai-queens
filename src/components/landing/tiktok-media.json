@@ -1,7 +1,56 @@
 {
   "handle": "@naveini",
-  "name": "naveini",
-  "followers": null,
-  "avatar": null,
-  "posts": []
+  "name": "nav",
+  "followers": 7998,
+  "avatar": "/landing/tiktok/avatar.jpg",
+  "posts": [
+    {
+      "src": "/landing/tiktok/cover-1.jpg",
+      "caption": "@laylowcafe ",
+      "views": 107725,
+      "likes": 18031
+    },
+    {
+      "src": "/landing/tiktok/cover-2.jpg",
+      "caption": "girl dad asf",
+      "views": 2196957,
+      "likes": 143465
+    },
+    {
+      "src": "/landing/tiktok/cover-3.jpg",
+      "caption": "#kingstonontario #dayinmylife #queensuniversity ",
+      "views": 22782,
+      "likes": 802
+    },
+    {
+      "src": "/landing/tiktok/cover-4.jpg",
+      "caption": "@Stan #Stan ",
+      "views": 700,
+      "likes": 51
+    },
+    {
+      "src": "/landing/tiktok/cover-5.jpg",
+      "caption": "legally blonde moment #Tech #startup #stan @Stan ",
+      "views": 3767,
+      "likes": 201
+    },
+    {
+      "src": "/landing/tiktok/cover-6.jpg",
+      "caption": "@Stan #startups #Tech #womeninste ",
+      "views": 3969,
+      "likes": 136
+    },
+    {
+      "src": "/landing/tiktok/cover-7.jpg",
+      "caption": "@Stan #hackathon #grwm #startups #Tech ",
+      "views": 13133,
+      "likes": 462
+    },
+    {
+      "src": "/landing/tiktok/cover-8.jpg",
+      "caption": "",
+      "views": 7096,
+      "likes": 398
+    }
+  ]
 }
