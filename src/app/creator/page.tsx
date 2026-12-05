@@ -127,7 +127,7 @@ export default async function CreatorDashboard({
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
           <Card className="p-5">
-            <h2 className="text-ink text-lg font-black">Profile & portfolios</h2>
+            <h2 className="text-ink text-lg font-black">Profile & Portfolios</h2>
             <ul className="mt-3 flex flex-col">
               {kit.map((item) => (
                 <li

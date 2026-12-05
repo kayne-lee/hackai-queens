@@ -203,7 +203,7 @@ export function BuildPortfolio() {
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-4 p-6">
             <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-black text-ink">Build a portfolio</h1>
+              <h1 className="text-2xl font-black text-ink">Build a Portfolio</h1>
               <p className="text-xs font-bold text-cool-sky-300">
                 Step 1 of 2: choose content. Next you edit the page.
               </p>
@@ -227,7 +227,7 @@ export function BuildPortfolio() {
 
           <Card className="flex flex-col gap-4 p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-black text-ink">Choose your videos</h2>
+              <h2 className="text-lg font-black text-ink">Choose Your Videos</h2>
               <Badge tone="gold">{selectedIds.length} picked</Badge>
             </div>
             <VideoPicker

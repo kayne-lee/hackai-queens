@@ -667,10 +667,12 @@ Key mutations:
   brand-plan chat (live stream, proposed plan, saved plan) and the public
   portfolio's Personal Brand Plan. The agent prompt (`brand-plan.md`) may use
   bold / short lists / links.
-- **Copy casing:** buttons, nav actions and CTA links are **Title Case**
-  ("Join as a Creator", "Copy Intro Message"; short words a/an/the/as/to/for/
-  on/in/of/with stay lowercase). Headings, labels and body copy stay sentence
-  case. Section kickers are `text-xs font-black tracking-[0.2em] uppercase`
+- **Copy casing (follows stan.store):** buttons, tabs, nav actions, CTA
+  links **and headings** (page titles, section h2s, card/step titles) are
+  **Title Case** ("Join as a Creator", "Warm Intros Through Your Mutuals";
+  short words a/an/the/as/to/for/on/in/of/with/per stay lowercase).
+  Subtitles, labels, FAQ questions, body copy and mock-UI text stay
+  sentence case. Section kickers are `text-xs font-black tracking-[0.2em] uppercase`
   in rose. Labels built from keys go through a `titleCase()` helper.
 - **Text wrapping:** the base layer sets `text-wrap: balance` on h1–h4 and
   `pretty` on p/li, so avoid hand-placed `<br>`s to fix orphans.

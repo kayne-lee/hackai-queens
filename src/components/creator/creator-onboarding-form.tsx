@@ -277,7 +277,7 @@ export function CreatorOnboardingForm() {
   const steps: WizardStep[] = [
     {
       id: "socials",
-      title: "Handle & socials",
+      title: "Handle & Socials",
       description: "Who you are and where we can find your content.",
       isValid: () =>
         form.name.trim().length > 0 && form.handleTiktok.trim().length > 0,
@@ -502,7 +502,7 @@ export function CreatorOnboardingForm() {
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-ink text-sm font-black">Your portfolio</h3>
+              <h3 className="text-ink text-sm font-black">Your Portfolio</h3>
               <span className="text-cool-sky-300 text-xs font-bold">
                 {portfolioItems.length} item
                 {portfolioItems.length === 1 ? "" : "s"}
@@ -626,7 +626,7 @@ export function CreatorOnboardingForm() {
 
           {portfolioItems.length ? (
             <div className="rounded-chunky border-ink shadow-brutal-sm bg-bright-snow border-2 p-4">
-              <h3 className="text-ink text-sm font-black">Portfolio preview</h3>
+              <h3 className="text-ink text-sm font-black">Portfolio Preview</h3>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {portfolioItems.slice(0, 3).map((item) => (
                   <li key={item.id} className="flex min-w-0 items-baseline gap-2 text-sm">

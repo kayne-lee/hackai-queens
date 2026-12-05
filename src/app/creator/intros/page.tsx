@@ -14,7 +14,7 @@ export default async function IntrosPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
       <SectionHeading
-        title="Warm intros"
+        title="Warm Intros"
         subtitle="Mutuals who've worked with local brands, and a message asking them to introduce you."
         className="mb-8"
       />

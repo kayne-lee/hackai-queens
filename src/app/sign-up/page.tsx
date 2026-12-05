@@ -49,7 +49,7 @@ export default function SignUpPage() {
     <main className="mx-auto flex max-w-md flex-col px-4 py-16">
       <Card className="p-8">
         <h1 className="text-ink text-3xl font-black tracking-tight">
-          Create your account
+          Create Your Account
         </h1>
         <p className="text-cool-sky-200 mt-1 text-sm">
           Join Creator Circle as a UGC creator.

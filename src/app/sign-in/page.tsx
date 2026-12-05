@@ -43,7 +43,7 @@ export default function SignInPage() {
     <main className="mx-auto flex max-w-md flex-col px-4 py-16">
       <Card className="p-8">
         <h1 className="text-ink text-3xl font-black tracking-tight">
-          Sign in
+          Sign In
         </h1>
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">

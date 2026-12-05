@@ -44,7 +44,7 @@ const EMPTY: Form = {
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "details", label: "Details" },
   { id: "videos", label: "Videos" },
-  { id: "plan", label: "Brand plan" },
+  { id: "plan", label: "Brand Plan" },
 ];
 
 function toCount(value: string): number | undefined {
@@ -242,7 +242,7 @@ export function CreatorProfileEditor() {
 
       {tab === "details" ? (
         <Card id="profile-panel-details" role="tabpanel" aria-labelledby="profile-tab-details" className="p-6">
-          <h2 className="text-ink text-lg font-black">Your details</h2>
+          <h2 className="text-ink text-lg font-black">Your Details</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>
               Display name
@@ -344,7 +344,7 @@ export function CreatorProfileEditor() {
       {tab === "videos" ? (
         <Card id="profile-panel-videos" role="tabpanel" aria-labelledby="profile-tab-videos" className="p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-ink text-lg font-black">Your videos</h2>
+            <h2 className="text-ink text-lg font-black">Your Videos</h2>
             <span className="text-cool-sky-300 text-sm font-bold">
               {items.length} item{items.length === 1 ? "" : "s"}
             </span>
@@ -426,7 +426,7 @@ export function CreatorProfileEditor() {
 
       {tab === "plan" ? (
         <Card id="profile-panel-plan" role="tabpanel" aria-labelledby="profile-tab-plan" className="p-6">
-          <h2 className="text-ink text-lg font-black">Brand plan</h2>
+          <h2 className="text-ink text-lg font-black">Brand Plan</h2>
           <BrandPlanChat initialPlan={data?.brandPlan ?? ""} />
         </Card>
       ) : null}

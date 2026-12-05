@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <BrandMessage
       meta={<Badge tone="snow">404</Badge>}
-      title="Page not found"
+      title="Page Not Found"
       actions={
         <>
           <BrutalButton href="/" variant="primary">

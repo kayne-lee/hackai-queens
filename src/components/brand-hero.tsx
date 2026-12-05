@@ -54,8 +54,8 @@ export function BrandHero() {
   return (
     <div className="cc-hero relative mx-auto max-w-3xl text-center">
       {/* The h1 carries both the name and the value prop, so heading
-          navigation and search read "Creator Circle: Turn your circle into
-          brand deals." The animated mark and letters are decorative. */}
+          navigation and search read "Creator Circle: Turn Your Circle Into
+          Brand Deals." The animated mark and letters are decorative. */}
       <h1>
         <span className="sr-only">{BRAND.name}: </span>
         <span className="flex flex-col items-center justify-center gap-4 md:flex-row md:gap-6">
@@ -99,9 +99,9 @@ export function BrandHero() {
           className="cc-rise text-ink mt-6 block text-2xl font-bold tracking-tight sm:text-4xl"
           style={delay(150)}
         >
-          Turn your circle into{" "}
+          Turn Your Circle Into{" "}
           <span className="cc-highlight relative isolate inline-block px-2 whitespace-nowrap">
-            brand deals.
+            Brand Deals.
           </span>
         </span>
       </h1>

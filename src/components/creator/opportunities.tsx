@@ -14,17 +14,17 @@ type Path = "intros" | "local" | "pitches";
 const PATHS: Array<{ id: Path; label: string; desc: string }> = [
   {
     id: "intros",
-    label: "Warm intros",
+    label: "Warm Intros",
     desc: "A mutual worked with them",
   },
   {
     id: "local",
-    label: "Local brands",
+    label: "Local Brands",
     desc: "Creators already post here",
   },
   {
     id: "pitches",
-    label: "Your pitches",
+    label: "Your Pitches",
     desc: "Sent and drafted",
   },
 ];
@@ -86,7 +86,7 @@ export function Opportunities({
       className="flex min-w-0 flex-col gap-5"
     >
       <h2 id="opportunities-heading" className="text-ink text-2xl font-black">
-        Brands to pitch
+        Brands to Pitch
       </h2>
 
       <TabStrip

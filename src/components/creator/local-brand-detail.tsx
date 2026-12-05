@@ -89,7 +89,7 @@ export function LocalBrandDetail({ id }: { id: string }) {
       <Card className="p-6">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-ink text-xl font-black">
-            Videos creators made for them
+            Videos Creators Made for Them
           </h2>
           <span className="text-cool-sky-300 text-sm font-bold">
             {videos.length} video{videos.length === 1 ? "" : "s"}

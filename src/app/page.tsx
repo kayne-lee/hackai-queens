@@ -100,7 +100,7 @@ export default async function Home() {
 
       <section aria-labelledby="flow-heading" className="mt-24">
         <h2 id="flow-heading" className={sectionTitle}>
-          Warm intros through your mutuals
+          Warm Intros Through Your Mutuals
         </h2>
         <p className={sectionLede}>
           We check which of your mutuals have posted for local brands, then
@@ -113,7 +113,7 @@ export default async function Home() {
 
       <section aria-labelledby="fan-heading" className="mt-24 md:mt-8">
         <h2 id="fan-heading" className={sectionTitle}>
-          One portfolio per brand
+          One Portfolio per Brand
         </h2>
         <p className={sectionLede}>
           Each brand gets its own link, with your most relevant videos first.
@@ -138,7 +138,7 @@ export default async function Home() {
           id="faq-heading"
           className="text-ink text-center text-4xl font-black tracking-tight sm:text-5xl"
         >
-          Frequently asked questions
+          Frequently Asked Questions
         </h2>
         <div className="border-ink mt-10 border-t-2">
           {faqs.map((faq) => (
@@ -168,7 +168,7 @@ export default async function Home() {
       <Card className="mt-16 flex flex-col items-start gap-5 p-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-ink text-2xl font-black tracking-tight">
-            Start with your TikTok handle
+            Start with Your TikTok Handle
           </h2>
           <p className="text-cool-sky-200 mt-1 max-w-xl">
             We import your 10 latest videos and show which mutuals already work

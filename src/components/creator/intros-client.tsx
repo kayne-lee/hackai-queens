@@ -36,7 +36,7 @@ export function IntrosClient() {
       <FollowerSync />
 
       <Card className="p-6">
-        <h2 className="text-ink text-lg font-black">Your mutuals</h2>
+        <h2 className="text-ink text-lg font-black">Your Mutuals</h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
           Creators you follow who follow you back. Add their handles to see
           which brands they&apos;ve made videos for.
@@ -108,7 +108,7 @@ export function IntrosClient() {
 
       <section aria-labelledby="intro-opportunities" className="flex flex-col gap-4">
         <h2 id="intro-opportunities" className="text-ink text-lg font-black">
-          Brands your mutuals worked with
+          Brands Your Mutuals Worked With
         </h2>
         <p className="text-cool-sky-200 mt-1 text-sm">
           People in your circle (mutuals and TikTok followers) have worked with

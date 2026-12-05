@@ -249,7 +249,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
     return (
       <Card className="flex flex-col gap-4 p-6">
         <div>
-          <h2 className="text-ink text-lg font-black">Pick a city</h2>
+          <h2 className="text-ink text-lg font-black">Pick a City</h2>
           <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">
             See local cafés and restaurants that already work with creators.
             We cover{" "}
@@ -286,7 +286,7 @@ export function LocalBrands({ embedded = false }: { embedded?: boolean } = {}) {
         <div>
           {!embedded && (
             <h2 id="brands-heading" className="text-ink text-2xl font-black">
-              Brands to pitch in {city.name}
+              Brands to Pitch in {city.name}
             </h2>
           )}
           <p className="text-cool-sky-200 mt-1 max-w-prose text-sm">

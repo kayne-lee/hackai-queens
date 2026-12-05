@@ -47,7 +47,7 @@ export function CoachDemo() {
           id="coach-heading"
           className="text-ink text-3xl leading-[1.05] font-black tracking-tight sm:text-5xl"
         >
-          A brand plan written with you
+          A Brand Plan Written with You
         </h2>
         <p className="text-cool-sky-200 mt-4 max-w-lg text-lg leading-relaxed">
           A short chat asks about your niche and audience one question at a

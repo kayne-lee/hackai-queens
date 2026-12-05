@@ -20,7 +20,7 @@ export default async function PortfolioEditorPage({
 
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-8">
-      <SectionHeading title="Edit portfolio" className="mb-6" />
+      <SectionHeading title="Edit Portfolio" className="mb-6" />
       <PortfolioEditor id={id} />
     </main>
   );

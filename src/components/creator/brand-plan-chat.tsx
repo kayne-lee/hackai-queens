@@ -175,7 +175,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
 
       {proposed ? (
         <div className="rounded-chunky border-ink bg-royal-gold-900 border-2 p-4">
-          <h3 className="text-ink text-sm font-black">Proposed plan</h3>
+          <h3 className="text-ink text-sm font-black">Proposed Plan</h3>
           <div className="text-royal-gold-100 mt-2">
             <Markdown>{proposed}</Markdown>
           </div>
@@ -228,7 +228,7 @@ export function BrandPlanChat({ initialPlan }: { initialPlan: string }) {
 
       {plan ? (
         <div className="rounded-chunky border-ink bg-bright-snow border-2 p-4">
-          <h3 className="text-ink text-sm font-black">Saved plan</h3>
+          <h3 className="text-ink text-sm font-black">Saved Plan</h3>
           <div className="text-ink mt-2">
             <Markdown>{plan}</Markdown>
           </div>

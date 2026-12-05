@@ -18,7 +18,7 @@ export default function Error({
 
   return (
     <BrandMessage
-      title="Something went wrong"
+      title="Something Went Wrong"
       actions={
         <>
           <BrutalButton onClick={reset} variant="primary">

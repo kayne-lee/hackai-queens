@@ -24,7 +24,7 @@ export default async function CreatorOnboardingPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <SectionHeading
-        title="Build your portfolio"
+        title="Build Your Portfolio"
         subtitle="Add your details and past work. We use this to find local brands for you and to build your pitch portfolios."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">

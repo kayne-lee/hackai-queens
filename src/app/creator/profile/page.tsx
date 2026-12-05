@@ -15,7 +15,7 @@ export default async function CreatorProfilePage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
       <SectionHeading
-        title="Your profile & portfolio"
+        title="Your Profile & Portfolio"
         subtitle="Edit your details, manage your videos and write your brand plan."
         action={
           <BrutalButton href="/creator" variant="ghost" size="sm">
