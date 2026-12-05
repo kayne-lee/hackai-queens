@@ -132,39 +132,32 @@ export default async function Home() {
 
       <section
         aria-labelledby="faq-heading"
-        className="mt-28 grid gap-8 md:grid-cols-[1fr_2fr] md:gap-12"
+        className="mx-auto mt-28 max-w-2xl"
       >
         <h2
           id="faq-heading"
-          className="text-ink text-3xl font-black tracking-tight sm:text-4xl"
+          className="text-ink text-center text-4xl font-black tracking-tight sm:text-5xl"
         >
-          Common questions
+          Frequently asked questions
         </h2>
-        <div className="flex flex-col gap-3">
+        <div className="border-ink mt-10 border-t-2">
           {faqs.map((faq) => (
-            <details
-              key={faq.q}
-              className="group rounded-chunky border-ink bg-bright-snow shadow-brutal-sm open:shadow-brutal border-2"
-            >
-              <summary className="rounded-chunky text-ink focus-visible:outline-ink flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-black focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+            <details key={faq.q} className="group border-ink border-b-2">
+              <summary className="text-ink focus-visible:outline-ink flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
                 {faq.q}
-                <span
+                <svg
                   aria-hidden
-                  className="border-ink bg-royal-gold-500 text-ink inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 transition-transform group-open:rotate-45"
+                  viewBox="0 0 16 16"
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-45"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="square"
                 >
-                  <svg
-                    viewBox="0 0 12 12"
-                    className="h-3 w-3"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="square"
-                  >
-                    <path d="M6 1v10M1 6h10" />
-                  </svg>
-                </span>
+                  <path d="M8 1v14M1 8h14" />
+                </svg>
               </summary>
-              <p className="text-cool-sky-200 px-5 pb-5 text-sm leading-relaxed">
+              <p className="text-cool-sky-200 pr-10 pb-6 leading-relaxed">
                 {faq.a}
               </p>
             </details>
