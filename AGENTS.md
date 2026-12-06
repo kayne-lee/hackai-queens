@@ -587,38 +587,41 @@ brand, written by an agent that researches first. No templates in the UI.
   (The Tea Room "announced it is closing", The Shuroop "temporarily
   closed"). The intro writer reads it too (step "Reading up on <brand>").
 - **Curated order** (`src/server/intros/rank.ts`, `ensureRanking`): an
-  agent ranks every intro for *this* creator. Research (cached): each
-  person's TikTok feed, each brand's brief, deal facts (recent? paid? still
-  open?), common ground. Then one `runAgentPrompt` (90s) scores 0–100 with a
-  reason under 10 words, weighing **content similarity > brand fit > deal
-  quality > brand still open (closing → bottom) > relationship**. It runs in
-  the background (one per creator, `globalThis` in-flight map); until then
-  `connection.suggestions` orders by `quickScore` (mutual, active, paid,
-  recency) and sets `rankingPending`, and the lists poll every 3s and show
-  "Ranking your intros…". Cached **in memory and in `ScrapeCache`**
-  (`globalThis.__introRankCache` is the fast path; the DB row survives
-  restarts and a creator's older rows are deleted on write), key `intro-rank:v4:<creatorId>:<hash of
-  candidate ids + profile name/bio/niche/city/brandPlan>`, 7 days (fallback
-  scores 10 min). New followers/brands or editing those fields re-rank; stat
-  refreshes and other profile writes don't (keying on `updatedAt` re-ranked
-  after every TikTok re-import). Max 30 candidates go to the
-  model (top by `quickScore`). The card shows `fit.reason` under the brand
-  name. Once ranked, intros scoring below `SKIP_BELOW` (25: closed/closing
-  brands, no fit) are **not returned at all** (counts drop too). The model
-  also returns `skip`, and a brand whose brief matches `CLOSING_RE`
-  ("temporarily closed", "announced it is closing", …) is **always** forced
-  below the cutoff: in testing the model scored closing brands 25–29, just
-  over the line. **Off-niche people are hidden too**: the model returns
-  `similar: yes|partly|no` and `no` is a forced skip, as is a reason that
-  argues against the intro (`MISMATCH_RE`: "off your niche", "but
-  literature niche"; the model scored those 30–40). For naveini that leaves
-  2 of 10 (Atomica, Coffee Way Donuts). Scores vary a few points run to run, and the 7-day cache keeps
-  them stable. Those
-  at or above `RECOMMENDED_AT` (60) get `recommended: true` → a tilted green
-  **#recommended** sticker on the card.
-  First run for naveini: Atomica via @_hannah.madelinee "Queen's uni
-  lifestyle and GRWM like yours" first; The Shuroop / The Tea Room (closing)
-  last.
+  agent ranks every intro for *this* creator using **rubric decomposition +
+  3-pass majority consensus** (v5) instead of free-form 0–100 holistic LLM
+  scoring. Research (cached): each person's TikTok feed, each brand's brief,
+  deal facts (recent? paid? still open?), common ground. Candidates are sorted
+  canonically by `id` before prompting so position bias cannot shift runs, and
+  recency is bucketed (`recent | moderate | old | unknown`). Three parallel
+  `runAgentPrompt` passes emit ONLY discrete anchored rubric labels
+  (`contentSimilarity: high|medium|low`, `brandFit: high|medium|low`,
+  `brandStatus: open|uncertain|closing`, `skip`, `reason`), aggregated via
+  majority vote (`mergeRubricVerdicts`, safety-first ties on `closing`).
+  Deterministic TypeScript math (`scoreFromRubric`) computes the exact 0–100
+  score from the consensus rubric + objective deal/recency/relationship/common-ground
+  signals and attaches `fit.rubric` (breakdown + consensus agreement). Runs in
+  the background (`globalThis.__introRankInflight`); until ready,
+  `connection.suggestions` orders by `quickScore` (tie-broken by `id`) and sets
+  `rankingPending`. Cached **in memory and in `ScrapeCache`**
+  (`intro-rank:v5:<creatorId>:<hash of candidate ids + profile name/bio/niche/city/brandPlan>`,
+  7 days; fallback 10 min). Intros below `SKIP_BELOW` (25) are hidden:
+  `CLOSING_RE` (expanded to catch `"currently closed"`, `"preparing to reopen"`,
+  `"auctioning equipment"`, …) and `brandStatus === "closing"` force score `0`;
+  `contentSimilarity === "low"`, `brandFit === "low"`, `skip`, or `MISMATCH_RE`
+  force score `10`. Scores `>= RECOMMENDED_AT` (60) get `recommended: true` →
+  tilted green **#recommended** sticker.
+- **Multi-agent eval & consistency suite (`pnpm eval`)**:
+  `src/server/evals/{metrics,judge,legacy-ranker,runner}.ts` +
+  `scripts/eval-agents.ts` (runs read-only under Bun against committed
+  `@naveini` + Kingston snapshots; never mutates the DB — `draftWarmIntro` and
+  `classifyCreators` accept `skipCache: true`). Supports `--suite
+  <all|unit|ranking|ugc|brief|intro|pitch|videos>`, `--runs N`, `--consensus K`,
+  `--no-legacy`, `--no-judge`, `--no-save`, `--out <path>` (default
+  `docs/eval-report.json`). Measures multi-run ranking consistency (Kendall's τ,
+  Spearman's ρ, skip agreement, `#recommended` agreement, Top-3 Jaccard, score
+  drift) head-to-head against the legacy v4 holistic ranker, plus UGC classifier
+  F1, brand-brief closing detection, warm-intro/cold-pitch guardrails +
+  LLM-as-a-Judge, and video-selector validity/overlap.
 - `creatorContext()` infers the creator's city from caption hashtags when
   `CreatorProfile.city` is empty (the shared DB's naveini has no city).
 - TikTok's embed player shows "Watch on TikTok" instead of playing in
@@ -1454,6 +1457,20 @@ host port with `APP_PORT`). `docker-compose.yml` loads runtime secrets via
   local setup (Bun, offline snapshot seed, `naveini`/`demo1234`), env table,
   scripts, structure and Docker deploy. AGENTS.md §1 now points at it as the
   public overview.
+- 2026-12-06 — **Consistent rubric-grounded intro ranking (v5) + multi-agent
+  eval suite (`pnpm eval`).** Replaced free-form 0–100 holistic LLM scoring in
+  `src/server/intros/rank.ts` with canonical candidate ordering, discrete
+  anchored rubric labels (`contentSimilarity`, `brandFit`, `brandStatus`,
+  `skip`), 3-pass parallel majority consensus (`mergeRubricVerdicts`), and
+  deterministic `scoreFromRubric` math (expanded `CLOSING_RE` to also catch
+  `"currently closed"` / `"preparing to reopen"` on The Shuroop; bumped cache
+  key to `v5`; deterministic `id` tie-breaker in `connection.suggestions`).
+  Added read-only `src/server/evals/` + `scripts/eval-agents.ts` (`pnpm eval`)
+  benchmarking multi-run consistency vs legacy v4 (Kendall's τ 0.777 → 0.850,
+  Spearman's ρ 0.916 → 0.983, Top-3 Jaccard 50% → 100%, avg score drift 6.10 →
+  3.20 pts, 8/10 intros 0 drift, 100% closing suppression) plus UGC classifier
+  (100% F1), brand briefs (5/5), warm intros, cold pitches, and video selector.
+  Committed baseline report at `docs/eval-report.json`.
 
 ## 20. Open TODOs / next steps
 

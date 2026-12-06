@@ -1,0 +1,827 @@
+{
+  "generatedAt": "2026-12-06T16:56:23.172Z",
+  "model": "deepseek-v4.1-flash",
+  "suite": "all",
+  "durationMs": 437672,
+  "criticalFailures": [],
+  "unit": {
+    "passed": 6,
+    "total": 6,
+    "checks": [
+      {
+        "name": "closing_regex_catches_real_closures",
+        "passed": true,
+        "detail": "closing=true, open=true"
+      },
+      {
+        "name": "rubric_score_100pct_deterministic",
+        "passed": true,
+        "detail": "score=92"
+      },
+      {
+        "name": "hard_skips_always_below_cutoff",
+        "passed": true,
+        "detail": "lowSim=10, closed=0, mismatch=10"
+      },
+      {
+        "name": "consensus_majority_filters_single_noisy_pass",
+        "passed": true,
+        "detail": "winner=high/high, agreement=0.75"
+      },
+      {
+        "name": "canonical_sort_order_invariant",
+        "passed": true,
+        "detail": "aaa -> bbb"
+      },
+      {
+        "name": "kendall_tau_math_verified",
+        "passed": true,
+        "detail": "same=1, reversed=-1"
+      }
+    ]
+  },
+  "ranking": {
+    "creator": "@naveini",
+    "candidateCount": 10,
+    "consensusRunsPerEval": 3,
+    "evalRuns": 3,
+    "avgLatencyMs": 50014,
+    "fallbackCount": 0,
+    "consistency": {
+      "runs": 3,
+      "avgKendallTau": 0.85,
+      "avgSpearmanRho": 0.983,
+      "skipAgreement": 1,
+      "recommendedAgreement": 0.9,
+      "keptSetJaccard": 1,
+      "top3Jaccard": 1,
+      "avgScoreDrift": 3.2,
+      "maxScoreDrift": 18,
+      "perItem": [
+        {
+          "id": "cmxb0onw5003nv4aoxuiuhpil",
+          "label": "Atomica (@_hannah.madelinee)",
+          "scores": [
+            76,
+            76,
+            76
+          ],
+          "min": 76,
+          "max": 76,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0onyl003zv4aoseqrikdd",
+          "label": "Casa Domenico (@meghanburry)",
+          "scores": [
+            10,
+            10,
+            10
+          ],
+          "min": 10,
+          "max": 10,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0onzg0043v4aozg63jhuw",
+          "label": "Coffee Way Donuts (@thekingatqueens)",
+          "scores": [
+            76,
+            76,
+            58
+          ],
+          "min": 58,
+          "max": 76,
+          "drift": 18,
+          "consistentSkip": true,
+          "consistentRecommended": false
+        },
+        {
+          "id": "cmxb0oo1l004ev4aov17sl6sb",
+          "label": "FryWay (@meghanburry)",
+          "scores": [
+            10,
+            10,
+            10
+          ],
+          "min": 10,
+          "max": 10,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0oo3u004pv4aof06muwh3",
+          "label": "Miss Bāo Restaurant + Cocktail Bar (@westcoastdaria)",
+          "scores": [
+            56,
+            42,
+            56
+          ],
+          "min": 42,
+          "max": 56,
+          "drift": 14,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0oo4s004uv4aowp9aochn",
+          "label": "Northside (@makennacooney)",
+          "scores": [
+            61,
+            61,
+            61
+          ],
+          "min": 61,
+          "max": 61,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0oo7h0058v4ao0xq5v71f",
+          "label": "Sens Cafe (@westcoastdaria)",
+          "scores": [
+            56,
+            56,
+            56
+          ],
+          "min": 56,
+          "max": 56,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0oo83005bv4aocyhdry83",
+          "label": "The Shuroop (@rosalyngambhir)",
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "max": 0,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0oo8a005cv4aoubojvoz8",
+          "label": "The Tea Room (@laratadic24)",
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "min": 0,
+          "max": 0,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        },
+        {
+          "id": "cmxb0opq400c3v4ao2ac2migc",
+          "label": "L'avenue (@thivv.jeyan)",
+          "scores": [
+            10,
+            10,
+            10
+          ],
+          "min": 10,
+          "max": 10,
+          "drift": 0,
+          "consistentSkip": true,
+          "consistentRecommended": true
+        }
+      ]
+    },
+    "closingSuppressedRate": 1,
+    "closingBusinessesChecked": [
+      "The Shuroop",
+      "The Tea Room"
+    ],
+    "reasonHygieneRate": 1,
+    "legacyComparison": {
+      "evalRuns": 2,
+      "avgLatencyMs": 72744,
+      "consistency": {
+        "runs": 2,
+        "avgKendallTau": 0.777,
+        "avgSpearmanRho": 0.916,
+        "skipAgreement": 1,
+        "recommendedAgreement": 0.8,
+        "keptSetJaccard": 1,
+        "top3Jaccard": 0.5,
+        "avgScoreDrift": 6.1,
+        "maxScoreDrift": 16,
+        "perItem": [
+          {
+            "id": "cmxb0onw5003nv4aoxuiuhpil",
+            "label": "Atomica (@_hannah.madelinee)",
+            "scores": [
+              74,
+              58
+            ],
+            "min": 58,
+            "max": 74,
+            "drift": 16,
+            "consistentSkip": true,
+            "consistentRecommended": false
+          },
+          {
+            "id": "cmxb0onyl003zv4aoseqrikdd",
+            "label": "Casa Domenico (@meghanburry)",
+            "scores": [
+              8,
+              8
+            ],
+            "min": 8,
+            "max": 8,
+            "drift": 0,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0onzg0043v4aozg63jhuw",
+            "label": "Coffee Way Donuts (@thekingatqueens)",
+            "scores": [
+              66,
+              54
+            ],
+            "min": 54,
+            "max": 66,
+            "drift": 12,
+            "consistentSkip": true,
+            "consistentRecommended": false
+          },
+          {
+            "id": "cmxb0oo1l004ev4aov17sl6sb",
+            "label": "FryWay (@meghanburry)",
+            "scores": [
+              10,
+              8
+            ],
+            "min": 8,
+            "max": 10,
+            "drift": 2,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0oo3u004pv4aof06muwh3",
+            "label": "Miss Bāo Restaurant + Cocktail Bar (@westcoastdaria)",
+            "scores": [
+              47,
+              40
+            ],
+            "min": 40,
+            "max": 47,
+            "drift": 7,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0oo4s004uv4aowp9aochn",
+            "label": "Northside (@makennacooney)",
+            "scores": [
+              42,
+              47
+            ],
+            "min": 42,
+            "max": 47,
+            "drift": 5,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0oo7h0058v4ao0xq5v71f",
+            "label": "Sens Cafe (@westcoastdaria)",
+            "scores": [
+              52,
+              36
+            ],
+            "min": 36,
+            "max": 52,
+            "drift": 16,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0oo83005bv4aocyhdry83",
+            "label": "The Shuroop (@rosalyngambhir)",
+            "scores": [
+              10,
+              10
+            ],
+            "min": 10,
+            "max": 10,
+            "drift": 0,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0oo8a005cv4aoubojvoz8",
+            "label": "The Tea Room (@laratadic24)",
+            "scores": [
+              10,
+              10
+            ],
+            "min": 10,
+            "max": 10,
+            "drift": 0,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          },
+          {
+            "id": "cmxb0opq400c3v4ao2ac2migc",
+            "label": "L'avenue (@thivv.jeyan)",
+            "scores": [
+              5,
+              8
+            ],
+            "min": 5,
+            "max": 8,
+            "drift": 3,
+            "consistentSkip": true,
+            "consistentRecommended": true
+          }
+        ]
+      },
+      "delta": {
+        "kendallTau": 0.073,
+        "skipAgreement": 0,
+        "recommendedAgreement": 0.1,
+        "maxScoreDrift": 2,
+        "avgScoreDrift": -2.9
+      }
+    }
+  },
+  "ugc": {
+    "method": "llm",
+    "latencyMs": 4235,
+    "total": 12,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "tn": 7,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "falsePositives": [],
+    "falseNegatives": []
+  },
+  "brief": {
+    "passed": 5,
+    "total": 5,
+    "cases": [
+      {
+        "businessName": "The Tea Room",
+        "expectClosing": true,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "under_word_cap",
+            "passed": true,
+            "detail": "36 words"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "known_for_tags",
+            "passed": true,
+            "detail": "3 tags"
+          },
+          {
+            "name": "closing_status_accuracy",
+            "passed": true,
+            "detail": "expected=true, detected=true"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "businessName": "The Shuroop",
+        "expectClosing": true,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "under_word_cap",
+            "passed": true,
+            "detail": "28 words"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "known_for_tags",
+            "passed": true,
+            "detail": "2 tags"
+          },
+          {
+            "name": "closing_status_accuracy",
+            "passed": true,
+            "detail": "expected=true, detected=true"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "businessName": "Atomica",
+        "expectClosing": false,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "under_word_cap",
+            "passed": true,
+            "detail": "32 words"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "known_for_tags",
+            "passed": true,
+            "detail": "3 tags"
+          },
+          {
+            "name": "closing_status_accuracy",
+            "passed": true,
+            "detail": "expected=false, detected=false"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "businessName": "Northside",
+        "expectClosing": false,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "under_word_cap",
+            "passed": true,
+            "detail": "43 words"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "known_for_tags",
+            "passed": true,
+            "detail": "3 tags"
+          },
+          {
+            "name": "closing_status_accuracy",
+            "passed": true,
+            "detail": "expected=false, detected=false"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "businessName": "Coffee Way Donuts",
+        "expectClosing": false,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "under_word_cap",
+            "passed": true,
+            "detail": "37 words"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "known_for_tags",
+            "passed": true,
+            "detail": "3 tags"
+          },
+          {
+            "name": "closing_status_accuracy",
+            "passed": true,
+            "detail": "expected=false, detected=false"
+          }
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "intro": {
+    "passed": 1,
+    "total": 2,
+    "cases": [
+      {
+        "businessName": "Atomica",
+        "personHandle": "_hannah.madelinee",
+        "latencyMs": 14059,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "no_follower_or_view_counts",
+            "passed": true
+          },
+          {
+            "name": "no_researched_you_phrase",
+            "passed": true
+          },
+          {
+            "name": "no_corporate_cliches",
+            "passed": true
+          },
+          {
+            "name": "has_own_line_signoff",
+            "passed": true,
+            "detail": "last line=\"nav\""
+          },
+          {
+            "name": "word_count_reasonable",
+            "passed": true,
+            "detail": "93 words"
+          },
+          {
+            "name": "grounded_hooks_present",
+            "passed": true,
+            "detail": "3 hooks"
+          }
+        ],
+        "passed": false,
+        "judge": {
+          "groundedness": 2,
+          "specificity": 5,
+          "voice": 4,
+          "inventedClaims": [
+            "The pasta and Nutella tiramisu appeared in Hannah's Atomica dinner date video",
+            "Most of nav's audience is Queen's students"
+          ],
+          "note": "The draft is tightly tailored to Hannah and Atomica, but it invents specific dishes and an unsupported audience claim, with a natural if slightly salesy voice."
+        }
+      },
+      {
+        "businessName": "Coffee Way Donuts",
+        "personHandle": "thekingatqueens",
+        "latencyMs": 13822,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "no_follower_or_view_counts",
+            "passed": true
+          },
+          {
+            "name": "no_researched_you_phrase",
+            "passed": true
+          },
+          {
+            "name": "no_corporate_cliches",
+            "passed": true
+          },
+          {
+            "name": "has_own_line_signoff",
+            "passed": true,
+            "detail": "last line=\"nav\""
+          },
+          {
+            "name": "word_count_reasonable",
+            "passed": true,
+            "detail": "89 words"
+          },
+          {
+            "name": "grounded_hooks_present",
+            "passed": true,
+            "detail": "3 hooks"
+          }
+        ],
+        "passed": true,
+        "judge": null
+      }
+    ]
+  },
+  "pitch": {
+    "passed": 2,
+    "total": 3,
+    "cases": [
+      {
+        "businessName": "Ali Baba Kebab",
+        "channel": "EMAIL",
+        "offer": "OPEN",
+        "latencyMs": 15267,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "channel_link_policy",
+            "passed": true,
+            "detail": "placeholders=1"
+          },
+          {
+            "name": "channel_subject_policy",
+            "passed": true,
+            "detail": "\"Kingston creator, quick collab idea\""
+          },
+          {
+            "name": "channel_word_bounds",
+            "passed": true,
+            "detail": "100w (expected 55-175)"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "no_corporate_cliches",
+            "passed": true
+          }
+        ],
+        "passed": true,
+        "judge": {
+          "groundedness": 4,
+          "specificity": 4,
+          "voice": 5,
+          "inventedClaims": [
+            "Claims the creator's TikTok includes tech content, which is not supported by the bio"
+          ],
+          "note": "Natural, well-targeted email that names a known creator and the kebab, but adds an unsupported content niche."
+        }
+      },
+      {
+        "businessName": "Atomica",
+        "channel": "PHONE",
+        "offer": "GIFTED",
+        "latencyMs": 8948,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "channel_link_policy",
+            "passed": true,
+            "detail": "placeholders=0, rawUrl=false"
+          },
+          {
+            "name": "channel_subject_policy",
+            "passed": true,
+            "detail": "null"
+          },
+          {
+            "name": "channel_word_bounds",
+            "passed": true,
+            "detail": "77w (expected 35-105)"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "no_corporate_cliches",
+            "passed": true
+          }
+        ],
+        "passed": true,
+        "judge": null
+      },
+      {
+        "businessName": "Bella Bistro",
+        "channel": "TIKTOK",
+        "offer": "PAID",
+        "latencyMs": 16102,
+        "checks": [
+          {
+            "name": "ai_generated",
+            "passed": true,
+            "detail": "model"
+          },
+          {
+            "name": "channel_link_policy",
+            "passed": true,
+            "detail": "placeholders=1"
+          },
+          {
+            "name": "channel_subject_policy",
+            "passed": true,
+            "detail": "null"
+          },
+          {
+            "name": "channel_word_bounds",
+            "passed": true,
+            "detail": "69w (expected 25-105)"
+          },
+          {
+            "name": "no_em_dash",
+            "passed": true
+          },
+          {
+            "name": "no_corporate_cliches",
+            "passed": true
+          }
+        ],
+        "passed": false,
+        "judge": {
+          "groundedness": 3,
+          "specificity": 4,
+          "voice": 4,
+          "inventedClaims": [
+            "Claims to make 'tech content' although the bio only says 'university content and myself'",
+            "Claims the audience 'keeps asking about' Bella Bistro with no supporting context"
+          ],
+          "note": "Well-tailored and natural with a real mutual creator named, but it invents a tech niche and audience demand that the context doesn't support."
+        }
+      }
+    ]
+  },
+  "videos": {
+    "businessName": "Northside",
+    "runs": 2,
+    "avgLatencyMs": 9577,
+    "runOverlapJaccard": 0.714,
+    "checks": [
+      {
+        "name": "zero_hallucinated_ids",
+        "passed": true,
+        "detail": "6/6 valid"
+      },
+      {
+        "name": "count_in_range",
+        "passed": true,
+        "detail": "6 clips"
+      },
+      {
+        "name": "no_duplicate_clips",
+        "passed": true
+      },
+      {
+        "name": "prioritizes_brand_match",
+        "passed": true,
+        "detail": "no direct brand videos"
+      }
+    ],
+    "passed": true,
+    "picksPerRun": [
+      [
+        "cmxb0onos001gv4aom6vbndgq",
+        "cmxb0onor000fv4aoxqd1fts3",
+        "cmxb0onos001jv4aorxn5zc4q",
+        "cmxb0onor0010v4ao2id5y737",
+        "cmxb0onor0006v4aot9lxzos9",
+        "cmxb0onor000gv4aod0ns72st"
+      ],
+      [
+        "cmxb0onor000fv4aoxqd1fts3",
+        "cmxb0onos001gv4aom6vbndgq",
+        "cmxb0onos001jv4aorxn5zc4q",
+        "cmxb0onor0010v4ao2id5y737",
+        "cmxb0onor000jv4aos1lcnfa7",
+        "cmxb0onor000gv4aod0ns72st"
+      ]
+    ]
+  }
+}
