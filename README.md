@@ -1,147 +1,179 @@
-<p align="center"><img src="public/brand/horizontal.svg" alt="Creator Circle" width="420"></p>
+<p align="center"><img src="public/brand/horizontal.svg" alt="Creator Circle" width="460"></p>
 
-# Creator Circle
+<h1 align="center">Creator Circle</h1>
 
-**Turn your circle into brand deals.** Find connections for potential leads for content creators.
+<p align="center"><strong>Turn your circle into brand deals.</strong><br>
+Warm intros beat cold outreach — find the local brands that already work with creators.</p>
 
-As a content creator you often profit or monetize through brand deals. To find specific brands you have to research local businesses with a cold outreach for a potential opportunity. The problem is that a lot of time and energy is used for this discovery process and often leads to response saying that they don't hire UGC Creators.
+<h3 align="center">👉 <a href="https://creatorcircle.space">Try it live at creatorcircle.space</a></h3>
 
-## Solution
-
-Creator Circle is for **creators only**. Brands don't sign up; we find local brands from public data and show creators the ones that already work with UGC creators.
-
-### 1. Finding mutual connections (people you follow and they follow you back) and ask them to make a warm intro for you to their brand deal(s)
-
-Instead of constantly researching and cold contacting local businesses, where it costs a lot of time and energy and can often lead to "We're not hiring UGC creators", we will use exisitng connections and utilize these connections as a warm introduction to local businesses that have shown to hire UGC creators.
-
-### 2. Finding local businesses and their current/active/past UGC creators that they can reach out to for an introduction
-
-Finding local creators / local businesses and identify ongoing brand deals. By finding this we can create introductions to similar people in local communities and potentially lead to a warm introduction to a local business for business deals.
-
-## Onboarding (Influencers)
-
-1. Upload portfolio
-   - It could be a link to a website, pdf, or picture that has information about their general portfolio, brand, and what kinds of videos they've already done
-2. Questionnaire
-   - Social media handle
-   - Introduction (who you are, hobbies, what kind of content do you make, etc) (Maybe whisperflow)
-   - View count, follower count
-
-## UGC Dynamic Portfolio
-
-When either reaching out to businesses through a warm or cold outreach, the platform should make the creator a customized and targetted UGC style portfolio that is meant for the business to see. The "targetted" here means that the videos that are shown as examples somehow relate to the business and help them better grasp what the influencer does. there should be already made tempaltes for these UGC portfolios that the creator can use and in each one they should be able to add and remove sections they like/dislike kind of like how linkedin works with their sectioning; they should be able to set background and foreground colours and there should be chosen colour pallettes automatically. They should be able to also change out videos if they decide to and the link it generates should be with their name and short.
-
-## Frontend style
-
-We are going to use liquid glass using this component `npx shadcn@latest add https://liquikit.dev/r/all.json`.
-here's an example UI built using this component library https://github.com/aggarwal-h/liquikit/tree/main/apps/lumen
-and here are the docs for it: https://liquikit.dev/docs
-
-We are going for a light theme with the colours
-{ 'cool_sky': { DEFAULT: '#5aa9e6', 100: '#082338', 200: '#114770', 300: '#196aa8', 400: '#238dde', 500: '#5aa9e6', 600: '#7cbbeb', 700: '#9cccf0', 800: '#bdddf5', 900: '#deeefa' }, 'sky_blue': { DEFAULT: '#7fc8f8', 100: '#042d48', 200: '#08598f', 300: '#0b86d7', 400: '#39aaf5', 500: '#7fc8f8', 600: '#9ad4fa', 700: '#b3defb', 800: '#cde9fc', 900: '#e6f4fe' }, 'bright_snow': { DEFAULT: '#f9f9f9', 100: '#323232', 200: '#646464', 300: '#969696', 400: '#c8c8c8', 500: '#f9f9f9', 600: '#fbfbfb', 700: '#fcfcfc', 800: '#fdfdfd', 900: '#fefefe' }, 'royal_gold': { DEFAULT: '#ffe45e', 100: '#453a00', 200: '#8b7400', 300: '#d0ad00', 400: '#ffd816', 500: '#ffe45e', 600: '#ffe97c', 700: '#ffef9d', 800: '#fff4be', 900: '#fffade' }, 'rose_kiss': { DEFAULT: '#ff6392', 100: '#460015', 200: '#8d002a', 300: '#d3003f', 400: '#ff1b5f', 500: '#ff6392', 600: '#ff81a6', 700: '#ffa0bd', 800: '#ffc0d3', 900: '#ffdfe9' } }
-
-## Technical implementation details
-
-### Base technology
-
-We are using nextjs for frontend and backend and we are planning to have.
-
-### Database
-
-We are going to use prisma and sqlite as our main database; the migrations should all be handled through prisma and make sure that it is type safe and no weird type and errors are going to happen.
-
-### Opencode SDK
-
-For scraping instagram, tiktok and gathering general information as well as any LLM inputs/outputs we'd like to use OPENCODE SDK to interact.
-https://opencode.ai/docs/build/sdk/
-
-### Scraping instagram
-
-For scraping instagram, you can use the instagram website and just look up using the browser tool that you have that connects to the local browser running
-
-### Scraping Tiktok
-
-I would also like this to use the browser tool to scrape, you can view their post description.
-
-### Scraping a website
-
-It should be using playwright headless with rendering to be able to read the content. do not read extract the HTML and read it; instead go with html text content and if there are pictures and stuff i need you to put it in your context.
-
-### Scraping a pdf/picture
-
-For scraping a pdf please look at the links, pictures, and text.
-
-# WHAT YOU HAVE TO DO MR. CLAUDE
-
-We are planning to roll this out in stages; we'd like to use subagents to make this happen. do not run excessive npm run build, instead run typechecks.
-For the stages i want you to split the tasks up in places that can run in subagents parallel and another agent pull everything togehter; please use git functionalities to work on different git worktrees separately and then make pull requests and the main subagent will mix everything together.
-
-We believe there are still gaps in what we're trying to build; so please ask as many quesitons as you want to clarify
+<p align="center">
+  <a href="https://creatorcircle.space"><img alt="Live demo" src="https://img.shields.io/badge/live-creatorcircle.space-ff6392?style=for-the-badge"></a>
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=for-the-badge&logo=typescript&logoColor=white">
+  <img alt="Prisma" src="https://img.shields.io/badge/Prisma-SQLite-2d3748?style=for-the-badge&logo=prisma">
+</p>
 
 ---
 
-## Development (local)
+## The problem
+
+Content creators make money through brand deals, but finding them means researching
+local businesses and cold-emailing strangers. It burns hours, and most replies are
+some version of _"we don't hire UGC creators."_
+
+## The solution
+
+Creator Circle is a **creators-only** platform. Brands never sign up — we discover them
+from public data and show you the ones that already pay creators, along with the
+shortest path to each one.
+
+There are three ways in:
+
+|     | Path                       | What it does                                                                                                                                                                         |
+| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🤝  | **Warm intros**            | Finds people you already follow (and who follow you back) who have made content for a local brand, then writes a personal DM asking for an intro.                                    |
+| 📍  | **Local brands**           | Maps independent cafés, dessert spots and restaurants in your city and checks which ones already work with UGC creators — Instagram collabs, TikToks naming them, paid partnerships. |
+| ✉️  | **Cold pitches, but warm** | For a spot with no mutual, we find their email or phone and draft a pitch plus follow-up for you to send yourself.                                                                   |
+
+## What you get
+
+- **A dashboard built around landing a deal** — warm intros, local brands and your
+  pitches in one place, with a nudge when a follow-up is due.
+- **Agent-written intros and pitches** — an agent reads the person's videos, the brand's
+  website and socials, your own niche and brand plan, then drafts something that sounds
+  like you. Nothing sends without you.
+- **Tailored portfolios** — pick a brand and get a portfolio page built from the clips
+  that fit it, in one of three templates with real palettes and fonts.
+- **Tracked links** — every pitch carries a short link that tells you when the brand
+  actually opened it, without being creepy about it.
+- **A Personal Brand Plan** — a short coaching chat that turns your niche, community and
+  goals into a plan you can point at, shown on your public portfolio.
+
+## How it works
+
+```text
+TikTok handle ─▶ profile + latest 100 videos ─▶ your portfolio
+                                                  │
+     your followers ∩ creators who worked         │
+     with local brands ─▶ warm intro drafts       │
+                                                  ▼
+     local businesses (public data) ─▶ UGC check ─▶ contact ─▶ pitch ─▶ tracked link
+```
+
+1. **Connect TikTok.** We read your profile and import your latest videos as portfolio
+   items (or you can add everything by hand).
+2. **We map your city.** Independent food spots come from OpenStreetMap; chains and
+   institutional kitchens are dropped.
+3. **We check who they work with.** Instagram collab posts, TikToks naming the business
+   and paid-partnership flags — then an LLM pass keeps only real creators.
+4. **We connect the dots.** Your followers who made content for those brands become
+   warm-intro candidates, ranked by how well they fit you.
+5. **You send.** Intros, pitches and follow-ups are drafted for you to copy, call or
+   text. No automated DMs, ever.
+
+## Supported today
+
+- **Cities:** Kingston, ON and downtown Toronto (more cities can be added in
+  `src/server/discovery/cities.ts`).
+- **Categories:** cafés, dessert spots and restaurants.
+- **Platform:** TikTok for creators; Instagram + TikTok for brand research.
+
+## Tech stack
+
+- **Next.js 15** App Router, **React 19**, **TypeScript** strict
+- **tRPC v11** + TanStack Query, **NextAuth v5** (username/password, JWT sessions)
+- **Prisma 6** on SQLite, with additive migrations
+- **Tailwind CSS v4** and a hand-rolled flat neobrutalist design system
+- **Bun** runtime (required — the embedded OpenCode SDK uses `await using`)
+- **OpenCode SDK** for agent work, **Playwright** for website scraping,
+  **ScrapeCreators** for TikTok/Instagram data
+
+## Run it locally
 
 ### Requirements
-- **Node.js 22+** and **pnpm 10+** (for Prisma, tsx, typecheck)
-- **Bun 1.3+** — **required**. The OpenCode SDK (`@opencode/sdk`) uses `await using`
-  and only parses under Bun, so the app runs with `bun --bun next dev|start`.
-- A Chromium-family browser with the OpenCode `browse` tool available and logged
-  into Instagram / TikTok (for live scraping). Without it, scrapers degrade to
-  manual entry / seed data.
+
+- **Node.js 22+** and **pnpm 10+** (Prisma, typecheck, tooling)
+- **Bun 1.3+** — required to run the app (`bun --bun next dev`)
+- Optional: a Chromium browser for the website scraper, and the OpenCode `browse` tool
+  logged into TikTok/Instagram for live social scrapes
 
 ### Setup
+
 ```bash
-cp .env.example .env          # fill AUTH_SECRET; DATABASE_URL defaults to a local SQLite file
+cp .env.example .env        # fill in AUTH_SECRET; DATABASE_URL defaults to local SQLite
 pnpm install
-pnpm prisma migrate dev       # apply migrations
-pnpm db:seed                  # seeds demo data AND live-scrapes @naveiniv / @naveini
-pnpm dev                      # runs `bun --bun next dev --turbo`
+pnpm prisma migrate dev     # create the database
+pnpm db:seed                # loads the committed @naveini snapshot + local-business data (offline)
+pnpm dev                    # http://localhost:3000
 ```
 
-### LLM provider (OpenCode SDK)
-Scraping and AI features call the embedded OpenCode SDK, which needs an
-OpenAI-compatible model provider. Put these in `.env`:
+The seed is fully offline: it loads creator, follower and local-business snapshots from
+`prisma/data/`, so no credits or network are needed.
 
-```bash
-EXTRACTOR_BASE_URL="..."   # OpenAI-compatible base URL
-EXTRACTOR_API_KEY="..."    # an OpenCode API key
-EXTRACTOR_MODEL="..."      # model id, e.g. deepseek-v4.1-flash
-```
+**Demo login:** `naveini` / `demo1234`
 
-The project `opencode.json` registers these as the `extractor` provider (using
-`@opencode/ai/providers/openai-compatible`) and sets it as the default model, so
-the SDK automatically uses it. The key must be valid — an expired key makes
-scraping/AI degrade to manual entry. Create/replace keys at
-<https://opencode.ai/console/account#api-keys>.
+### Environment
 
-### Demo accounts
-All demo accounts are creators.
+| Variable                                                       | Purpose                                                                                                |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `AUTH_SECRET`                                                  | NextAuth secret (required)                                                                             |
+| `DATABASE_URL`                                                 | SQLite path, defaults to `file:./db.sqlite`                                                            |
+| `EXTRACTOR_BASE_URL` / `EXTRACTOR_API_KEY` / `EXTRACTOR_MODEL` | OpenAI-compatible model provider used by the embedded agent (optional; AI features degrade without it) |
+| `SCRAPECREATORS_API_KEY`                                       | TikTok/Instagram data for imports and brand checks (optional; discovery still saves businesses)        |
+| `SITE_URL`                                                     | Public origin for absolute share/canonical URLs                                                        |
+| `CHROME_PATH`                                                  | Browser binary for the website scraper                                                                 |
 
-| Username  | Password   | Notes |
-|-----------|------------|-------|
-| `demo`    | `demo1234` | Austin, TX creator with mutuals |
-| `naveini` | `demo1234` | Profile scraped from TikTok |
-| `ygk`     | `demo1234` | Kingston, ON — sees local-brand recommendations |
+Without the optional keys the app still runs — agents fall back to templates and
+unchecked businesses are simply not recommended.
 
 ### Scripts
-| Command | What it does |
-|---|---|
-| `pnpm dev` | Next.js dev server under Bun (needed for the OpenCode SDK) |
-| `pnpm start` | Production server under Bun |
-| `pnpm typecheck` | `tsc --noEmit` — the gate we use instead of `next build` |
-| `pnpm db:seed` | Reset demo data |
-| `pnpm db:reset` | Reset DB + re-run migrations + seed |
-| `pnpm prisma studio` | Inspect the SQLite DB |
 
-### Architecture notes
-- Single long-running process: Next.js (T3: App Router + tRPC + NextAuth +
-  Prisma/SQLite) + an in-process job worker started by `src/instrumentation.ts`.
-- The embedded `@opencode/sdk` host lives in `src/server/opencode/client.ts`
-  (process-wide singleton). Scraping and LLM calls go through
-  `runAgentPrompt(...)`.
-- `src/server/scrape/` defines the `ScraperService` contract (Instagram/TikTok
-  via the browser tool, websites via Playwright, PDFs/images via parsing) and
-  degrades gracefully when a live scrape fails.
-- Schema is frozen after the foundation wave (`prisma/schema.prisma`). Feature
-  slices add routers/UI, not schema changes.
+| Command                                    | What it does                                                    |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| `pnpm dev`                                 | Dev server (Next.js under Bun)                                  |
+| `pnpm start`                               | Production server under Bun                                     |
+| `pnpm typecheck`                           | `tsc --noEmit` — the gate                                       |
+| `pnpm lint`                                | ESLint                                                          |
+| `pnpm db:seed`                             | Seed the local database from committed snapshots                |
+| `pnpm db:reset`                            | Reset migrations and re-seed                                    |
+| `pnpm prisma studio`                       | Browse the SQLite database                                      |
+| `pnpm discover:local [city]`               | Discover and check local businesses, then write a snapshot      |
+| `pnpm sync:followers <username>`           | Import a creator's TikTok followers and find warm-intro matches |
+| `bun scripts/creator-snapshot.ts [handle]` | Refresh the seed creator snapshot                               |
+| `bun scripts/landing-media.ts`             | Refresh the landing page's real TikTok covers                   |
+
+## Project structure
+
+```text
+prisma/                 schema, migrations, snapshots, seed
+src/app/                App Router pages and API routes
+src/components/         ui primitives, onboarding, creator, portfolio, landing
+src/server/api/routers/ tRPC: auth, creator, portfolio, connection, pitch
+src/server/discovery/   local business discovery + UGC checks
+src/server/pitches/     contact lookup, drafting, tracked links, portfolios
+src/server/opencode/    embedded agent host (Bun-only)
+src/server/jobs/        DB-backed job queue + in-process worker
+```
+
+## Deployment
+
+The app ships as a Docker image (Bun runtime, Chromium included) with a persistent SQLite
+volume:
+
+```bash
+docker compose up -d --build   # serves http://localhost:5002
+```
+
+`docker/entrypoint.sh` seeds the database on first boot, applies migrations on every boot,
+and keeps data on the `creatorcircle_data` volume. In production it is fronted by a
+Cloudflare Tunnel at <https://creatorcircle.space>.
+
+## Notes
+
+- Logins, scraping and LLM calls are the only third-party touchpoints; every feature
+  degrades gracefully to manual entry or templates.
+- The interface is light-theme only, on purpose.
+- This is a hackathon project, but it runs like a product.
+
+---

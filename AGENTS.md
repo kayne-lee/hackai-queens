@@ -18,7 +18,8 @@ creators, and build UGC portfolios to pitch them. **Businesses do not use the
 platform** (no business accounts since 2026-12-05); brands are off-platform
 `LocalBusiness` rows discovered from public data.
 
-Read `README.md` (product spec) and `plan-2.md` (staged plan) for intent.
+Read `README.md` (public-facing overview, live link first) and `plan-2.md`
+(staged plan) for intent.
 
 ## 2. TL;DR quickstart
 
@@ -1445,6 +1446,14 @@ host port with `APP_PORT`). `docker-compose.yml` loads runtime secrets via
   (override with `APP_PORT`), sets `SITE_URL=https://creatorcircle.space` for the
   Cloudflare Tunnel, and gives the volumes explicit names
   (`creatorcircle_data`, `creatorcircle_uploads`) with a Coolify/`down -v` caveat.
+- 2026-12-06 — **README rewritten as a real public README.** The old file was a
+  product-spec/notes dump ("WHAT YOU HAVE TO DO MR. CLAUDE", Liquid Glass,
+  removed demo accounts, live-scraping seed). It now leads with the brand
+  header and the live demo link (`https://creatorcircle.space`), then problem,
+  solution (warm intros / local brands / pitches), features, stack, accurate
+  local setup (Bun, offline snapshot seed, `naveini`/`demo1234`), env table,
+  scripts, structure and Docker deploy. AGENTS.md §1 now points at it as the
+  public overview.
 
 ## 20. Open TODOs / next steps
 
