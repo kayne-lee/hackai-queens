@@ -361,6 +361,6 @@ export const connectionRouter = createTRPCRouter({
       }))
       // The ranker's "skip it" intros (closed/closing brands, no fit) aren't shown.
       .filter((item) => !item.fit || item.fit.score >= SKIP_BELOW)
-      .sort((a, b) => scoreOf(b.id) - scoreOf(a.id));
+      .sort((a, b) => scoreOf(b.id) - scoreOf(a.id) || a.id.localeCompare(b.id));
   }),
 });

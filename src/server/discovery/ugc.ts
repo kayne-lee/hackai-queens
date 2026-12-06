@@ -205,7 +205,8 @@ async function resolveInstagram(
 const NON_CREATOR_RE =
   /(visit|tourism|downtown|city|events?$|events?[._]|music|band|official|dj|records|bia$|^bia|live$|queens|university|press|radio|news|magazine|media$|market|festival|theatre|theater|church|club$|hotel|inn$)/i;
 
-type Candidate = { handle: string; kinds: string[]; followers?: number; captions: string[] };
+export type UgcCandidate = { handle: string; kinds: string[]; followers?: number; captions: string[] };
+type Candidate = UgcCandidate;
 
 const classificationSchema = z.object({ creators: z.array(z.string()) });
 
@@ -214,10 +215,11 @@ const classificationSchema = z.object({ creators: z.array(z.string()) });
  * venues, tourism/city accounts, promoters, staff). Uses the OpenCode LLM
  * (cached 30 days); falls back to a keyword heuristic if it is unavailable.
  */
-async function classifyCreators(
+export async function classifyCreators(
   businessName: string,
   city: DiscoveryCity,
   candidates: Candidate[],
+  options: { skipCache?: boolean } = {},
 ): Promise<{ creators: Set<string>; method: "llm" | "heuristic" }> {
   const heuristic = () => ({
     creators: new Set(candidates.filter((c) => !NON_CREATOR_RE.test(c.handle)).map((c) => c.handle)),
@@ -244,12 +246,13 @@ Respond with ONLY JSON: {"creators":["handle", ...]} listing only the UGC creato
 
   try {
     const key = `ugc-classify:v1:${businessName}:${candidates.map((c) => c.handle).sort().join(",")}`;
-    const result = await cached(key, 30 * DAY, async () => {
+    const run = async () => {
       const text = await runAgentPrompt(prompt, 60_000);
       const parsed = extractJson(text, classificationSchema);
       if (!parsed) throw new Error("unparseable classification");
       return parsed;
-    });
+    };
+    const result = options.skipCache ? await run() : await cached(key, 30 * DAY, run);
     const allowed = new Set(candidates.map((c) => c.handle));
     return {
       creators: new Set(

@@ -342,6 +342,8 @@ export async function draftWarmIntro(input: {
   localBusinessId?: string;
   businessHandle?: string;
   force?: boolean;
+  /** Do not read or write the draft cache (used by offline evals). */
+  skipCache?: boolean;
   onStep?: (step: IntroStep) => void;
 }): Promise<IntroDraft> {
   const step = (label: string) => {
@@ -364,7 +366,7 @@ export async function draftWarmIntro(input: {
   if (!creator) throw new Error("Creator profile not found");
 
   const key = introDraftKey(input.creatorId, person, business.key);
-  if (!input.force) {
+  if (!input.force && !input.skipCache) {
     const cached = (await cachedIntroDrafts([key])).get(key);
     if (cached) return cached;
   }
@@ -423,7 +425,7 @@ export async function draftWarmIntro(input: {
     generatedAt: new Date().toISOString(),
   };
   // Only cache real drafts, so a model outage doesn't pin the template.
-  if (ai) {
+  if (ai && !input.skipCache) {
     const value = JSON.stringify(result);
     const expiresAt = new Date(Date.now() + DRAFT_TTL_MS);
     await db.scrapeCache
