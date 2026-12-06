@@ -919,7 +919,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
 | `DEBUG_PRISMA=1 pnpm dev` | log SQL |
-| `docker compose up -d --build` | build + run the container (host `:6001` → internal `:3000`; SQLite + uploads persist on named volumes) |
+| `docker compose up -d --build` | build + run the container (host `:5002` → internal `:3000`; SQLite + uploads persist on named volumes; Cloudflare Tunnel fronts `https://creatorcircle.space`) |
 
 ## 17. Known gotchas / landmines
 
@@ -967,7 +967,11 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 
 Containerised deploy lives in `Dockerfile`, `docker/entrypoint.sh`,
 `docker-compose.yml` and `.dockerignore`. `docker compose up -d --build` builds
-and runs it; the host publishes **6001** and the container listens on **3000**.
+and runs it; it publishes host **5002** → container **3000** and is set up for
+the Cloudflare Tunnel serving **https://creatorcircle.space** (Cloudflare
+terminates TLS, so the origin is plain HTTP on `localhost:5002`; override the
+host port with `APP_PORT`). `docker-compose.yml` loads runtime secrets via
+`env_file: .env`.
 
 - **Runtime is Bun, build/tooling is Node.** The image is `node:22-bookworm-slim`
   (Debian, *not* Alpine — Prisma's engines need glibc/OpenSSL) with `pnpm@10.28.0`
@@ -987,16 +991,20 @@ and runs it; the host publishes **6001** and the container listens on **3000**.
   args already pass `--no-sandbox`).
 - **Persistence (do not nuke on deploy):** the SQLite DB is at
   `/data/db.sqlite` (`DATABASE_URL="file:/data/db.sqlite"`) on the `app_data`
-  named volume. `docker/entrypoint.sh` copies the committed `prisma/db.sqlite`
-  into the volume **only when it is missing** (first boot), then runs
-  `prisma migrate deploy` every boot (idempotent; applies future migrations).
-  Creator uploads persist on the `app_uploads` volume at
-  `public/uploads`. Redeploys swap the image and leave both volumes intact.
+  volume (explicit name `creatorcircle_data`). `docker/entrypoint.sh` copies the
+  committed `prisma/db.sqlite` into the volume **only when it is missing** (first
+  boot), then runs `prisma migrate deploy` every boot (idempotent; applies future
+  migrations). Creator uploads persist on the `app_uploads` volume (explicit name
+  `creatorcircle_uploads`) at `public/uploads`. Redeploys swap the image and
+  leave both volumes intact. Keep the compose volume **keys** stable (Coolify
+  derives its prefixed names from them) and never run `docker compose down -v`.
 - **Env:** `AUTH_SECRET` is required in production (`openssl rand -base64 32`);
   `EXTRACTOR_*` and `SCRAPECREATORS_API_KEY` are optional (AI features and
-  TikTok scraping degrade gracefully). `docker-compose.yml` reads them from the
-  repo's gitignored `.env`; it does **not** copy `.env` into the image
-  (`.dockerignore`). `SITE_URL` defaults to `http://localhost:6001` for compose.
+  TikTok scraping degrade gracefully). `docker-compose.yml` loads them via
+  `env_file: .env`; `.env` is **not** copied into the image (`.dockerignore`).
+  `SITE_URL` defaults to `https://creatorcircle.space` (used for absolute
+  `og:image` / canonical URLs) and `CHROME_PATH=/usr/bin/chromium` points at the
+  in-image Chromium.
 - `.dockerignore` keeps `node_modules`, `.next`, `.env*`, `generated`, runtime
   uploads, extracted seed covers, `*.tsbuildinfo` and `.git` out of the build
   context. `prisma/db.sqlite` is intentionally **not** ignored — it is the
@@ -1418,7 +1426,7 @@ and runs it; the host publishes **6001** and the container listens on **3000**.
 - 2026-12-06 — **Docker deployment.** Added `Dockerfile` (3 stages:
   Node 22 bookworm `deps`/`builder` + Bun 1.3.10 + Chromium `runner`),
   `docker/entrypoint.sh` (first-boot DB copy + `prisma migrate deploy` +
-  `bun --bun next start`), `docker-compose.yml` (host `6001` → `3000`,
+  `bun --bun next start`), `docker-compose.yml` (host `5002` → `3000`,
   `app_data`/`app_uploads` named volumes) and `.dockerignore`. The SQLite DB
   persists at `/data/db.sqlite` on the `app_data` volume so redeploys never
   wipe it. Also set `eslint.ignoreDuringBuilds: true` in `next.config.js`:
@@ -1432,6 +1440,11 @@ and runs it; the host publishes **6001** and the container listens on **3000**.
   `src/components/demo-account-note.tsx` and show it on `/sign-in` and
   `/sign-up` (below the heading), stating the seeded credentials
   (`username: naveini` / `password: demo1234`).
+- 2026-12-06 — **Deployment aligned with cardz.events.** `docker-compose.yml`
+  now uses `env_file: .env`, publishes host **5002** → container **3000**
+  (override with `APP_PORT`), sets `SITE_URL=https://creatorcircle.space` for the
+  Cloudflare Tunnel, and gives the volumes explicit names
+  (`creatorcircle_data`, `creatorcircle_uploads`) with a Coolify/`down -v` caveat.
 
 ## 20. Open TODOs / next steps
 

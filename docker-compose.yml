@@ -1,28 +1,41 @@
 services:
   app:
-    build: .
+    build:
+      context: .
     restart: unless-stopped
+    # Cloudflare Tunnel runs on this host and forwards creatorcircle.space to
+    # http://localhost:5002, so publish the container on host port 5002.
+    # Cloudflare terminates TLS; the origin is plain HTTP. Bind to
+    # 127.0.0.1 instead if only host-local access is needed and nothing outside
+    # the host must reach it.
     ports:
-      # host:container — the app listens on 3000 inside the container.
-      - "5002:3000"
+      - "${APP_PORT:-5002}:3000"
+    # Runtime secrets (AUTH_SECRET, EXTRACTOR_*, SCRAPECREATORS_API_KEY, …) come
+    # from the repo's gitignored .env, which is NOT copied into the image.
+    env_file:
+      - .env
     environment:
-      # Required in production (openssl rand -base64 32). Compose reads this
-      # from the repo's .env file automatically.
-      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
-      SITE_URL: ${SITE_URL:-http://localhost:6001}
-      # AI features degrade gracefully when these are unset.
-      EXTRACTOR_BASE_URL: ${EXTRACTOR_BASE_URL:-}
-      EXTRACTOR_API_KEY: ${EXTRACTOR_API_KEY:-}
-      EXTRACTOR_MODEL: ${EXTRACTOR_MODEL:-}
-      SCRAPECREATORS_API_KEY: ${SCRAPECREATORS_API_KEY:-}
+      NODE_ENV: production
+      # The app listens on 3000 inside the container (see Dockerfile).
+      PORT: 3000
+      # Used for absolute og:image / canonical URLs (layout.tsx metadataBase).
+      SITE_URL: ${SITE_URL:-https://creatorcircle.space}
       # Chromium is baked into the image at this path.
       CHROME_PATH: /usr/bin/chromium
     volumes:
-      # Persistent SQLite database (survives every redeploy).
+      # Persistent SQLite database (survives every rebuild / redeploy).
       - app_data:/data
       # Persistent creator uploads written by /api/upload.
       - app_uploads:/app/public/uploads
 
 volumes:
+  # Compose-managed volumes, so Docker creates them on the first deploy and
+  # reuses them on every redeploy. Keep the keys (`app_data`, `app_uploads`)
+  # stable: Coolify derives its prefixed volume name from the key, so renaming
+  # a key points the app at a new, empty volume. Never run
+  # `docker compose down -v` — unlike an external volume these are owned by
+  # Compose, and `-v` deletes them (including the database and uploads).
   app_data:
+    name: creatorcircle_data
   app_uploads:
+    name: creatorcircle_uploads
