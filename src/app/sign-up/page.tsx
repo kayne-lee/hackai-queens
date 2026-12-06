@@ -8,6 +8,7 @@ import { useState } from "react";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass, hintClass, labelClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
+import { DemoAccountNote } from "~/components/demo-account-note";
 import { WizardNotice } from "~/components/onboarding/wizard";
 import { api } from "~/trpc/react";
 
@@ -54,6 +55,8 @@ export default function SignUpPage() {
         <p className="text-cool-sky-200 mt-1 text-sm">
           Join Creator Circle as a UGC creator.
         </p>
+
+        <DemoAccountNote />
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
           <label className={labelClass}>

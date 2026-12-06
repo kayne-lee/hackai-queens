@@ -1428,6 +1428,10 @@ and runs it; the host publishes **6001** and the container listens on **3000**.
   `src/app/opengraph-image.tsx` (next/og) with the static `public/brand/meta.png`
   (1920×1080), wired into the root metadata as `openGraph.images` and
   `twitter.images` in `src/app/layout.tsx` (absolute via `metadataBase`/`SITE_URL`).
+- 2026-12-06 — **Demo account hint on auth pages.** Added
+  `src/components/demo-account-note.tsx` and show it on `/sign-in` and
+  `/sign-up` (below the heading), stating the seeded credentials
+  (`username: naveini` / `password: demo1234`).
 
 ## 20. Open TODOs / next steps
 

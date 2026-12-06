@@ -8,6 +8,7 @@ import { useState } from "react";
 import { BrutalButton } from "~/components/ui/brutal-button";
 import { fieldClass, labelClass } from "~/components/ui/field";
 import { Card } from "~/components/ui/card";
+import { DemoAccountNote } from "~/components/demo-account-note";
 import { WizardNotice } from "~/components/onboarding/wizard";
 
 export default function SignInPage() {
@@ -45,6 +46,8 @@ export default function SignInPage() {
         <h1 className="text-ink text-3xl font-black tracking-tight">
           Sign In
         </h1>
+
+        <DemoAccountNote />
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
           <label className={labelClass}>
