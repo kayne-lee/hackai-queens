@@ -919,7 +919,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 | `pnpm prisma migrate dev --name x` | additive migrations |
 | `pnpm prisma studio` | inspect SQLite |
 | `DEBUG_PRISMA=1 pnpm dev` | log SQL |
-| `docker compose up -d --build` | build + run the container (host `:5002` → internal `:3000`; SQLite + uploads persist on named volumes; Cloudflare Tunnel fronts `https://creatorcircle.space`) |
+| `docker compose up -d --build` | build + run the container (host `:5002` → internal `:5002`; SQLite + uploads persist on named volumes; Cloudflare Tunnel fronts `https://creatorcircle.space`) |
 
 ## 17. Known gotchas / landmines
 
@@ -967,7 +967,7 @@ in the repo); without it the seed still succeeds but those scrapes degrade.
 
 Containerised deploy lives in `Dockerfile`, `docker/entrypoint.sh`,
 `docker-compose.yml` and `.dockerignore`. `docker compose up -d --build` builds
-and runs it; it publishes host **5002** → container **3000** and is set up for
+and runs it; it publishes host **5002** → container **5002** and is set up for
 the Cloudflare Tunnel serving **https://creatorcircle.space** (Cloudflare
 terminates TLS, so the origin is plain HTTP on `localhost:5002`; override the
 host port with `APP_PORT`). `docker-compose.yml` loads runtime secrets via
@@ -1426,7 +1426,7 @@ host port with `APP_PORT`). `docker-compose.yml` loads runtime secrets via
 - 2026-12-06 — **Docker deployment.** Added `Dockerfile` (3 stages:
   Node 22 bookworm `deps`/`builder` + Bun 1.3.10 + Chromium `runner`),
   `docker/entrypoint.sh` (first-boot DB copy + `prisma migrate deploy` +
-  `bun --bun next start`), `docker-compose.yml` (host `5002` → `3000`,
+  `bun --bun next start`), `docker-compose.yml` (host `5002` → `5002`,
   `app_data`/`app_uploads` named volumes) and `.dockerignore`. The SQLite DB
   persists at `/data/db.sqlite` on the `app_data` volume so redeploys never
   wipe it. Also set `eslint.ignoreDuringBuilds: true` in `next.config.js`:
@@ -1441,7 +1441,7 @@ host port with `APP_PORT`). `docker-compose.yml` loads runtime secrets via
   `/sign-up` (below the heading), stating the seeded credentials
   (`username: naveini` / `password: demo1234`).
 - 2026-12-06 — **Deployment aligned with cardz.events.** `docker-compose.yml`
-  now uses `env_file: .env`, publishes host **5002** → container **3000**
+  now uses `env_file: .env`, publishes host **5002** → container **5002**
   (override with `APP_PORT`), sets `SITE_URL=https://creatorcircle.space` for the
   Cloudflare Tunnel, and gives the volumes explicit names
   (`creatorcircle_data`, `creatorcircle_uploads`) with a Coolify/`down -v` caveat.

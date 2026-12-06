@@ -78,7 +78,7 @@ ENV CHROME_PATH=/usr/bin/chromium
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3000
+ENV PORT=5002
 ENV HOSTNAME=0.0.0.0
 
 # `prisma` CLI is a devDependency but is needed at startup for `migrate deploy`,
@@ -101,5 +101,5 @@ COPY --from=builder /app/src ./src
 COPY docker/entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./entrypoint.sh && mkdir -p /data
 
-EXPOSE 3000
+EXPOSE 5002
 ENTRYPOINT ["./entrypoint.sh"]

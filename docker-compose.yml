@@ -9,15 +9,16 @@ services:
     # 127.0.0.1 instead if only host-local access is needed and nothing outside
     # the host must reach it.
     ports:
-      - "${APP_PORT:-5002}:3000"
+      - "${APP_PORT:-5002}:5002"
     # Runtime secrets (AUTH_SECRET, EXTRACTOR_*, SCRAPECREATORS_API_KEY, …) come
     # from the repo's gitignored .env, which is NOT copied into the image.
     env_file:
       - .env
     environment:
       NODE_ENV: production
-      # The app listens on 3000 inside the container (see Dockerfile).
-      PORT: 3000
+      # The app listens on 5002 inside the container (same as the host port,
+      # matching the Cloudflare Tunnel target; see Dockerfile).
+      PORT: 5002
       # Used for absolute og:image / canonical URLs (layout.tsx metadataBase).
       SITE_URL: ${SITE_URL:-https://creatorcircle.space}
       # Chromium is baked into the image at this path.
