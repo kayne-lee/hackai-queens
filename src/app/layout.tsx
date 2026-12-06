@@ -30,8 +30,21 @@ export const metadata: Metadata = {
     title: `${BRAND.name} | ${BRAND.tagline}`,
     description: BRAND.description,
     type: "website",
+    images: [
+      {
+        url: "/brand/meta.png",
+        width: 1920,
+        height: 1080,
+        alt: `${BRAND.name} — ${BRAND.tagline}`,
+      },
+    ],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.name} | ${BRAND.tagline}`,
+    description: BRAND.description,
+    images: ["/brand/meta.png"],
+  },
 };
 
 export const viewport: Viewport = {

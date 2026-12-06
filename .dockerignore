@@ -1,0 +1,20 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env*.local
+generated
+*.tsbuildinfo
+next-env.d.ts
+
+# Runtime uploads (persisted via a volume) and extracted seed covers (rebuilt
+# from prisma/data/seed-tiktok.zip during the image build).
+public/uploads/*
+!public/uploads/.gitkeep
+public/seed/tiktok/*
+!public/seed/tiktok/.gitkeep
+
+Dockerfile
+.dockerignore
+docker-compose.yml

@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      # host:container — the app listens on 3000 inside the container.
+      - "6001:3000"
+    environment:
+      # Required in production (openssl rand -base64 32). Compose reads this
+      # from the repo's .env file automatically.
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      SITE_URL: ${SITE_URL:-http://localhost:6001}
+      # AI features degrade gracefully when these are unset.
+      EXTRACTOR_BASE_URL: ${EXTRACTOR_BASE_URL:-}
+      EXTRACTOR_API_KEY: ${EXTRACTOR_API_KEY:-}
+      EXTRACTOR_MODEL: ${EXTRACTOR_MODEL:-}
+      SCRAPECREATORS_API_KEY: ${SCRAPECREATORS_API_KEY:-}
+      # Chromium is baked into the image at this path.
+      CHROME_PATH: /usr/bin/chromium
+    volumes:
+      # Persistent SQLite database (survives every redeploy).
+      - app_data:/data
+      # Persistent creator uploads written by /api/upload.
+      - app_uploads:/app/public/uploads
+
+volumes:
+  app_data:
+  app_uploads:
